@@ -347,8 +347,11 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   Note“, Titel, Zusammenfassung. „Weiter“/„Zurück“, Wischen, Pfeiltasten; „Überspringen“ bzw. Escape geht immer.
   Jeder blättert am eigenen Gerät (keine Synchronisierung). Startet von selbst nur direkt nach dem Aufdecken –
   Gästeseite und Verwaltung hängen dafür `&ehrung=1` an die Ergebnis-Adresse, der Zusatz wird sofort wieder entfernt –
-  sonst über den Knopf „Siegerehrung ansehen“. Die Rangliste bleibt ohne Podest. Auf der Sieger-Karte (Platz 1) regnet einmal
-  Konfetti in den Seitenfarben (`konfetti()`), außer bei „Bewegung reduzieren“.
+  sonst über den Knopf „Siegerehrung ansehen“. Die Rangliste bleibt ohne Podest. Auf der Sieger-Karte (Platz 1) feuert die
+  Kronkorken-Kanone (`kronkorkenKanone()`, seit 28.11.2026, ersetzt das Konfetti): aus beiden unteren Ecken drei Salven
+  Kronkorken auf Wurfparabeln, die taumeln, abprallen, ausrollen und über den Knöpfen als Haufen liegen bleiben, bis alles
+  nach ~6 s ausblendet. Jeder dritte Deckel ist der Kronkorken des Siegerbiers, die übrigen in Seitenfarben (kein
+  Grün/Rot). Gezeichnet auf einem `<canvas>`, fängt keine Klicks ab; nichts bei „Bewegung reduzieren“.
 - **Bewegung der Siegerehrung (seit 19.11.2026):** Die Karte kommt aus der Blätterrichtung („Weiter“/Wischen von rechts,
   „Zurück“ von links). Der Kronkorken fällt beschleunigt auf die Karte und federt kurz nach, danach zählt die Note von 0
   auf den Schnitt hoch (`noteHochzaehlen()`, mit Sicherung, falls der Bildschirm aus ist). Beim Sieger fällt „Platz 1“
