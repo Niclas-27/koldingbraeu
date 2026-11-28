@@ -124,8 +124,8 @@ async function ergebnisLaden(){
 
 /* Kronkorken-Kanone zur Sieger-Karte (seit 28.11.2026, ersetzt das Konfetti vom 14.11.): Aus beiden unteren Ecken
    schießen in drei Salven Kronkorken hoch, fliegen auf Wurfparabeln (Schwerkraft, etwas Luftwiderstand), taumeln dabei
-   (man sieht Ober- und Unterseite), prallen am unteren Rand ab, rollen aus und bleiben als kleiner Haufen liegen, bis
-   alles ausblendet. Jeder dritte Deckel ist der Kronkorken des Siegerbiers (Foto oder gezeichneter Platzhalter von der
+   (man sieht Ober- und Unterseite), prallen am unteren Rand ab, rollen aus und bleiben kurz als kleiner Haufen liegen.
+   Zum Schluss (seit 28.11.2026, statt Ausblenden) rollen alle Deckel zur näheren Seite aus dem Bild. Jeder dritte Deckel ist der Kronkorken des Siegerbiers (Foto oder gezeichneter Platzhalter von der
    Karte), die übrigen in den Farben der Seite – kein Grün/Rot, die gehören den Noten. Gezeichnet auf einem <canvas>:
    rein dekorativ (aria-hidden, fängt keine Klicks ab), endet von selbst und sobald die Karte gewechselt wird.
    Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt keine Kanone. */
@@ -213,14 +213,13 @@ function kronkorkenKanone(el, verzoegerung = 0){
     }
   }
   const plan = [[0, 18, 1], [.32, 14, .85], [.62, 16, 1.05]].map(([t, n, s]) => ({t: verzoegerung + t, n, s, los: false}));
-  const dauer = verzoegerung + 5.6, aus = .9;
+  const dauer = verzoegerung + 4.4, aus = 3;           // ab „dauer“ rollen die Deckel raus, „aus“ ist die Obergrenze dafür
   let t = 0, zuletzt = null;
   function bild(jetzt){
     if(!c.isConnected) return;                           // Karte gewechselt oder Siegerehrung geschlossen
     const dt = zuletzt == null ? 0 : Math.min(1 / 30, (jetzt - zuletzt) / 1000); zuletzt = jetzt; t += dt;
     for(const s of plan) if(!s.los && t >= s.t){ s.los = true; salve(s.n, s.s); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.globalAlpha = t > dauer ? Math.max(0, 1 - (t - dauer) / aus) : 1;
     // „Plopp“ der Kanonen: kurzer heller Ring an der Ecke
     for(const w of wolken){ w.t += dt; if(w.t > .45) continue;
       const k = w.t / .45; ctx.beginPath(); ctx.arc(w.x, w.y, 18 + k * 70, 0, Math.PI * 2);
@@ -245,14 +244,19 @@ function kronkorkenKanone(el, verzoegerung = 0){
       }else{                                            // am Boden: ausrollen, ausdrehen, flach legen (gedämpfte Feder = kurzes Wackeln)
         const reib = Math.exp(-5 * dt); d.vx *= reib; d.drall *= reib; d.x += d.vx * dt; d.rot += d.drall * dt;
         d.kippV += (-(d.kipp - d.ziel) * 220 - d.kippV * 9) * dt; d.kipp += d.kippV * dt;
-        if(d.x < r){ d.x = r; d.vx = 0; } else if(d.x > W - r){ d.x = W - r; d.vx = 0; }
+        if(d.raus == null && t >= dauer){ d.raus = t + z(0, .45); d.richtung = d.x < W / 2 ? -1 : 1; }
+        if(d.raus != null && t >= d.raus){                // rausrollen: zur näheren Seite beschleunigen, dreht sich wie ein Rad
+          d.vx = Math.max(-1600, Math.min(1600, d.vx * Math.exp(5 * dt) + d.richtung * H * 1.4 * dt));
+          d.rot = d.rot + d.vx / r * dt * .5;
+        }else if(d.x < r){ d.x = r; d.vx = 0; } else if(d.x > W - r){ d.x = W - r; d.vx = 0; }
       }
       const cos = Math.cos(d.kipp), spr = cos < 0 ? unten : (d.sprite === "sieger" ? (siegerSprite || farbSprites[0]) : d.sprite);
       const s = spr.width / dpr;
       ctx.setTransform(dpr, 0, 0, dpr, d.x * dpr, d.y * dpr); ctx.rotate(d.rot); ctx.scale(1, Math.max(.08, Math.abs(cos)));
       ctx.drawImage(spr, -s / 2, -s / 2, s, s);
     }
-    if(t < dauer + aus) requestAnimationFrame(bild); else c.remove();
+    const alleDraussen = t > dauer && deckel.every(d => d.x < -r * 2 || d.x > W + r * 2);
+    if(t < dauer + aus && !alleDraussen) requestAnimationFrame(bild); else c.remove();
   }
   requestAnimationFrame(bild);
   // Sicherung: ohne Bildwiederholung (Tab im Hintergrund) läuft requestAnimationFrame nicht – dann trotzdem aufräumen

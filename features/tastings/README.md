@@ -349,8 +349,8 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   Gästeseite und Verwaltung hängen dafür `&ehrung=1` an die Ergebnis-Adresse, der Zusatz wird sofort wieder entfernt –
   sonst über den Knopf „Siegerehrung ansehen“. Die Rangliste bleibt ohne Podest. Auf der Sieger-Karte (Platz 1) feuert die
   Kronkorken-Kanone (`kronkorkenKanone()`, seit 28.11.2026, ersetzt das Konfetti): aus beiden unteren Ecken drei Salven
-  Kronkorken auf Wurfparabeln, die taumeln, abprallen, ausrollen und über den Knöpfen als Haufen liegen bleiben, bis alles
-  nach ~6 s ausblendet. Jeder dritte Deckel ist der Kronkorken des Siegerbiers, die übrigen in Seitenfarben (kein
+  Kronkorken auf Wurfparabeln, die taumeln, abprallen, ausrollen und über den Knöpfen kurz als Haufen liegen bleiben und nach
+  ~5 s alle zur näheren Seite aus dem Bild rollen (kein Ausblenden). Jeder dritte Deckel ist der Kronkorken des Siegerbiers, die übrigen in Seitenfarben (kein
   Grün/Rot). Gezeichnet auf einem `<canvas>`, fängt keine Klicks ab; nichts bei „Bewegung reduzieren“.
 - **Bewegung der Siegerehrung (seit 19.11.2026):** Die Karte kommt aus der Blätterrichtung („Weiter“/Wischen von rechts,
   „Zurück“ von links). Der Kronkorken fällt beschleunigt auf die Karte und federt kurz nach, danach zählt die Note von 0
