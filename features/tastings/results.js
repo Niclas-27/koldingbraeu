@@ -122,15 +122,141 @@ async function ergebnisLaden(){
   ergebnisGalerie(v.id);
 }
 
-/* Konfetti zur Sieger-Karte (seit 14.11.2026): regnet einmal über die Karte, in den Farben der Seite. Rein dekorativ
-   (aria-hidden, nicht anklickbar); wer im System „Bewegung reduzieren“ eingestellt hat, bekommt keins. */
-function konfetti(el, verzoegerung = 0){
+/* Kronkorken-Kanone zur Sieger-Karte (seit 28.11.2026, ersetzt das Konfetti vom 14.11.): Aus beiden unteren Ecken
+   schießen in drei Salven Kronkorken hoch, fliegen auf Wurfparabeln (Schwerkraft, etwas Luftwiderstand), taumeln dabei
+   (man sieht Ober- und Unterseite), prallen am unteren Rand ab, rollen aus und bleiben als kleiner Haufen liegen, bis
+   alles ausblendet. Jeder dritte Deckel ist der Kronkorken des Siegerbiers (Foto oder gezeichneter Platzhalter von der
+   Karte), die übrigen in den Farben der Seite – kein Grün/Rot, die gehören den Noten. Gezeichnet auf einem <canvas>:
+   rein dekorativ (aria-hidden, fängt keine Klicks ab), endet von selbst und sobald die Karte gewechselt wird.
+   Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt keine Kanone. */
+const KANONE_ZACKEN = 21;
+function kanoneDeckelPfad(ctx, r){   // gezackter Kreis wie Bilder.platzhalter (21 Zacken, Innenradius 43/48)
+  ctx.beginPath();
+  for(let i = 0; i < KANONE_ZACKEN * 2; i++){
+    const rr = i % 2 ? r * 43 / 48 : r, w = Math.PI * i / KANONE_ZACKEN;
+    ctx[i ? "lineTo" : "moveTo"](rr * Math.cos(w), rr * Math.sin(w));
+  }
+  ctx.closePath();
+}
+// Vorgezeichnete Deckel (Ober- und Unterseite) als kleine Bilder, damit jedes Bild nur noch kopiert wird
+function kanoneSprite(r, dpr, malen){
+  const c = document.createElement("canvas"), s = Math.ceil(r * 2 + 4);
+  c.width = c.height = Math.ceil(s * dpr);
+  const g = c.getContext("2d"); g.scale(dpr, dpr); g.translate(s / 2, s / 2); malen(g);
+  return c;
+}
+function kanoneOben(r, dpr, farbe, bild){
+  return kanoneSprite(r, dpr, g => {
+    kanoneDeckelPfad(g, r);
+    if(bild){ g.save(); g.clip(); try{ g.drawImage(bild, -r, -r, r * 2, r * 2); }catch(_){ g.fillStyle = farbe; g.fill(); } g.restore(); }
+    else{ g.fillStyle = farbe; g.fill(); }
+    g.lineWidth = Math.max(1, r / 12); g.strokeStyle = "rgba(0,0,0,.28)"; kanoneDeckelPfad(g, r); g.stroke();
+    if(!bild){ g.beginPath(); g.arc(0, 0, r * .72, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = Math.max(1, r / 10); g.stroke(); }
+    // Glanzkante oben links – der Deckel ist aus Blech
+    g.beginPath(); g.arc(0, 0, r * .86, Math.PI * 1.05, Math.PI * 1.55); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = Math.max(1, r / 9); g.stroke();
+  });
+}
+function kanoneUnten(r, dpr){   // Unterseite: Blech mit Dichtungsscheibe
+  return kanoneSprite(r, dpr, g => {
+    kanoneDeckelPfad(g, r); g.fillStyle = "#cfc8b8"; g.fill();
+    g.lineWidth = Math.max(1, r / 12); g.strokeStyle = "rgba(0,0,0,.3)"; g.stroke();
+    g.beginPath(); g.arc(0, 0, r * .7, 0, Math.PI * 2); g.fillStyle = "#e9e3d4"; g.fill();
+    g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 1; g.stroke();
+  });
+}
+// Bild des Siegers von der Karte holen: Foto (<img>, schon geladen) oder gezeichneter Platzhalter (<svg> → Bild)
+function kanoneSiegerBild(el){
+  return new Promise(fertig => {
+    const img = el.querySelector(".eh-bild img.bb"), svg = el.querySelector(".eh-bild .bb svg");
+    if(img){ if(img.complete && img.naturalWidth) return fertig(img); img.addEventListener("load", () => fertig(img), {once: true}); img.addEventListener("error", () => fertig(null), {once: true}); return; }
+    if(svg){
+      const b = new Image(); b.onload = () => fertig(b); b.onerror = () => fertig(null);
+      const x = svg.cloneNode(true); x.setAttribute("xmlns", "http://www.w3.org/2000/svg"); x.setAttribute("width", "100"); x.setAttribute("height", "100");
+      b.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x.outerHTML); return;
+    }
+    fertig(null);
+  });
+}
+function kronkorkenKanone(el, verzoegerung = 0){
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const k = document.createElement("div"); k.className = "eh-konfetti"; k.setAttribute("aria-hidden", "true");
-  const farben = ["var(--amber)", "#e8a93a", "#f3cb72", "var(--amber)", "#e8a93a", "var(--ink)"], z = (a, b) => a + Math.random() * (b - a);
-  k.innerHTML = Array.from({length: 70}, (_, i) => `<i style="left:${z(0,100).toFixed(1)}%;width:${z(6,10).toFixed(0)}px;height:${z(8,16).toFixed(0)}px;background:${farben[i % farben.length]};--x:${z(-90,90).toFixed(0)}px;--r:${z(-720,720).toFixed(0)}deg;--d:${z(2.4,4.2).toFixed(2)}s;--w:${(verzoegerung + z(0,1.2)).toFixed(2)}s${i % 5 === 0 ? ";border-radius:50%" : ""}"></i>`).join("");
-  el.appendChild(k);
-  setTimeout(() => k.remove(), 6000 + verzoegerung * 1000);
+  const c = document.createElement("canvas"); c.className = "eh-kanone"; c.setAttribute("aria-hidden", "true");
+  el.appendChild(c);
+  const ctx = c.getContext("2d"); if(!ctx){ c.remove(); return; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const css = getComputedStyle(document.documentElement), v = (n, f) => (css.getPropertyValue(n) || "").trim() || f;
+  const farben = [v("--amber", "#b8690f"), "#e8a93a", "#f3cb72", v("--amber", "#b8690f"), "#d98a2b", v("--ink", "#1f1a14")];
+  const z = (a, b) => a + Math.random() * (b - a);
+  const r = Math.max(9, Math.min(15, W / 34));          // Deckelgröße passt sich dem Bildschirm an
+  const fuss = el.querySelector(".eh-fuss"), boden = Math.min(H, fuss ? fuss.getBoundingClientRect().top - 4 : H);   // Haufen liegt über den Knöpfen
+  const g = H * 2.4;                                    // Schwerkraft in px/s² – fühlt sich auf jedem Bildschirm gleich an
+  const unten = kanoneUnten(r, dpr), farbSprites = farben.map(f => kanoneOben(r, dpr, f));
+  let siegerSprite = null;
+  kanoneSiegerBild(el).then(b => { if(b) siegerSprite = kanoneOben(r, dpr, farben[0], b); });
+
+  const deckel = [], wolken = [];
+  // Eine Salve: aus beiden Ecken gleichzeitig, schräg nach innen oben; Scheitel zwischen ~15 % und ~55 % der Höhe
+  function salve(n, staerke){
+    for(const seite of [-1, 1]){
+      const x0 = seite < 0 ? -r : W + r, y0 = H + r;
+      wolken.push({x: seite < 0 ? 0 : W, y: H, t: 0});
+      for(let i = 0; i < n; i++){
+        const hoehe = H * z(.45, .85) * staerke, vy = -Math.sqrt(2 * g * hoehe);
+        const winkel = z(58, 80) * Math.PI / 180, vx = -seite * Math.abs(vy) / Math.tan(winkel) * z(.75, 1.15);
+        deckel.push({x: x0 + z(-6, 6), y: y0 + z(-4, 8), vx, vy,
+          rot: z(0, Math.PI * 2), drall: z(-14, 14),          // Drehung um die eigene Achse
+          kipp: z(0, Math.PI * 2), kippTempo: z(-18, 18),     // Taumeln: cos(kipp) < 0 = Unterseite sichtbar
+          boden: boden - r * z(.35, 1.6),                         // leicht versetzt, damit ein Haufen entsteht
+          sprite: i % 3 === 0 ? "sieger" : farbSprites[(i + (seite > 0 ? 1 : 0)) % farbSprites.length],
+          liegt: false, start: 0});
+      }
+    }
+  }
+  const plan = [[0, 18, 1], [.32, 14, .85], [.62, 16, 1.05]].map(([t, n, s]) => ({t: verzoegerung + t, n, s, los: false}));
+  const dauer = verzoegerung + 5.6, aus = .9;
+  let t = 0, zuletzt = null;
+  function bild(jetzt){
+    if(!c.isConnected) return;                           // Karte gewechselt oder Siegerehrung geschlossen
+    const dt = zuletzt == null ? 0 : Math.min(1 / 30, (jetzt - zuletzt) / 1000); zuletzt = jetzt; t += dt;
+    for(const s of plan) if(!s.los && t >= s.t){ s.los = true; salve(s.n, s.s); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = t > dauer ? Math.max(0, 1 - (t - dauer) / aus) : 1;
+    // „Plopp“ der Kanonen: kurzer heller Ring an der Ecke
+    for(const w of wolken){ w.t += dt; if(w.t > .45) continue;
+      const k = w.t / .45; ctx.beginPath(); ctx.arc(w.x, w.y, 18 + k * 70, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(243,203,114,${(1 - k) * .7})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.stroke(); }
+    for(const d of deckel){
+      if(!d.liegt){
+        d.vy += g * dt;
+        const luft = Math.exp(-.35 * dt); d.vx *= luft; d.vy *= Math.exp(-.12 * dt);
+        d.x += d.vx * dt; d.y += d.vy * dt;
+        d.rot += d.drall * dt; d.kipp += d.kippTempo * dt;
+        if(d.x < r && d.vx < 0){ d.x = r; d.vx *= -.5; } else if(d.x > W - r && d.vx > 0){ d.x = W - r; d.vx *= -.5; }
+        if(d.y >= d.boden && d.vy > 0){
+          d.y = d.boden;
+          if(d.vy < 160){                                // zu langsam zum Abprallen: liegt, rutscht aus und kippt flach
+            d.vy = 0; d.liegt = true; d.ziel = Math.cos(d.kipp) >= 0 || Math.random() < .55 ? 0 : Math.PI;   // meist Oberseite oben – der Haufen soll golden wirken
+            d.kipp = ((d.kipp % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); if(d.ziel === 0 && d.kipp > Math.PI) d.ziel = Math.PI * 2;
+            d.kippV = d.kippTempo * .15;
+          }else{
+            d.vy *= -z(.3, .5); d.vx *= .65; d.drall *= .6; d.kippTempo *= z(.4, .7) * (Math.random() < .5 ? -1 : 1);
+          }
+        }
+      }else{                                            // am Boden: ausrollen, ausdrehen, flach legen (gedämpfte Feder = kurzes Wackeln)
+        const reib = Math.exp(-5 * dt); d.vx *= reib; d.drall *= reib; d.x += d.vx * dt; d.rot += d.drall * dt;
+        d.kippV += (-(d.kipp - d.ziel) * 220 - d.kippV * 9) * dt; d.kipp += d.kippV * dt;
+        if(d.x < r){ d.x = r; d.vx = 0; } else if(d.x > W - r){ d.x = W - r; d.vx = 0; }
+      }
+      const cos = Math.cos(d.kipp), spr = cos < 0 ? unten : (d.sprite === "sieger" ? (siegerSprite || farbSprites[0]) : d.sprite);
+      const s = spr.width / dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, d.x * dpr, d.y * dpr); ctx.rotate(d.rot); ctx.scale(1, Math.max(.08, Math.abs(cos)));
+      ctx.drawImage(spr, -s / 2, -s / 2, s, s);
+    }
+    if(t < dauer + aus) requestAnimationFrame(bild); else c.remove();
+  }
+  requestAnimationFrame(bild);
+  // Sicherung: ohne Bildwiederholung (Tab im Hintergrund) läuft requestAnimationFrame nicht – dann trotzdem aufräumen
+  setTimeout(() => c.remove(), (dauer + aus + 3) * 1000);
 }
 
 /* Note der Siegerehrungs-Karte zählt von 0 auf den Schnitt hoch (seit 19.11.2026), nachdem der Kronkorken gelandet ist –
@@ -190,10 +316,10 @@ function siegerehrung({v, proben, titelVon, meine}){
     const zb = el.querySelector("[data-eh=zurueck]"); if(zb) zb.onclick = zurueck;
     el.scrollTop = 0; el.querySelector("[data-eh=weiter]").focus({preventScroll: true});
     // Bewegung (seit 19.11.2026): Richtung fürs Hereinschieben der Karte (CSS), dann landet der Kronkorken und die Note
-    // zählt hoch; beim Sieger fällt das Konfetti erst, wenn der Kronkorken gelandet ist.
+    // zählt hoch; beim Sieger feuert die Kronkorken-Kanone, sobald der Kronkorken gelandet ist.
     el.dataset.richtung = richtung;
     noteHochzaehlen(el.querySelector(".eh-note b"), p.schnitt, p.platz === 1);
-    if(p.platz === 1) konfetti(el, 0.75);
+    if(p.platz === 1) kronkorkenKanone(el, 0.75);
   }
   // Wischen blättert ebenfalls (wie in der Foto-Großansicht): nach links = weiter, nach rechts = zurück
   el.addEventListener("touchstart", e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive: true});
