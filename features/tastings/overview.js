@@ -30,7 +30,7 @@ async function listeLaden(){
     const {data, error} = await sb.rpc("vk_angekuendigt");
     if(!error && data && data.length){
       h += sec("Demnächst", `<div class="ankuendigungen">${data.map(v => `<div class="vk-card">
-          ${v.bild_titel ? `<div class="ank-bild"><img src="${esc(Bilder.url(v.bild_titel, true))}" alt="" loading="lazy"></div>` : (v.blind ? `<div class="ank-bild">${Bilder.titelPlatzhalter()}</div>` : "")}
+          ${v.bild_titel ? `<div class="ank-bild"><img src="${esc(Bilder.url(v.bild_titel, true))}" alt="" loading="lazy"></div>` : (v.blind ? `<div class="ank-bild">${Bilder.titelPlatzhalter()}</div>` : (v.proben.length ? `<div class="ank-bild ank-deckel">${Bilder.deckelVorschau(v)}</div>` : ""))}
           <div class="ank-inhalt">
             <div class="vk-head"><div><b><a href="verkostung.html?a=${esc(v.id)}">${esc(v.titel)}</a></b><p class="hint">${esc(wannWo(v))}</p></div>${statusTag(v.status)}</div>
             <p class="hint">${v.status==="laeuft" ? "Läuft schon – mit dem Code oder QR-Code vor Ort kannst du noch mitmachen." : "Bald geht’s los – den Code zum Mitmachen gibt es am Abend vor Ort."}</p>
