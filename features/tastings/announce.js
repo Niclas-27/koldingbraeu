@@ -1,5 +1,5 @@
 /* Koldingbräu – Verkostungen: öffentliche Ankündigung einer Verkostung (?a=<uuid>)
-   Ziel des Einladungslinks. Zeigt Titel, Datum, Uhrzeit, Ort, Einladungstext, Titelbild und die Biere (bei blind
+   Ziel des Einladungslinks. Zeigt Titel, Datum, Uhrzeit, Ort, Einladungstext, Titelbild (ohne Titelbild und nicht blind: Bierdeckel-Reihe) und die Biere (bei blind
    nur die Anzahl) – aber keinen Code: mitmachen geht erst am Abend mit dem QR-Code bzw. Code vor Ort.
    Ist die Verkostung abgeschlossen, leitet die Seite aufs Ergebnis weiter, damit alte Einladungen im Chat
    dorthin führen. */
@@ -18,7 +18,8 @@ async function ankuendigungLaden(){
   main().innerHTML = zurueck + `
     <div class="vk-head"><div><p class="kicker">Einladung zur Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="ank-wann">${esc(wannWo(v))}</p></div>${statusTag(v.status)}</div>
-    ${v.bild_titel ? `<img class="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">` : ""}
+    ${v.bild_titel ? `<img class="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`
+      : (!v.blind && v.proben.length ? `<div class="ank-seite">${Bilder.deckelVorschau(v)}</div>` : "")}
     ${(v.einladungstext||"").trim() ? `<div class="vk-card ank-text">${esc(v.einladungstext.trim())}</div>` : ""}
     ${sec(v.blind ? "Blind verkostet" : "Diese Biere gibt es", biere)}
     <form id="ankCode" class="vk-card codebox" novalidate>
