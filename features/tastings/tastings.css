@@ -289,7 +289,7 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .vk-tile.mit-titel .vt-body{display:flex;flex-direction:column;gap:4px;padding:12px 18px 16px}
 .vk-tile .w .bb{align-self:center;width:28px;height:28px}
 /* Vorschaubild als Bierdeckel-Reihe (Bilder.deckelVorschau) – Holztisch, Deckel absolut positioniert */
-.vk-tile.mit-titel .vt-deckel,.ank-deckel{position:relative;overflow:hidden;background:
+.vk-tile.mit-titel .vt-deckel,.ank-deckel,.ank-seite{position:relative;overflow:hidden;background:
   radial-gradient(80% 90% at 50% 30%,rgba(255,190,110,.14),transparent 70%),
   repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),
   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 23px),
@@ -298,7 +298,9 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .vt-deckel .kbd svg{display:block;width:100%;height:100%}
 /* Ankündigung („Demnächst“): dieselbe Bierdeckel-Reihe wie bei den bisherigen Verkostungen, nur wenn nicht blind und kein Titelbild */
 .ankuendigungen .vk-card .ank-deckel{width:300px;aspect-ratio:16/9;align-self:center}
-.ank-deckel .vt-deckel{position:absolute;inset:0;background:none}
+.ank-deckel .vt-deckel,.ank-seite .vt-deckel{position:absolute;inset:0;background:none}
+/* Einladungsseite (?a=): Bierdeckel-Reihe statt Titelbild, volle Breite, nicht höher als nötig */
+.ank-seite{width:100%;max-width:720px;aspect-ratio:16/9;border-radius:var(--radius);margin:4px 0 16px}
 @media (max-width:560px){.ankuendigungen .vk-card .ank-deckel{width:100%}}
 .titelbild{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:var(--radius);margin:4px 0 16px;cursor:zoom-in;background:var(--line)}
 .fotos-admin{max-width:420px}
