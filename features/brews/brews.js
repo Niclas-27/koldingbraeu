@@ -7,7 +7,7 @@ const sb = new Proxy({}, {get: (_, k) => { const v = KB.sb[k]; return typeof v =
 // Spalten, die Gäste lesen dürfen (ohne notizen, bewertung); Messwerte seit 25.10.2026 Zahl+Einheit statt Freitext
 const PUBLIC_COLS = "id,nr,datum,datum_geschaetzt,stil,etikett,hauptguss,nachguss,wasser,malz,einmaischtemperatur,abmaischtemperatur,rasten,laeutern,kochzeit,wuerze,stammwuerze,hopfensorten,hopfen,hefe,hefemenge,messungen,restextrakt,ausschlag,biermenge,zucker,speise_art,speise_menge,flaschen,alkohol,alkohol_geschaetzt,abgefuellt,oeffentlich,rezept_id,bild_foto,bild_etikett,bild_kronkorken,bild_flasche";
 // Spalten, die beim Speichern geschrieben werden
-const WRITE_COLS = ["nr","datum","datum_geschaetzt","stil","etikett","bewertung","hauptguss","nachguss","wasser","malz","einmaischtemperatur","abmaischtemperatur","rasten","laeutern","kochzeit","wuerze","stammwuerze","hopfensorten","hopfen","hefe","hefemenge","messungen","restextrakt","ausschlag","biermenge","zucker","flaschen","alkohol","alkohol_geschaetzt","abgefuellt","notizen","oeffentlich","rezept_id","bild_foto","bild_kronkorken","bild_flasche","wasserhaerte","milchsaeure_hauptguss","milchsaeure_nachguss","ph_vorher","ph_nachher","refraktometer_anstellen","refraktometer_restextrakt","karbonisierung","wizard_notizen","ziel_kh","speise_art","speise_menge","gaertemperatur"];
+const WRITE_COLS = ["nr","datum","datum_geschaetzt","stil","etikett","bewertung","hauptguss","nachguss","wasser","malz","einmaischtemperatur","abmaischtemperatur","rasten","laeutern","kochzeit","wuerze","stammwuerze","hopfensorten","hopfen","hefe","hefemenge","messungen","restextrakt","ausschlag","biermenge","zucker","flaschen","alkohol","alkohol_geschaetzt","abgefuellt","notizen","oeffentlich","rezept_id","bild_foto","bild_kronkorken","bild_flasche","wasserhaerte","milchsaeure_hauptguss","milchsaeure_nachguss","ph_vorher","ph_nachher","refraktometer_anstellen","refraktometer_restextrakt","karbonisierung","wizard_notizen","ziel_kh","speise_art","speise_menge","gaertemperatur","evg_ziel"];
 const CAPS = {rot:"#c23b2b",blau:"#2f5fa8",orange:"#e5862b",silber:"#b9bec4",gruen:"#3f8a3a",gold:"#c9a227",schwarz:"#1c1c1c",weiss:"#f4f4f0",gelb:"#e8c82e"};
 const CAP_LABEL = {rot:"Rot",blau:"Blau",orange:"Orange",silber:"Silber",gruen:"Grün",gold:"Gold",schwarz:"Schwarz",weiss:"Weiß",gelb:"Gelb"};
 Object.assign(state, { brews: [], q: "", style: "", sort: "neu" });
@@ -214,7 +214,7 @@ function zeigeDetail(b){
         +(b.hopfensorten?`<p style="margin:12px 0 8px;color:var(--muted);font-size:.9rem">${esc(b.hopfensorten)}</p>`:"")
         +(hops?`<div style="margin-top:${b.hopfensorten?"0":"12px"}">${hops}</div>`:""))}
       ${sec("Gärung",kv([["Hefe",b.hefe],["Hefemenge",hefemengeText(b.hefemenge)],["Messungen",b.messungen],["Restextrakt",fmtNum(b.restextrakt,"°P")],
-        ["Restextrakt (Refraktometer)",fmtNum(b.refraktometer_restextrakt,"°Brix")],["Höchste Gärtemperatur",fmtNum(b.gaertemperatur,"°C")]]))}
+        ["Restextrakt (Refraktometer)",fmtNum(b.refraktometer_restextrakt,"°Brix")],["Höchste Gärtemperatur",fmtNum(b.gaertemperatur,"°C")],["Ziel-Endvergärungsgrad",fmtNum(b.evg_ziel,"%")]]))}
       <section class="sec" id="sudMessungenSec" hidden><h3>Zwischenmessungen</h3><div id="sudMessungenListe"></div></section>
       ${sec("Abfüllung",kv([["Biermenge",fmtNum(b.biermenge,"l")],["Speise / Zucker",speiseText(b)],
         ["Flaschen",b.flaschen],["Karbonisierung",fmtNum(b.karbonisierung,"g/l")],["Alkohol",fmtNum(b.alkohol,"% vol")],
@@ -286,7 +286,7 @@ const FIELDS=[
  ["Grunddaten",[["datum","Braudatum","date"],["stil","Name des Suds (Stil)"],["etikett","Kronkorken","cap"],["bewertung","Bewertung (0–10, 10 = beste Note)","note"]]],
  ["Brauwasser",[["wasserhaerte","Karbonathärte (KH) in °dH","number"],["ziel_kh","Ziel-KH in °dH","number"],["hauptguss","Hauptguss in Litern","number"],["milchsaeure_hauptguss","Milchsäure Hauptguss in ml","number"],["nachguss","Nachguss in Litern","number"],["milchsaeure_nachguss","Milchsäure Nachguss in ml","number"],["ph_vorher","pH-Wert vorher","number"],["ph_nachher","pH-Wert nachher","number"],["wasser","Weitere Hinweise zum Brauwasser (frei)"]]],
  ["Läutern & Kochen",[["laeutern","Läutern"],["kochzeit","Kochzeit in Minuten","integer"],["wuerze","Würzemenge in Litern","number"],["ausschlag","Ausschlagwürze in Litern","number"],["stammwuerze","Stammwürze in °P – Spindel","number"],["refraktometer_anstellen","Stammwürze Refraktometer in °Brix","number"]]],
- ["Gärung",[["hefe","Hefesorte"],["hefemenge","Hefemenge in g","gramm"],["restextrakt","Restextrakt in °P – Spindel","number"],["refraktometer_restextrakt","Restextrakt Refraktometer in °Brix","number"],["gaertemperatur","Höchste Gärtemperatur in °C","number"]]],
+ ["Gärung",[["hefe","Hefesorte"],["hefemenge","Hefemenge in g","gramm"],["restextrakt","Restextrakt in °P – Spindel","number"],["refraktometer_restextrakt","Restextrakt Refraktometer in °Brix","number"],["gaertemperatur","Höchste Gärtemperatur in °C","number"],["evg_ziel","Ziel-Endvergärungsgrad in %","number"]]],
  ["Abfüllung",[["abgefuellt","Abgefüllt am","date"],["biermenge","Biermenge in Litern","number"],["flaschen","Flaschen","integer"],["karbonisierung","Karbonisierung in g/l","number"],["speise_art","Nachgärung mit","speise_art"],["speise_menge","","number"],["alkohol","Alkohol in % vol","number"]]],
  ["Maischplan",[["einmaischtemperatur","Einmaischtemperatur in °C","number"],["abmaischtemperatur","Abmaischtemperatur in °C","number"]]],
 ];
@@ -542,7 +542,7 @@ function draftAusRezept(u,r,ziel,mitAnl){ // mitAnl: verwendete Ausbeute in % (o
   const ziele=[r.stammwuerze!=null?`${t(r.stammwuerze)} °P`:"",r.bittere!=null?`${t(r.bittere)} IBU`:"",r.farbe!=null?`${t(r.farbe)} EBC`:"",r.alkohol!=null?`${t(r.alkohol)} % Alkohol`:""].filter(Boolean).join(" · ");
   const gaer=[r.gaertemperatur?`Gärtemperatur ${r.gaertemperatur}${/°/.test(r.gaertemperatur)?"":" °C"}`:"",r.endvergaerungsgrad!=null?`EVG ${t(r.endvergaerungsgrad)} %`:"",r.karbonisierung!=null?`Karbonisierung ${t(r.karbonisierung)} g/l`:""].filter(Boolean).join(" · ");
   const weitere=(u.weitere||r.weitere||[]).filter(w=>w&&w.name).map(w=>`${w.name}${w.menge!=null&&w.menge!==""?" "+t(w.menge)+(w.einheit?" "+w.einheit:""):""}${w.zeitpunkt?" ("+w.zeitpunkt+")":""}`).join(", ");
-  return{stil:r.name,rezept_id:r.id,karbonisierung:r.karbonisierung??null,
+  return{stil:r.name,rezept_id:r.id,karbonisierung:r.karbonisierung??null,evg_ziel:r.endvergaerungsgrad??null,
     hauptguss:u.hauptguss??null,nachguss:u.nachguss??null,
     einmaischtemperatur:u.einmaischtemperatur??null,abmaischtemperatur:u.abmaischtemperatur??null,
     rasten:(u.rasten||[]).map(x=>({temperatur:x.temperatur,zeit:x.zeit})),
@@ -706,6 +706,7 @@ function wizardWireFields(felder){
       if(k==="stil"){patch.stil=(v||"").trim()||null;const kk=document.querySelector(".wz-kopf .kicker");if(kk)kk.textContent=title({...wizard.sud,stil:patch.stil});} // Name nachträglich änderbar, Kopfzeile zieht live nach
       if(k==="alkohol")patch.alkohol_geschaetzt=false; // von Hand eingetragen/korrigiert: nicht mehr automatisch überschreiben
       wizardQueueSave(patch);
+      if(k==="evg_ziel")wizardEvgZeichnen();
       if(k==="restextrakt")wizardAlkoholAutoberechnen(wizard.sud.stammwuerze,v);
       if(k==="stammwuerze")wizardAlkoholAutoberechnen(v,wizard.sud.restextrakt);
     });
@@ -790,7 +791,7 @@ function wizardEvgZeichnen(){
   const el=$("#wzEvg");if(!el)return;
   const d=wizard.sud,r=wizard.rezept;
   const sw=d.stammwuerze??d.refraktometer_anstellen;
-  const g=Bz.gaerStand({stammwuerze:sw,ogBrix:d.refraktometer_anstellen,evgZiel:r?.endvergaerungsgrad,
+  const g=Bz.gaerStand({stammwuerze:sw,ogBrix:d.refraktometer_anstellen,evgZiel:d.evg_ziel??r?.endvergaerungsgrad,
     messungen:(wizard.messungen||[]).filter(m=>m.id).map(m=>({datum:m.gemessen_am,plato:m.plato,refraktometer:m.refraktometer}))});
   const p=(v,n=1)=>Bz.fmtZahl(Bz.runde(v,n));
   const tage=n=>n===1?"1 Tag":n+" Tagen";
@@ -805,14 +806,19 @@ function wizardEvgZeichnen(){
       fast:`${stand}. Im Zielbereich – ${g.punkte.length<2||g.stabilTage==null?`miss in ${Bz.GAER_STABIL_TAGE} Tagen noch einmal`:`aber in den letzten ${tage(g.stabilTage)} noch mehr als ${p(Bz.GAER_STABIL_PLATO)} °P gefallen, miss in ${Bz.GAER_STABIL_TAGE} Tagen noch einmal`}. Erst wenn sich nichts mehr tut, ist die Gärung durch.`,
       bereit:`${stand}. Seit ${tage(g.stabilTage)} stabil (höchstens ${p(Bz.GAER_STABIL_PLATO)} °P Unterschied) und im Zielbereich.`,
       steckt:`${stand}. Seit ${tage(g.stabilTage)} stabil, aber ${p(ueber)} °P über dem erwarteten Restextrakt. Hefe aufrühren oder 1–2 °C wärmer stellen und weiter messen – mit zu viel Restzucker droht Überdruck in der Flasche.`,
-      stabil:`${stand}. Seit ${tage(g.stabilTage)} stabil. Ohne Endvergärungsgrad im Rezept gibt es keinen Zielvergleich – prüf selbst, ob der Restextrakt zum Bier passt.`
+      stabil:`${stand}. Seit ${tage(g.stabilTage)} stabil.`
     }[g.status];
+    if(g.evgZiel==null)grund+=" Kein Ziel-EVG hinterlegt – trag ihn oben im Feld „Ziel-Endvergärungsgrad“ ein (Richtwert steht auf dem Datenblatt deiner Hefe), dann vergleicht der Indikator mit einem Ziel.";
   }
   el.className="evg evg-"+g.status;
+  const zielNeu=g.status==="steckt"?Bz.runde(g.evg,1):null;
   el.innerHTML=`<h3 class="evg-titel">Bereit zum Abfüllen?</h3>
     <div class="evg-ampel" id="wzEvgStatus" data-status="${g.status}"><span class="evg-punkt" aria-hidden="true"></span><div><b>${esc(EVG_TEXT[g.status])}</b><p>${esc(grund)}</p></div></div>
+    ${g.status==="steckt"?`<button type="button" class="linkbtn" id="wzEvgZielAnpassen">Ziel auf ${p(g.evg,1)} % setzen (bewusst so entschieden)</button>`:""}
     ${g.status!=="keine"?evgBalkenHtml(g)+evgKurveHtml(g,d.datum):""}
     <p class="hint">Faustregel: bereit, wenn mindestens zwei Messungen im Abstand von ${Bz.GAER_STABIL_TAGE} Tagen höchstens ${p(Bz.GAER_STABIL_PLATO)} °P auseinanderliegen und der Wert höchstens ${p(Bz.GAER_ZIEL_PLATO)} °P über dem erwarteten Restextrakt liegt. Nur eine Orientierung – Geschmack und Geruch zählen mit.</p>`;
+  const knopf=$("#wzEvgZielAnpassen");
+  if(knopf)knopf.onclick=()=>{const inp=$("#f_evg_ziel");if(inp)inp.value=zielNeu;wizardQueueSave({evg_ziel:zielNeu});wizardEvgZeichnen();};
 }
 /* EVG-Balken 0–100 %: Füllung = aktueller EVG, helles Band = Zielbereich (±0,5 °P um den erwarteten Restextrakt), Strich = Rezept-EVG. */
 function evgBalkenHtml(g){
@@ -959,6 +965,7 @@ function wizardRenderStep(){
   } else if(key==="gaerung"){
     body=`<p class="hint">Dieser Schritt lässt sich beliebig oft erneut besuchen, solange die Gärung läuft – für weitere Zwischenmessungen über Tage/Wochen.</p>
       <div class="grid2">${WIZARD_FIELDS.gaerung.map(f=>field(f,d[f[0]])).join("")}</div>
+      <label class="f" for="f_evg_ziel">Ziel-Endvergärungsgrad in % (für den Indikator unten)<input id="f_evg_ziel" name="evg_ziel" type="number" step="any" min="1" max="100" inputmode="decimal" value="${esc(d.evg_ziel??"")}" placeholder="${wizard.rezept?.endvergaerungsgrad!=null?esc("Rezept: "+Bz.fmtZahl(wizard.rezept.endvergaerungsgrad)):"z. B. 80"}"></label>
       <h3 style="font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--amber-text);margin:18px 0 10px">Zwischenmessungen</h3>
       ${wizardMessungenHtml()}`;
   } else if(key==="abfuellung"){
@@ -989,7 +996,7 @@ function wizardRenderStep(){
   if(key==="schuettung")wizardWireRowlist("malz","#rl_malz");
   else if(key==="maischen"){wizardWireFields([["einmaischtemperatur",0,"number"],["abmaischtemperatur",0,"number"]]);wizardWireRowlist("rasten","#rl_rasten");}
   else if(key==="kochen"){wizardWireFields(WIZARD_FIELDS.kochen);wizardWireRowlist("hopfen","#rl_hopfen");}
-  else if(key==="gaerung"){wizardWireFields(WIZARD_FIELDS.gaerung);wizardWireMessungen();wizardEvgZeichnen();}
+  else if(key==="gaerung"){wizardWireFields(WIZARD_FIELDS.gaerung.concat([["evg_ziel",0,"number"]]));wizardWireMessungen();wizardEvgZeichnen();}
   else if(key==="abfuellung"){
     wizardWireFields(WIZARD_FIELDS.abfuellung);wizardZuckerRechner();
     $("#wzBody").querySelectorAll("[data-speise-art]").forEach(b=>b.onclick=()=>{

@@ -454,3 +454,13 @@ Brautag, Zielband gestrichelt).
   ohne eigene Bezeichnung heißen sie „Tag N“ (Tage seit dem Brautag). Das Datum steht auch im Editor, auf der
   Sud-Seite und im Brauprotokoll.
 
+### Ziel-EVG im Sud (seit 07.12.2026)
+
+Der Ziel-EVG kommt aus dem **Rezept** (Feld „Endvergärungsgrad“ im Rezept-Editor, Abschnitt Gärung; beim MMuM-Import
+automatisch). Zusätzlich hat jeder Sud ein eigenes Feld `sude.evg_ziel` (`schema/15_evg_ziel.sql`): im Assistenten
+über den Zwischenmessungen, im Sud-Editor unter Gärung, auf der Sud-Seite als „Ziel-Endvergärungsgrad“. Neue Sude aus
+einem Rezept bekommen den Rezeptwert mitkopiert; bei älteren Suden bleibt das Feld leer und der Indikator nimmt den
+Rezeptwert (`sud.evg_ziel ?? rezept.endvergaerungsgrad`). Ist nirgends ein Ziel hinterlegt, sagt die Ampel das und
+weist auf das Feld hin. Bei „Gärung steckt?“ setzt ein Knopf das Ziel auf den erreichten Wert – eine bewusste Entscheidung,
+gespeichert nur im Sud, das Rezept bleibt unverändert.
+
