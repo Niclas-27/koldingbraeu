@@ -2,6 +2,7 @@
 -- Setzt features/brews/schema/08_braugang_assistent.sql voraus.
 -- Nur Hinzufügen – darf und MUSS vor dem Release der Oberfläche laufen (siehe HANDOVER.md 2.5): die neue
 -- Oberfläche schreibt gemessen_am mit. Die alte Oberfläche läuft weiter (Spalte hat einen Standardwert).
+-- Lief am 07.12.2026.
 --
 -- Für den EVG-Indikator im Assistenten: Stabilität („2 Tage nichts mehr getan“) und Gärkurve brauchen den Tag der
 -- Messung, nicht den Zeitpunkt des Eintragens (angelegt) – Messungen werden oft gesammelt nachgetragen.
