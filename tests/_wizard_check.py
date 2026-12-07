@@ -6,6 +6,7 @@ dieselbe Test-Attrappe tests/fake-supabase.js wie der Gesamtlauf. Kein Teil von 
 Aufruf: python3 tests/_wizard_check.py
 """
 import asyncio, subprocess, sys, time
+from datetime import date, timedelta
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -149,6 +150,23 @@ async def main():
         await pg.wait_for_timeout(700)
         calls = await pg.evaluate("window.__calls.filter(c => c[0] === 'sud_messungen' && c[1] === 'insert')")
         pruefe("Zwischenmessung als Insert in sud_messungen gespeichert", len(calls) == 1 and calls[0][2]["bezeichnung"] == "Tag 4")
+        pruefe("Messdatum (heute) wird mitgespeichert", calls[0][2].get("gemessen_am") == date.today().isoformat())
+        # EVG-Indikator: 12 °P Stammwürze, Rezept-EVG 80 % → erwartet 2,4 °P; 8,2 °P ist weit weg
+        pruefe("EVG-Indikator: gärt noch", await pg.get_attribute("#wzEvgStatus", "data-status") == "gaert")
+        pruefe("EVG-Balken sichtbar", await pg.locator("#wzEvg .evg-balken").count() == 1)
+        pruefe("Gärkurve ab Brautag + 1 Messung", await pg.locator("#wzEvg svg.evg-kurve circle").count() == 2)
+        vor3 = (date.today() - timedelta(days=3)).isoformat()
+        await pg.fill('#rl_messungen [data-mz-dat="0"]', vor3)
+        await pg.fill('#rl_messungen [data-mz-plato="0"]', "2.5")
+        await pg.wait_for_timeout(700)
+        pruefe("EVG-Indikator: eine Messung im Ziel → fast", await pg.get_attribute("#wzEvgStatus", "data-status") == "fast")
+        await pg.click("#btnMessungHinzufuegen")
+        await pg.fill('#rl_messungen [data-mz-plato="1"]', "2.4")
+        await pg.wait_for_timeout(700)
+        calls = await pg.evaluate("window.__calls.filter(c => c[0] === 'sud_messungen' && c[1] === 'insert')")
+        pruefe("Messung ohne Bezeichnung heißt automatisch „Tag 0“", len(calls) == 2 and calls[1][2]["bezeichnung"] == "Tag 0")
+        pruefe("EVG-Indikator: 3 Tage stabil im Ziel → bereit", await pg.get_attribute("#wzEvgStatus", "data-status") == "bereit")
+        await pg.locator("#wzEvg").screenshot(path=str(ROOT / "tests" / "screenshots" / "evg_indikator.png"))
         await pg.fill("#f_restextrakt", "3")
         await pg.wait_for_timeout(700)
 
@@ -211,7 +229,9 @@ async def main():
         aufrufe, seiten, text = await drucken(pg, "brauprotokoll.pdf")
         pruefe("Brauprotokoll mit Werten bleibt bei 2 Seiten", seiten == 2)
         pruefe("Brauprotokoll zeigt Milchsäure-Empfehlung", "Empfehlung Milchsäure 80 %" in text)
-        pruefe("Brauprotokoll zeigt Zwischenmessung und Werte", "Tag 4" in text and "8,2 °P" in text and "11,5" in text)
+        pruefe("Brauprotokoll zeigt Zwischenmessung und Werte", "Tag 4" in text and "2,5 °P" in text and "11,5" in text)
+        vor3d = date.today() - timedelta(days=3)
+        pruefe("Brauprotokoll zeigt das Messdatum", f"{vor3d.day}.{vor3d.month}. · Tag 4" in text)
         pruefe("Brauprotokoll zeigt eigene Angabe", "Testfeld" in text)
         await gehe_zu(pg, 8)
         await pg.click("#wzAbschliessen")

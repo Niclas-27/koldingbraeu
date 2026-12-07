@@ -245,11 +245,11 @@ function zeigeDetail(b){
 function messungenDetailLaden(sudId){
   const el=$("#sudMessungenSec");if(!el)return;
   if(!isBM()){el.hidden=true;return;}
-  sb.from("sud_messungen").select("*").eq("sud_id",sudId).order("angelegt").then(({data,error})=>{
+  sb.from("sud_messungen").select("*").eq("sud_id",sudId).order("gemessen_am").order("angelegt").then(({data,error})=>{
     if(error||!data||!data.length){el.hidden=true;return;}
     if(aktuellerSud?.id===sudId)detailDruck.messungen=data; // auch fürs Brauprotokoll
     el.hidden=false;
-    $("#sudMessungenListe").innerHTML=`<ul class="steps">${data.map(m=>`<li><b>${esc(m.bezeichnung)}</b><span class="num">${esc([m.plato!=null?Bz.fmtZahl(m.plato)+" °P":"",m.refraktometer!=null?Bz.fmtZahl(m.refraktometer)+" °Brix":""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`;
+    $("#sudMessungenListe").innerHTML=`<ul class="steps">${data.map(m=>`<li><b>${esc(m.bezeichnung)}${m.gemessen_am?` <span class="num">· ${esc(messungDatumText(m))}</span>`:""}</b><span class="num">${esc([m.plato!=null?Bz.fmtZahl(m.plato)+" °P":"",m.refraktometer!=null?Bz.fmtZahl(m.refraktometer)+" °Brix":""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`;
   });
 }
 /* --- Fotos vom Brautag: eigene Galerie je Sud, mit optionaler Bildunterschrift und Aufnahmedatum.
@@ -419,24 +419,25 @@ function altFeld(k,label,d){
 let edMessungen=null;
 async function edMessungenLaden(sudId){
   edMessungen=null;
-  const {data,error}=await sb.from("sud_messungen").select("*").eq("sud_id",sudId).order("angelegt");
+  const {data,error}=await sb.from("sud_messungen").select("*").eq("sud_id",sudId).order("gemessen_am").order("angelegt");
   edMessungen=error?[]:(data||[]).map(m=>({...m}));
   if($("#edMessungen"))edMessungenZeichnen();
 }
 function edMessungenZeichnen(){
   const el=$("#edMessungen");if(!el||edMessungen===null)return;
-  const sicht=edMessungen.map((m,i)=>m._weg?"":`<div class="r">${rf("Bezeichnung",`<input placeholder="z. B. Tag 4" value="${esc(m.bezeichnung||"")}" data-em-bez="${i}" aria-label="Bezeichnung">`)}${rf("°P",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.plato??"")}" data-em-plato="${i}" aria-label="Grad Plato">`)}${rf("°Brix",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.refraktometer??"")}" data-em-refr="${i}" aria-label="Refraktometer in Grad Brix">`)}<button type="button" class="x" data-em-del="${i}" aria-label="Messung entfernen">✕</button></div>`).join("");
-  el.innerHTML=`<div class="rowlist m3">${sicht}</div><button type="button" class="add" id="btnEmNeu">+ Zwischenmessung</button>`;
-  el.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{const i=+(inp.dataset.emBez??inp.dataset.emPlato??inp.dataset.emRefr);const m=edMessungen[i];
-    if(inp.dataset.emBez!=null)m.bezeichnung=inp.value;else{const v=inp.value===""?null:Bz.zahl(inp.value);if(inp.dataset.emPlato!=null)m.plato=v;else m.refraktometer=v;}m._geaendert=true;});
+  const sicht=edMessungen.map((m,i)=>m._weg?"":`<div class="r">${rf("Gemessen am",`<input type="date" value="${esc(m.gemessen_am||"")}" data-em-dat="${i}" aria-label="Gemessen am">`)}${rf("Bezeichnung",`<input placeholder="z. B. Tag 4" value="${esc(m.bezeichnung||"")}" data-em-bez="${i}" aria-label="Bezeichnung">`)}${rf("°P",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.plato??"")}" data-em-plato="${i}" aria-label="Grad Plato">`)}${rf("°Brix",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.refraktometer??"")}" data-em-refr="${i}" aria-label="Refraktometer in Grad Brix">`)}<button type="button" class="x" data-em-del="${i}" aria-label="Messung entfernen">✕</button></div>`).join("");
+  el.innerHTML=`<div class="rowlist m4">${sicht}</div><button type="button" class="add" id="btnEmNeu">+ Zwischenmessung</button>`;
+  el.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{const i=+(inp.dataset.emDat??inp.dataset.emBez??inp.dataset.emPlato??inp.dataset.emRefr);const m=edMessungen[i];
+    if(inp.dataset.emDat!=null)m.gemessen_am=inp.value||null;else if(inp.dataset.emBez!=null)m.bezeichnung=inp.value;else{const v=inp.value===""?null:Bz.zahl(inp.value);if(inp.dataset.emPlato!=null)m.plato=v;else m.refraktometer=v;}m._geaendert=true;});
   el.querySelectorAll("[data-em-del]").forEach(b=>b.onclick=()=>{edMessungen[+b.dataset.emDel]._weg=true;edMessungenZeichnen();});
-  $("#btnEmNeu").onclick=()=>{edMessungen.push({bezeichnung:"",plato:null,refraktometer:null,_neu:true});edMessungenZeichnen();};
+  $("#btnEmNeu").onclick=()=>{edMessungen.push({bezeichnung:"",gemessen_am:todayIso(),plato:null,refraktometer:null,_neu:true});edMessungenZeichnen();};
 }
 async function edMessungenSpeichern(sudId){
   if(!edMessungen)return null;
   for(const m of edMessungen){
     const leer=!(m.bezeichnung||"").trim()&&m.plato==null&&m.refraktometer==null;
-    const werte={bezeichnung:(m.bezeichnung||"").trim()||null,plato:m.plato,refraktometer:m.refraktometer};
+    const datum=m.gemessen_am||todayIso();
+    const werte={gemessen_am:datum,bezeichnung:(m.bezeichnung||"").trim()||(leer?null:messungAutoName(datum,draft?.datum)),plato:m.plato,refraktometer:m.refraktometer};
     let r=null;
     if(m._neu){if(!m._weg&&!leer)r=await sb.from("sud_messungen").insert({...werte,sud_id:sudId});}
     else if(m._weg||leer)r=await sb.from("sud_messungen").delete().eq("id",m.id);
@@ -740,33 +741,120 @@ function wizardWireExtra(stepKey){
 }
 /* --- Zwischenmessungen während der Gärung (eigene Tabelle, beliebig viele, über Tage/Wochen) --- */
 async function wizardMessungenLaden(){
-  const {data,error}=await sb.from("sud_messungen").select("*").eq("sud_id",wizard.sud.id).order("angelegt");
+  const {data,error}=await sb.from("sud_messungen").select("*").eq("sud_id",wizard.sud.id).order("gemessen_am").order("angelegt");
   wizard.messungen=error?[]:data;
 }
+/* Ohne eigene Bezeichnung heißt eine Messung „Tag N“ (Tage seit dem Brautag) – die Spalte ist in der DB Pflicht. */
+function messungAutoName(datum,sudDatum){
+  const n=Bz.tageZwischen(sudDatum,datum);
+  return n!=null&&n>=0?"Tag "+n:datum?new Date(datum+"T12:00").toLocaleDateString("de-DE"):"";
+}
+function messungDatumText(m){return m.gemessen_am?new Date(m.gemessen_am+"T12:00").toLocaleDateString("de-DE",{day:"numeric",month:"numeric"}):"";}
 function wizardMessungenHtml(){
-  const rows=(wizard.messungen||[]).map((m,i)=>`<div class="r">${rf("Bezeichnung",`<input placeholder="z. B. Tag 4" value="${esc(m.bezeichnung)}" data-mz-bez="${i}" aria-label="Bezeichnung">`)}${rf("°P",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.plato??"")}" data-mz-plato="${i}" aria-label="Grad Plato">`)}${rf("°Brix",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.refraktometer??"")}" data-mz-refr="${i}" aria-label="Refraktometer">`)}<button type="button" class="x" data-mz-del="${i}" aria-label="Messung entfernen">✕</button></div>`).join("");
-  return `<div class="rowlist m3" id="rl_messungen">${rows}</div><button type="button" class="add" id="btnMessungHinzufuegen">+ Zwischenmessung</button>`;
+  const rows=(wizard.messungen||[]).map((m,i)=>`<div class="r">${rf("Gemessen am",`<input type="date" value="${esc(m.gemessen_am||"")}" data-mz-dat="${i}" aria-label="Gemessen am">`)}${rf("Bezeichnung",`<input placeholder="${esc(messungAutoName(m.gemessen_am,wizard.sud.datum)||"z. B. Tag 4")}" value="${esc(m.bezeichnung)}" data-mz-bez="${i}" aria-label="Bezeichnung">`)}${rf("°P",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.plato??"")}" data-mz-plato="${i}" aria-label="Grad Plato">`)}${rf("°Brix",`<input type="number" step="0.1" inputmode="decimal" value="${esc(m.refraktometer??"")}" data-mz-refr="${i}" aria-label="Refraktometer">`)}<button type="button" class="x" data-mz-del="${i}" aria-label="Messung entfernen">✕</button></div>`).join("");
+  return `<div class="rowlist m4" id="rl_messungen">${rows}</div><button type="button" class="add" id="btnMessungHinzufuegen">+ Zwischenmessung</button>
+    <section class="evg" id="wzEvg" aria-live="polite"></section>`;
 }
 function wizardWireMessungen(){
   const speichern=async(i)=>{
     const m=wizard.messungen[i];
-    const bez=($("[data-mz-bez='"+i+"']")?.value||"").trim();
+    const datum=$("[data-mz-dat='"+i+"']")?.value||todayIso();
+    const bezEl=$("[data-mz-bez='"+i+"']");let bez=(bezEl?.value||"").trim();
     const plato=$("[data-mz-plato='"+i+"']")?.value;const refr=$("[data-mz-refr='"+i+"']")?.value;
-    const patch={bezeichnung:bez,plato:plato===""?null:Bz.zahl(plato),refraktometer:refr===""?null:Bz.zahl(refr)};
-    if(!bez)return; // ohne Bezeichnung nicht speichern (Pflichtfeld in der DB)
-    if(m.id){wizardSaving++;wizardIndicator();const{error}=await sb.from("sud_messungen").update(patch).eq("id",m.id);wizardSaving--;wizardIndicator();if(error)toast(fehlertext(error));else Object.assign(m,patch);}
-    else{wizardSaving++;wizardIndicator();const{data,error}=await sb.from("sud_messungen").insert({...patch,sud_id:wizard.sud.id}).select().single();wizardSaving--;wizardIndicator();if(error)toast(fehlertext(error));else wizard.messungen[i]=data;}
+    const patch={gemessen_am:datum,plato:plato===""?null:Bz.zahl(plato),refraktometer:refr===""?null:Bz.zahl(refr)};
+    if(patch.plato==null&&patch.refraktometer==null)return; // erst mit einem Messwert speichern (Pflicht in der DB)
+    if(bezEl)bezEl.placeholder=messungAutoName(datum,wizard.sud.datum)||"z. B. Tag 4";
+    // Ohne eigene Bezeichnung: „Tag N“ – und zwar jedes Mal neu, solange sie nicht von Hand geändert wurde
+    if(!bez||bez===m._autoName){bez=messungAutoName(datum,wizard.sud.datum)||"Messung";m._autoName=bez;}
+    patch.bezeichnung=bez;
+    if(m.id){wizardSaving++;wizardIndicator();const{error}=await sb.from("sud_messungen").update(patch).eq("id",m.id);wizardSaving--;wizardIndicator();if(error)toast(fehlertext(error));else{Object.assign(m,patch);wizardEvgZeichnen();}}
+    else{wizardSaving++;wizardIndicator();const{data,error}=await sb.from("sud_messungen").insert({...patch,sud_id:wizard.sud.id}).select().single();wizardSaving--;wizardIndicator();if(error)toast(fehlertext(error));else{wizard.messungen[i]={...data,_autoName:m._autoName};wizardEvgZeichnen();}}
   };
+  $("#rl_messungen")?.querySelectorAll("[data-mz-dat]").forEach(el=>{el.onchange=()=>speichern(+el.dataset.mzDat);});
   $("#rl_messungen")?.querySelectorAll("[data-mz-bez]").forEach(el=>{let t=null;el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>speichern(+el.dataset.mzBez),500);};});
   $("#rl_messungen")?.querySelectorAll("[data-mz-plato]").forEach(el=>{let t=null;el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>speichern(+el.dataset.mzPlato),500);};});
   $("#rl_messungen")?.querySelectorAll("[data-mz-refr]").forEach(el=>{let t=null;el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>speichern(+el.dataset.mzRefr),500);};});
-  $("#btnMessungHinzufuegen").onclick=()=>{wizard.messungen.push({bezeichnung:"",plato:null,refraktometer:null});wizardRenderStep();};
+  $("#btnMessungHinzufuegen").onclick=()=>{wizard.messungen.push({bezeichnung:"",gemessen_am:todayIso(),plato:null,refraktometer:null});wizardRenderStep();};
   $("#rl_messungen")?.querySelectorAll("[data-mz-del]").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.mzDel,m=wizard.messungen[i];
     if(!m.id){wizard.messungen.splice(i,1);wizardRenderStep();return;}
     bestaetigen("Zwischenmessung entfernen?",`„${m.bezeichnung||"Ohne Bezeichnung"}“ wird entfernt.`,"Ja, entfernen",async()=>{const{error}=await sb.from("sud_messungen").delete().eq("id",m.id);if(error){toast(fehlertext(error));return;}
       wizard.messungen.splice(i,1);wizardRenderStep();});
   });
+}
+/* --- EVG-Indikator im Gärung-Schritt: ist das Bier grundsätzlich bereit zum Abfüllen? Rechnung und Faustregeln
+   (2 Messungen, ≥ 2 Tage, ≤ 0,2 °P; Ziel ±0,5 °P um den erwarteten Restextrakt) in Bz.gaerStand (lib/brau.js).
+   Zeigt Ampel mit Begründung, EVG-Balken mit Zielbereich und – ab zwei Punkten – die Gärkurve als SVG. --- */
+const EVG_TEXT={keine:"Noch keine Aussage",gaert:"Gärt noch",fast:"Fast fertig",bereit:"Bereit zum Abfüllen",steckt:"Gärung steckt?",stabil:"Stabil"};
+function wizardEvgZeichnen(){
+  const el=$("#wzEvg");if(!el)return;
+  const d=wizard.sud,r=wizard.rezept;
+  const sw=d.stammwuerze??d.refraktometer_anstellen;
+  const g=Bz.gaerStand({stammwuerze:sw,ogBrix:d.refraktometer_anstellen,evgZiel:r?.endvergaerungsgrad,
+    messungen:(wizard.messungen||[]).filter(m=>m.id).map(m=>({datum:m.gemessen_am,plato:m.plato,refraktometer:m.refraktometer}))});
+  const p=(v,n=1)=>Bz.fmtZahl(Bz.runde(v,n));
+  const tage=n=>n===1?"1 Tag":n+" Tagen";
+  let grund;
+  if(g.status==="keine")grund=sw==null?"Für den EVG fehlt die Stammwürze – trag sie im Schritt „Kühlen & Anstellen“ ein."
+    :"Trag eine Zwischenmessung mit Datum ein, dann siehst du hier, wie weit die Gärung ist.";
+  else{
+    const l=g.letzte,ueber=g.erwartet!=null?l.plato-g.erwartet:null;
+    const stand=`${p(l.plato)} °P${l.ausBrix?" (aus °Brix umgerechnet)":""} = EVG ${p(g.evg,0)} %`+(g.evgZiel!=null?` · Ziel ${p(g.evgZiel,0)} % (etwa ${p(g.erwartet)} °P)`:"");
+    grund={
+      gaert:`${stand}. ${g.erwartet!=null?`Noch ${p(ueber-Bz.GAER_ZIEL_PLATO)} °P bis in den Zielbereich.`:"Noch nicht stabil."}`,
+      fast:`${stand}. Im Zielbereich – ${g.punkte.length<2||g.stabilTage==null?`miss in ${Bz.GAER_STABIL_TAGE} Tagen noch einmal`:`aber in den letzten ${tage(g.stabilTage)} noch mehr als ${p(Bz.GAER_STABIL_PLATO)} °P gefallen, miss in ${Bz.GAER_STABIL_TAGE} Tagen noch einmal`}. Erst wenn sich nichts mehr tut, ist die Gärung durch.`,
+      bereit:`${stand}. Seit ${tage(g.stabilTage)} stabil (höchstens ${p(Bz.GAER_STABIL_PLATO)} °P Unterschied) und im Zielbereich.`,
+      steckt:`${stand}. Seit ${tage(g.stabilTage)} stabil, aber ${p(ueber)} °P über dem erwarteten Restextrakt. Hefe aufrühren oder 1–2 °C wärmer stellen und weiter messen – mit zu viel Restzucker droht Überdruck in der Flasche.`,
+      stabil:`${stand}. Seit ${tage(g.stabilTage)} stabil. Ohne Endvergärungsgrad im Rezept gibt es keinen Zielvergleich – prüf selbst, ob der Restextrakt zum Bier passt.`
+    }[g.status];
+  }
+  el.className="evg evg-"+g.status;
+  el.innerHTML=`<h3 class="evg-titel">Bereit zum Abfüllen?</h3>
+    <div class="evg-ampel" id="wzEvgStatus" data-status="${g.status}"><span class="evg-punkt" aria-hidden="true"></span><div><b>${esc(EVG_TEXT[g.status])}</b><p>${esc(grund)}</p></div></div>
+    ${g.status!=="keine"?evgBalkenHtml(g)+evgKurveHtml(g,d.datum):""}
+    <p class="hint">Faustregel: bereit, wenn mindestens zwei Messungen im Abstand von ${Bz.GAER_STABIL_TAGE} Tagen höchstens ${p(Bz.GAER_STABIL_PLATO)} °P auseinanderliegen und der Wert höchstens ${p(Bz.GAER_ZIEL_PLATO)} °P über dem erwarteten Restextrakt liegt. Nur eine Orientierung – Geschmack und Geruch zählen mit.</p>`;
+}
+/* EVG-Balken 0–100 %: Füllung = aktueller EVG, helles Band = Zielbereich (±0,5 °P um den erwarteten Restextrakt), Strich = Rezept-EVG. */
+function evgBalkenHtml(g){
+  const pc=v=>Math.max(0,Math.min(100,v)).toFixed(1)+"%";
+  let zone="",marke="";
+  if(g.erwartet!=null){
+    const lo=(g.stammwuerze-(g.erwartet+Bz.GAER_ZIEL_PLATO))/g.stammwuerze*100,hi=(g.stammwuerze-(g.erwartet-Bz.GAER_ZIEL_PLATO))/g.stammwuerze*100;
+    zone=`<span class="evg-zone" style="left:${pc(lo)};width:${pc(hi-lo)}"></span>`;
+    marke=`<span class="evg-marke" style="left:${pc(g.evgZiel)}"></span>`;
+  }
+  return `<div class="evg-balken" role="img" aria-label="Scheinbarer Endvergärungsgrad ${Bz.fmtZahl(Bz.runde(g.evg,0))} Prozent${g.evgZiel!=null?", Ziel "+Bz.fmtZahl(Bz.runde(g.evgZiel,0))+" Prozent":""}">
+      <span class="evg-spur">${zone}<span class="evg-fuell" style="width:${pc(g.evg)}"></span>${marke}</span>
+      <span class="evg-skala"><span>0 %</span><span>EVG ${Bz.fmtZahl(Bz.runde(g.evg,0))} %</span><span>100 %</span></span></div>`;
+}
+/* Gärkurve: °P über die Tage seit dem Brautag (Punkt „Tag 0“ = Stammwürze), Zielband und gestrichelte Ziellinie.
+   Ab zwei Punkten. Refraktometer-Werte (umgerechnet) als hohle Punkte. */
+function evgKurveHtml(g,brautag){
+  const pkt=g.punkte.slice();
+  if(brautag&&Bz.tageZwischen(brautag,pkt[0].datum)>=0)pkt.unshift({datum:brautag,plato:g.stammwuerze,start:true});
+  if(pkt.length<2)return"";
+  const t0=pkt[0].datum,tag=x=>Bz.tageZwischen(t0,x.datum);
+  const maxTag=Math.max(4,tag(pkt[pkt.length-1]));
+  const yMax=Math.max(g.stammwuerze,...pkt.map(x=>x.plato)),yMin=0;
+  const W=320,H=170,L=40,R=10,T=10,B=24;
+  const X=t=>L+(W-L-R)*t/maxTag,Y=v=>T+(H-T-B)*(1-(v-yMin)/(yMax-yMin||1));
+  const f=v=>v.toFixed(1);
+  let ziel="";
+  if(g.erwartet!=null){
+    const a=Y(Math.min(yMax,g.erwartet+Bz.GAER_ZIEL_PLATO)),b=Y(Math.max(0,g.erwartet-Bz.GAER_ZIEL_PLATO));
+    ziel=`<rect class="evg-k-zone" x="${L}" y="${f(a)}" width="${W-L-R}" height="${f(b-a)}"/>
+      <line class="evg-k-ziel" x1="${L}" x2="${W-R}" y1="${f(Y(g.erwartet))}" y2="${f(Y(g.erwartet))}"/>
+      <text class="evg-k-txt" x="${L-4}" y="${f(Y(g.erwartet)+3)}" text-anchor="end">${Bz.fmtZahl(Bz.runde(g.erwartet,1))}</text>`;
+  }
+  const linie=pkt.map(x=>`${f(X(tag(x)))},${f(Y(x.plato))}`).join(" ");
+  const punkte=pkt.map(x=>`<circle class="evg-k-pkt${x.ausBrix?" hohl":""}${x.start?" start":""}" cx="${f(X(tag(x)))}" cy="${f(Y(x.plato))}" r="3.5"><title>${x.start?"Brautag – Stammwürze":"Tag "+tag(x)}: ${Bz.fmtZahl(Bz.runde(x.plato,1))} °P${x.ausBrix?" (aus °Brix)":""}</title></circle>`).join("");
+  const xT=[0,Math.round(maxTag/2),maxTag].filter((v,i,a)=>a.indexOf(v)===i);
+  return `<svg class="evg-kurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gärkurve: ${pkt.length} Punkte, zuletzt ${Bz.fmtZahl(Bz.runde(pkt[pkt.length-1].plato,1))} Grad Plato an Tag ${tag(pkt[pkt.length-1])}">
+    <line class="evg-k-achse" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/><line class="evg-k-achse" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/>
+    <text class="evg-k-txt" x="${L-4}" y="${f(Y(yMax)+3)}" text-anchor="end">${Bz.fmtZahl(Bz.runde(yMax,1))} °P</text>
+    <text class="evg-k-txt" x="${L-4}" y="${H-B+3}" text-anchor="end">0</text>
+    ${ziel}<polyline class="evg-k-linie" points="${linie}"/>${punkte}
+    ${xT.map((t,i)=>`<text class="evg-k-txt" x="${f(X(t))}" y="${H-6}" text-anchor="${i===0?"start":t===maxTag?"end":"middle"}">Tag ${t}</text>`).join("")}</svg>`;
 }
 /* --- Milchsäure-Rechner: wie viel Milchsäure 80 % je Guss, um die Karbonathärte auf die Ziel-KH zu senken
    (Brau.milchsaeure, Herleitung siehe lib/brau.js). Die Ziel-KH wird im Sud gespeichert (ziel_kh); ist noch
@@ -901,7 +989,7 @@ function wizardRenderStep(){
   if(key==="schuettung")wizardWireRowlist("malz","#rl_malz");
   else if(key==="maischen"){wizardWireFields([["einmaischtemperatur",0,"number"],["abmaischtemperatur",0,"number"]]);wizardWireRowlist("rasten","#rl_rasten");}
   else if(key==="kochen"){wizardWireFields(WIZARD_FIELDS.kochen);wizardWireRowlist("hopfen","#rl_hopfen");}
-  else if(key==="gaerung"){wizardWireFields(WIZARD_FIELDS.gaerung);wizardWireMessungen();}
+  else if(key==="gaerung"){wizardWireFields(WIZARD_FIELDS.gaerung);wizardWireMessungen();wizardEvgZeichnen();}
   else if(key==="abfuellung"){
     wizardWireFields(WIZARD_FIELDS.abfuellung);wizardZuckerRechner();
     $("#wzBody").querySelectorAll("[data-speise-art]").forEach(b=>b.onclick=()=>{
@@ -1021,7 +1109,7 @@ function brauProtokollHtml(q){
     ${bpAbschnitt("anstellen",`<div class="bp-grid">${bpFeld("Stammwürze (Spindel)",d.stammwuerze,"°P")}${bpFeld("Refraktometer",d.refraktometer_anstellen,"°Brix")}${bpFeld("Ausschlagwürze",d.ausschlag,"l")}${bpFeld("Anstelltemperatur",null,"°C")}
       ${bpFeld("Hefe",d.hefe||null,"",{breit:true})}${bpFeld("Hefemenge",hefemenge,typeof hefemenge==="number"?"g":"")}${bpFeld("Angestellt am",null,"")}${bpExtra(d,"anstellen")}</div>`)}
     ${bpAbschnitt("gaerung",`${bpTabelle([["Datum / Tag","datum"],["Spindel","zahl"],["Refraktometer","zahl"],["Temperatur","zahl"],["Notiz",""]],
-        (q.messungen||[]).filter(m=>m.bezeichnung||m.plato!=null||m.refraktometer!=null).map(m=>[esc(m.bezeichnung||""),m.plato!=null?bpZahl(m.plato)+" °P":"",m.refraktometer!=null?bpZahl(m.refraktometer)+" °Brix":"","",""]),5)}
+        (q.messungen||[]).filter(m=>m.bezeichnung||m.plato!=null||m.refraktometer!=null).map(m=>[esc([messungDatumText(m),m.bezeichnung].filter(Boolean).join(" · ")),m.plato!=null?bpZahl(m.plato)+" °P":"",m.refraktometer!=null?bpZahl(m.refraktometer)+" °Brix":"","",""]),5)}
       <div class="bp-grid">${bpFeld("Restextrakt endgültig (Spindel)",d.restextrakt,"°P")}${bpFeld("Refraktometer endgültig",d.refraktometer_restextrakt,"°Brix")}${bpExtra(d,"gaerung")}</div>
       ${stopfHopfen.length?`<p class="bp-titel">Hopfenstopfen</p>${bpTabelle([["Hopfen","sorte"],["Menge","zahl"],["Alpha","zahl"],["Gestopft am","uhr"],["✓","kasten"]],
         stopfHopfen.map(h=>[esc(h.sorte||""),h.gramm!=null?bpZahl(h.gramm)+" g":"",h.alpha!=null?bpZahl(h.alpha)+" %":"","",BP_KASTEN]),0)}`:""}`)}

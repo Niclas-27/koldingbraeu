@@ -434,3 +434,23 @@ im `localStorage` dieses Geräts (`kb_wz_schritt_<sud-id>`), nicht in der Datenb
 nicht geräteübergreifend (iPad und Mac merken sich ihren Schritt je für sich). Ohne gemerkten Schritt oder bei
 nicht verfügbarem Speicher (privates Fenster) gilt wie vorher: bei „Gärung läuft“ die Gärung, sonst Schritt 1.
 Nach „Sud abschließen“ wird der Eintrag gelöscht. Ein neu angelegter Sud beginnt bei Schritt 1.
+
+## EVG-Indikator „Bereit zum Abfüllen?“ (seit 07.12.2026)
+
+Im Gärung-Schritt des Assistenten steht unter den Zwischenmessungen eine Ampel mit Begründung, ein EVG-Balken
+(0–100 %, Zielbereich hell, Rezept-EVG als Strich) und ab zwei Punkten eine Gärkurve (°P über die Tage seit dem
+Brautag, Zielband gestrichelt).
+
+- Rechnung: `Brau.gaerStand` in `lib/brau.js` (Tests in `tests/brau_test.js`). Scheinbarer EVG =
+  (Stammwürze − Messwert) ÷ Stammwürze. Ohne Spindelwert wird °Brix mit der Sean-Terrill-Korrektur umgerechnet
+  (hohler Punkt in der Kurve). Erwarteter Restextrakt = Stammwürze × (1 − Rezept-EVG).
+- Faustregeln (mit dem Braumeister abgestimmt): **stabil** = mindestens 2 Messungen, die letzte und eine mindestens
+  2 Tage ältere (samt allem dazwischen) liegen höchstens 0,2 °P auseinander; **im Ziel** = höchstens 0,5 °P über
+  dem erwarteten Restextrakt (darunter ist auch gut). Konstanten `GAER_STABIL_TAGE`, `GAER_STABIL_PLATO`, `GAER_ZIEL_PLATO`.
+- Zustände: gärt noch · fast fertig (im Ziel, nicht stabil) · bereit · steckt (stabil, aber über dem Ziel –
+  Hinweis auf Hefe aufrühren/wärmer stellen) · stabil (Rezept ohne EVG) · noch keine Aussage.
+- Zwischenmessungen haben dafür ein **Messdatum** (`sud_messungen.gemessen_am`, SQL
+  `schema/14_messung_gemessen_am.sql`, muss **vor** dem Release laufen). Neue Messungen bekommen heute als Datum;
+  ohne eigene Bezeichnung heißen sie „Tag N“ (Tage seit dem Brautag). Das Datum steht auch im Editor, auf der
+  Sud-Seite und im Brauprotokoll.
+

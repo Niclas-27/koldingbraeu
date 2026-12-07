@@ -214,3 +214,46 @@ button.wahl-k:hover{border-color:var(--muted)}
   .bp-linien i{display:block;height:7mm;border-bottom:.5pt solid var(--bp-line)}
   .bp-fuss{display:flex;justify-content:space-between;gap:4mm;margin-top:4mm;padding-top:1.5mm;border-top:.5pt solid var(--bp-line);font-size:6.6pt;color:var(--bp-muted)}
 }
+
+/* Zwischenmessungen mit Messdatum (seit 07.12.2026): Datum | Bezeichnung | °P | °Brix | ✕ */
+.rowlist.m4 .r{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) 36px}
+@media (max-width:560px){
+  .rowlist.m4 .r{grid-template-columns:1fr 1fr 36px;grid-template-areas:"dat bez bez" "p b del"}
+  .rowlist.m4 .r .rf:nth-child(1){grid-area:dat}
+  .rowlist.m4 .r .rf:nth-child(2){grid-area:bez}
+  .rowlist.m4 .r .rf:nth-child(3){grid-area:p}
+  .rowlist.m4 .r .rf:nth-child(4){grid-area:b}
+  .rowlist.m4 .r .x{grid-area:del}
+}
+
+/* EVG-Indikator im Gärung-Schritt: Ampel, Balken, Gärkurve */
+.evg{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:var(--surface);
+  --evg-farbe:var(--muted);--evg-soft:var(--bg)}
+.evg-gaert{--evg-farbe:var(--warn);--evg-soft:var(--warn-soft)}
+.evg-fast{--evg-farbe:var(--amber);--evg-soft:var(--amber-soft)}
+.evg-bereit,.evg-stabil{--evg-farbe:var(--hop);--evg-soft:var(--hop-soft)}
+.evg-steckt{--evg-farbe:var(--warn);--evg-soft:var(--warn-soft)}
+.evg-titel{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--amber-text);margin:0 0 10px}
+.evg-ampel{display:flex;gap:12px;align-items:flex-start;background:var(--evg-soft);border-radius:8px;padding:10px 12px}
+.evg-ampel b{font-family:var(--font-display);font-size:1.15rem;font-weight:800;font-stretch:85%;color:var(--ink)}
+.evg-ampel p{margin:2px 0 0;font-size:.88rem;color:var(--ink)}
+.evg-punkt{flex:none;width:16px;height:16px;border-radius:50%;margin-top:5px;background:var(--evg-farbe);box-shadow:0 0 0 3px var(--surface)}
+.evg-steckt .evg-punkt{border-radius:3px;transform:rotate(45deg)} /* Raute statt Kreis: Warnung nicht nur über die Farbe */
+.evg-bereit .evg-punkt::after{content:"";display:block;width:5px;height:9px;margin:2px auto 0;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.evg-balken{display:block;margin:14px 0 4px}
+.evg-spur{position:relative;display:block;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.evg-zone{position:absolute;top:0;bottom:0;background:var(--hop-soft);border-left:1px solid var(--hop);border-right:1px solid var(--hop)}
+.evg-fuell{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--evg-farbe);opacity:.9}
+.evg-marke{position:absolute;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:var(--ink)}
+.evg-skala{display:flex;justify-content:space-between;font-family:var(--font-data);font-size:.72rem;color:var(--muted);margin-top:4px}
+.evg-skala span:nth-child(2){color:var(--ink);font-weight:600}
+.evg-kurve{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
+.evg-k-achse{stroke:var(--line);stroke-width:1}
+.evg-k-zone{fill:var(--hop-soft)}
+.evg-k-ziel{stroke:var(--hop);stroke-width:1.2;stroke-dasharray:4 3}
+.evg-k-linie{fill:none;stroke:var(--amber);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.evg-k-pkt{fill:var(--amber);stroke:var(--surface);stroke-width:1.5}
+.evg-k-pkt.hohl{fill:var(--surface);stroke:var(--amber)}
+.evg-k-pkt.start{fill:var(--muted)}
+.evg-k-txt{font-family:var(--font-data);font-size:9px;fill:var(--muted)}
+.evg .hint{margin:8px 0 0}
