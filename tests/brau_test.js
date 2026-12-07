@@ -81,5 +81,26 @@ ok("Alkohol: gültige Messung bleibt unverändert", nah(Brau.alkoholAusMessung(1
 ok("Alkohol (Refraktometer): Endwert über Anfangswert → null", Brau.alkoholAusRefraktometer(10, 20) === null);
 ok("999,6 g wird „1 kg“, nicht „1.000 g“", Brau.fmtGramm(999.6) === "1 kg", Brau.fmtGramm(999.6));
 ok("999 g bleibt „999 g“, 1500 g bleibt „1,5 kg“", Brau.fmtGramm(999) === "999 g" && Brau.fmtGramm(1500) === "1,5 kg");
+// EVG-Indikator (07.12.2026): Faustregeln 2 Messungen, ≥ 2 Tage, ≤ 0,2 °P; Ziel ±0,5 °P um den erwarteten Restextrakt
+console.log("Gärstand / EVG-Indikator");
+const gs = (m, extra = {}) => Brau.gaerStand({ stammwuerze: 12.5, evgZiel: 78, messungen: m, ...extra });
+ok("Erwarteter Restextrakt 12,5 °P × (1 − 78 %) = 2,75 °P", nah(gs([]).erwartet, 2.75, 1e-9));
+ok("Keine Messung → keine", gs([]).status === "keine");
+ok("Ohne Stammwürze → keine", Brau.gaerStand({ evgZiel: 78, messungen: [{ datum: "2026-12-01", plato: 3 }] }).status === "keine");
+ok("Scheinbarer EVG 12,5 → 3,0 °P = 76 %", nah(gs([{ datum: "2026-12-01", plato: 3 }]).evg, 76, 1e-9));
+ok("Weit weg vom Ziel → gärt", gs([{ datum: "2026-12-01", plato: 6 }]).status === "gaert");
+ok("Im Zielbereich, nur eine Messung → fast", gs([{ datum: "2026-12-01", plato: 3.2 }]).status === "fast");
+ok("Im Ziel, 2 Messungen am selben Tag → fast (Abstand fehlt)", gs([{ datum: "2026-12-01", plato: 3.0 }, { datum: "2026-12-01", plato: 3.0 }]).status === "fast");
+ok("Im Ziel, 2 Tage, 0,1 °P Unterschied → bereit (Reihenfolge egal)", gs([{ datum: "2026-12-03", plato: 2.9 }, { datum: "2026-12-01", plato: 3.0 }]).status === "bereit");
+ok("Im Ziel, 2 Tage, aber 0,4 °P gefallen → fast", gs([{ datum: "2026-12-01", plato: 3.3 }, { datum: "2026-12-03", plato: 2.9 }]).status === "fast");
+ok("Genau 0,2 °P Unterschied zählt als stabil", gs([{ datum: "2026-12-01", plato: 3.1 }, { datum: "2026-12-03", plato: 2.9 }]).stabil === true);
+ok("Ausreißer dazwischen macht unstabil", gs([{ datum: "2026-12-01", plato: 3.0 }, { datum: "2026-12-02", plato: 3.6 }, { datum: "2026-12-03", plato: 3.0 }]).stabil === false);
+ok("Stabil, aber 4 °P statt 2,75 → steckt", gs([{ datum: "2026-12-01", plato: 4.0 }, { datum: "2026-12-04", plato: 4.0 }]).status === "steckt");
+ok("Stabil unter dem Ziel (übervergoren) → bereit", gs([{ datum: "2026-12-01", plato: 2.0 }, { datum: "2026-12-03", plato: 2.0 }]).status === "bereit");
+ok("Ohne Rezept-EVG, stabil → stabil", Brau.gaerStand({ stammwuerze: 12.5, messungen: [{ datum: "2026-12-01", plato: 3 }, { datum: "2026-12-03", plato: 3 }] }).status === "stabil");
+const br = gs([{ datum: "2026-12-01", refraktometer: 6.5 }], { ogBrix: 13 });
+ok("Refraktometer-Messung wird alkoholkorrigiert umgerechnet (13 → 6,5 °Brix ≈ 2,5–3,5 °P)", br.letzte.ausBrix && br.letzte.plato > 2.3 && br.letzte.plato < 3.6, br.letzte?.plato?.toFixed(2));
+ok("Messung ohne Datum wird ignoriert", gs([{ plato: 3 }]).status === "keine");
+ok("tageZwischen über Monatsgrenze", Brau.tageZwischen("2026-11-29", "2026-12-02") === 3);
 console.log(fehler ? `\n${fehler} Fehler` : "\nAlles grün.");
 process.exit(fehler ? 1 : 0);
