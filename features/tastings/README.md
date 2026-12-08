@@ -10,7 +10,7 @@ am Ende das Ranking aufdecken. Die Ergebnisse fließen in die Liga.
 | `verkostung.html` | Übersicht: bisherige Verkostungen als Karten | alle; Braumeister sehen zusätzlich laufende/geplante |
 | `?v=<code>` | Mitmachen: Name eingeben, Bewertungsbogen, Live-Zwischenstand, Biere vorschlagen | Gäste (Link im QR-Code) |
 | `?id=<uuid>` | Verwalten: QR-Code, Biere, Status, Live-Auswertung, Ausblenden, Korrekturen | Braumeister / Admin |
-| `?e=<uuid>` | Ergebnisseite: Rangliste (blind: mit Probennummer), Einzelnoten, Profil, Kommentare; für Teilnehmer die Fotos vom Abend | alle (nur abgeschlossene) |
+| `?e=<uuid>` | Ergebnisseite: Rangliste (blind: mit Probenbuchstabe), Einzelnoten, Profil, Kommentare; für Teilnehmer die Fotos vom Abend | alle (nur abgeschlossene) |
 
 Ablauf: *In Vorbereitung* → *Läuft* → *Abgeschlossen*. Beim Abschließen prüft der Braumeister erst Texte und Titel („Abschluss vorbereiten“), danach sehen
 alle die Siegerehrung und dann die Rangliste (siehe „Abschluss“ unten).
@@ -93,12 +93,20 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
   Migration erst nach dem Veröffentlichen des Frontends ausführen (SECURITY DEFINER, ggf. SQL Editor).
   Braumeister/Admin sehen den Zwischenstand weiter auf der Verwaltungsseite.
 - **Reihenfolge nur in der Vorbereitung änderbar:** die ↑↓-Knöpfe verschwinden, sobald die Verkostung läuft,
-  damit sich die Nummern vor den Gästen nicht ändern. Im Zwischenstand steht die Probennummer als „Nr. 2 · …“
+  damit sich die Buchstaben vor den Gästen nicht ändern. Im Zwischenstand steht die Probe als „Probe B · …“
   in der Unterzeile statt vor dem Namen.
+- **Proben heißen A, B, C …** (seit 08.12.2026): Gäste hielten die Probennummern für Plätze. In der Datenbank bleibt
+  `proben.nummer` eine Zahl (Reihenfolge, Sortierung); angezeigt wird sie überall als Großbuchstabe über
+  `probeKz()` aus `core/core.js` (1 → A, 27 → AA) – Gästeansicht, Verwaltung, Ergebnisseite, Übersicht, Einladung
+  und die Bierdeckel-Vorschau (`lib/bilder.js`). Texte bauen `probeTitel()` in `common.js` („Probe C“ bzw.
+  „C · Augustiner Hell“). Keine Migration nötig, gilt auch rückwirkend für ältere Verkostungen.
+- **Platz ausgeschrieben** (seit 08.12.2026): In den Ranglisten der Verkostungen steht „Platz“ klein über der Zahl
+  (`platzHtml()` in `common.js`, `.rank .pl small` in `tastings.css`); die Liga bleibt unverändert.
 - **Ergebnisseite ohne Podest** (seit 10.11.2026, Wunsch der Tester): alle Biere in einer einheitlichen Rangliste
   von Platz 1 bis zum letzten, ohne Medaillen oder Hervorhebung; Gleichstand (gleiche Note und gleiche
-  Empfehlungs-Zahl) teilt sich den Platz. Bei Blindverkostungen steht die ehemalige Probennummer als Kreis am
-  Kronkorken (`.probe-nr`), damit man beim Aufdecken seinen Favoriten wiedererkennt.
+  Empfehlungs-Zahl) teilt sich den Platz. Bei Blindverkostungen steht der Probenbuchstabe vom Abend am
+  Kronkorken (`.probe-nr`), damit man beim Aufdecken seinen Favoriten wiedererkennt. Seit 08.12.2026 als Etikett
+  mit orangem Rahmen statt gefülltem orangem Kreis – der sah nach Platzierung aus.
 - **Bogen-Texte** (seit 10.11.2026): „Klarheit“ heißt „Trübung“ (Schlüssel bleibt `klarheit`, Skala klar–trüb), die
   Ja/Nein-Frage heißt „Würdest du dieses Bier weiterempfehlen?“ statt „nochmal trinken?“. Gespeichert wird weiter in
   `bewertungen.nochmal`; alte Antworten zählen als Empfehlung, Anzeige überall „% empfehlen“.
@@ -290,7 +298,7 @@ rollt es ins Bild, ohne die Tastatur zu öffnen. (Kurz probiert: Logo-Flasche al
 Karte mit einem Punkt je Bewertung, einem Kreuz für den Schnitt und – nur auf dem Gerät des Gastes – seinem eigenen
 Punkt in Röstmalz-Dunkel (`--ink`; nicht Grün, das steht auf der Seite für gute Noten) (`localStorage` `kb_meine_k_<id>`, `[suesse, bitter]` je Bier, legt `guest.js` beim Aufdecken mit ab).
 Bittere/Süße erscheinen dann nicht noch einmal als Balken im Geschmacksprofil. Unter der Rangliste zeigt „Alle Biere
-auf einer Karte“ jedes Bier als Kronkorken mit Probennummer (wie in der Rangliste) an seinem Schnittpunkt – bewusst ohne Notenfarbe, Grün sah nach Rangfolge aus; die Liste darunter ist nach Probennummer sortiert und nennt den Platz mit Namensliste darunter. Dafür
+auf einer Karte“ jedes Bier als Kronkorken mit Probenbuchstabe (wie in der Rangliste) an seinem Schnittpunkt – bewusst ohne Notenfarbe, Grün sah nach Rangfolge aus; die Liste darunter ist nach Probe (A, B, C …) sortiert und nennt den Platz mit Namensliste darunter. Dafür
 liefert `vk_ergebnis` je Probe zusätzlich `kreis` = Liste `[suesse, bitter]` der sichtbaren Bewertungen, ohne Namen,
 zufällig sortiert (`schema/16_ergebnis_geschmackskarte.sql`, additiv). Ohne dieses Feld (Datenbank noch nicht
 erweitert) zeigt die Seite nur den Schnitt aus `merkmale`.
@@ -344,7 +352,7 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   höchstens einmal pro Verkostung, nur bei eindeutigem Ergebnis (Gleichstand der Spanne entscheidet die Streuung,
   sonst kein Titel) und nur für Biere ab drei Bewertungen. Bei zwei, drei Gästen gibt es deshalb oft keinen Titel.
 - **Siegerehrung** (`siegerehrung()` in `results.js`) – bildschirmfüllend über der Ergebnisseite, eine Karte pro
-  Bier vom letzten Platz bis zum Sieger: Platz, Kronkorken (blind: mit Probennummer), Note, Empfehlungen, „deine
+  Bier vom letzten Platz bis zum Sieger: Platz, Kronkorken (blind: mit Probenbuchstabe), Note, Empfehlungen, „deine
   Note“, Titel, Zusammenfassung. „Weiter“/„Zurück“, Wischen, Pfeiltasten; „Überspringen“ bzw. Escape geht immer.
   Jeder blättert am eigenen Gerät (keine Synchronisierung). Startet von selbst nur direkt nach dem Aufdecken –
   Gästeseite und Verwaltung hängen dafür `&ehrung=1` an die Ergebnis-Adresse, der Zusatz wird sofort wieder entfernt –

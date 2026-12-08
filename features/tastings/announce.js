@@ -14,7 +14,7 @@ async function ankuendigungLaden(){
   document.title = v.titel + " · Koldingbräu";
   const biere = v.blind
     ? `<p class="hint">${v.anzahlProben} ${v.anzahlProben===1?"Bier steht":"Biere stehen"} bereit – welche, wird erst am Ende verraten.</p>`
-    : (v.proben.length ? `<ul class="plain">${v.proben.map(p=>`<li><b>${p.nummer}.</b> ${esc(p.name)} <small class="hint">${esc(bierZeile(p))}</small></li>`).join("")}</ul>` : `<p class="hint">Die Biere stehen noch nicht fest.</p>`);
+    : (v.proben.length ? `<ul class="plain">${v.proben.map(p=>`<li><b class="kz">${probeKz(p.nummer)}</b> ${esc(p.name)} <small class="hint">${esc(bierZeile(p))}</small></li>`).join("")}</ul>` : `<p class="hint">Die Biere stehen noch nicht fest.</p>`);
   main().innerHTML = zurueck + `
     <div class="vk-head"><div><p class="kicker">Einladung zur Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="ank-wann">${esc(wannWo(v))}</p></div>${statusTag(v.status)}</div>

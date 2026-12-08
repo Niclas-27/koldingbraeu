@@ -33,6 +33,9 @@ function fmtDateTime(ts){if(!ts)return"";const d=new Date(ts);return d.toLocaleD
 function fmtZahl(v,stellen=1){return v==null||v===""||isNaN(+v)?"–":(+v).toLocaleString("de-DE",{minimumFractionDigits:stellen,maximumFractionDigits:stellen});}
 // Einheitliche Farbcodierung für alle Noten/Bewertungen (0–10): Grün ab 7, Gelb 4–6,9, Rot darunter.
 function gradeCls(v){if(v==null)return"";return v>=7?"g1":v>=4?"g2":"g3";}
+// Probe einer Verkostung als Großbuchstabe (1 → A, 2 → B …, 27 → AA). In der Datenbank bleibt `nummer` eine Zahl;
+// Buchstaben, weil Gäste die Zahlen für Plätze hielten (seit 08.12.2026).
+function probeKz(n){n=Math.floor(+n);if(!(n>0))return"";let s="";while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
 function personName(id){const p=state.people.find(x=>x.id===id);return p?p.name:"";}
 function todayIso(){const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;}
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600);}
@@ -415,7 +418,7 @@ async function boot(){
 
 const KB = window.KB = {
   CONFIG, ROLLEN, $, esc, state, isBM, isAdmin, siteUrl, sb: null, seite: null,
-  fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, personName, todayIso, toast, notice, lsGet, lsSet,
+  fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
   sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople,
 };

@@ -8,7 +8,7 @@ function vkForm(v){
       <label class="f" for="v_ort">Ort<input id="v_ort" maxlength="100" value="${esc(v?.ort||"")}"></label>
       <label class="f" for="v_text">Einladungstext (freiwillig)<textarea id="v_text" maxlength="1000" rows="3" placeholder="z. B. Bringt Hunger mit, es gibt Flammkuchen.">${esc(v?.einladungstext||"")}</textarea></label>
       <p class="hint">Steht in der Einladung und auf der Ankündigungsseite. Beides ist für jeden mit dem Link lesbar – also keine Privatadresse.</p>
-      <label class="check"><input type="checkbox" id="v_blind"${v?.blind?" checked":""}><span><b>Blind verkosten</b><br><span class="hint">Gäste sehen nur Probennummern; die Biere werden beim Abschließen aufgedeckt.</span></span></label>
+      <label class="check"><input type="checkbox" id="v_blind"${v?.blind?" checked":""}><span><b>Blind verkosten</b><br><span class="hint">Gäste sehen nur Proben A, B, C …; die Biere werden beim Abschließen aufgedeckt.</span></span></label>
       <span class="err" id="vErr"></span>
     </form>`,
     `<span class="spacer"></span><button class="btn" id="vAbbr">Abbrechen</button><button class="btn primary" id="vSave" form="vkForm" type="submit">${v?"Speichern":"Anlegen"}</button>`);
@@ -71,7 +71,7 @@ function zusammenfassungen(aufdecken){
     <div class="zf-hinweis" id="zfHinweis"></div>
     <ol class="zf-liste">${zeilen.map(z => `<li>
       <div class="zf-kopf"><span class="pl num">${z.platz ? z.platz+"." : "–"}</span>${Bilder.bier(z.p.bier)}
-        <span class="zf-name"><b>${esc(z.p.bier.name)}</b><small>${esc(["Nr. "+z.nummer, z.schnitt==null ? "noch keine Bewertung" : "Ø "+note(z.schnitt), z.anzahl ? z.anzahl+" Bew." : ""].filter(Boolean).join(" · "))}</small></span></div>
+        <span class="zf-name"><b>${esc(z.p.bier.name)}</b><small>${esc(["Probe "+probeKz(z.nummer), z.schnitt==null ? "noch keine Bewertung" : "Ø "+note(z.schnitt), z.anzahl ? z.anzahl+" Bew." : ""].filter(Boolean).join(" · "))}</small></span></div>
       ${vkTitelHtml(titel.get(z)) ? `<p class="vk-titel-zeile">${vkTitelHtml(titel.get(z))}</p>` : ""}
       <label class="f" for="zf_${esc(z.p.id)}">Zusammenfassung<textarea id="zf_${esc(z.p.id)}" data-zf="${esc(z.p.id)}" maxlength="400" rows="3" placeholder="Ein, zwei Sätze: Wie kam das Bier an?">${esc(text(z.p))}</textarea></label></li>`).join("")}</ol>
     ${aufdecken ? `<p class="hint">Nach dem Aufdecken kann niemand mehr bewerten, und das Ergebnis erscheint öffentlich in der Liga und bei den Verkostungen. Geänderte Texte werden dabei gespeichert.</p>` : ""}`,
@@ -145,7 +145,7 @@ function detailZeigen(){
       </section>
       <section class="vk-card"><h3>Biere (${proben.length})</h3>
         ${proben.length?`<ol class="plist">${proben.map((p,i)=>{const n=bewertungen.filter(b=>b.probe_id===p.id).length;return `<li>
-          <span class="pn num">${p.nummer}</span>${Bilder.bier(p.bier)}
+          <span class="pn">${probeKz(p.nummer)}</span>${Bilder.bier(p.bier)}
           <span class="pt"><b>${esc(p.bier.name)}</b><small>${esc(bierZeile(p.bier))}${p.bier.eigen&&!/kolding/i.test(p.bier.brauerei||"")?" · selbst gebraut":""}</small></span>
           <span class="pa">${n?`<small class="hint">${n} Bew.</small>`:""}
             ${v.status==="vorbereitung"?`<button class="x" data-up="${i}" aria-label="Nach oben"${i===0?" disabled":""}>↑</button><button class="x" data-down="${i}" aria-label="Nach unten"${i===proben.length-1?" disabled":""}>↓</button>`:""}<button class="x" data-raus="${esc(p.id)}" aria-label="Aus der Verkostung nehmen">✕</button></span>
@@ -156,7 +156,7 @@ function detailZeigen(){
       </section>
     </div>`;
 
-  const zeilen = proben.map(p=>{const a=auswertung(p.id);return {id:p.id, nummer:p.nummer, titel:p.bier.name, unter:["Nr. "+p.nummer, bierZeile(p.bier)].filter(Boolean).join(" · "), bild:Bilder.bier(p.bier), schnitt:a.schnitt, anzahl:a.anzahl, nochmal:a.nochmal};});
+  const zeilen = proben.map(p=>{const a=auswertung(p.id);return {id:p.id, nummer:p.nummer, titel:p.bier.name, unter:["Probe "+probeKz(p.nummer), bierZeile(p.bier)].filter(Boolean).join(" · "), bild:Bilder.bier(p.bier), schnitt:a.schnitt, anzahl:a.anzahl, nochmal:a.nochmal};});
   h += sec(v.status==="abgeschlossen" ? "Ergebnis" : v.status==="laeuft" ? "Zwischenstand (live)" : "Auswertung", (bewertungen.length ? rangTabelle(zeilen,{klick:true}) + `<p class="hint">Ein Bier auswählen zeigt alle Bewertungen und das Geschmacksprofil.${v.status==="laeuft"?" Aktualisiert sich alle 15 Sekunden.":""}</p>` : `<p class="hint">Noch keine Bewertungen.</p>`));
   h += sec("Fotos", `<div class="fotos-admin">${Bilder.feldHtml("titelFeld", v.bild_titel, {art:"frei", beschriftung:"Titelbild"})}
       <label class="check"><input type="checkbox" id="v_eigenesFoto"${v.eigenes_foto?" checked":""}><span><b>Eigenes Foto als Vorschau</b><br><span class="hint">In der Liste „Bisherige Verkostungen“ das Titelbild zeigen statt der Bierdeckel mit den Kronkorken.</span></span></label></div>
@@ -282,7 +282,7 @@ function probeDetail(probeId){
       <span class="bw-a">${isAdmin()?`<button class="btn ghost" data-ed="${esc(b.teilnehmer_id)}">Bearbeiten</button>`:""}<button class="btn ghost" data-aus="${esc(b.id)}">${b.ausgeblendet?"Einblenden":"Ausblenden"}</button></span></div>`).join("")}</div>
       <p class="hint">Ausgeblendete Bewertungen zählen nicht fürs Ranking und die Liga.</p>` : "")}
     ${isAdmin()?`<button type="button" class="add" id="nachtragen">+ Bewertung nachtragen</button>`:""}`;
-  sheet(`${p.nummer}. ${p.bier.name}`, body, `<span class="spacer"></span><button class="btn" id="pdZu">Schließen</button>`);
+  sheet(probeTitel(p.nummer, p.bier.name), body, `<span class="spacer"></span><button class="btn" id="pdZu">Schließen</button>`);
   $("#pdZu").onclick = closeSheet;
   Bilder.bierFotosVerdrahten($("#sheetBody"));
   $("#sheetBody").querySelectorAll("[data-ed]").forEach(btn => btn.onclick = () => adminBogen(probeId, btn.dataset.ed));
@@ -311,7 +311,7 @@ function adminBogen(probeId, teilnehmerId){
   if(teilnehmerId){
     const t = D.teilnehmer.find(x=>x.id===teilnehmerId);
     bogenZeigen({
-      titel: `${p.nummer}. ${p.bier.name}`,
+      titel: probeTitel(p.nummer, p.bier.name),
       hint: `Bewertung von ${t?.name||"Gast"} ändern. Die ursprüngliche Note bleibt intern vermerkt.`,
       alt: D.bewertungen.find(b=>b.probe_id===probeId && b.teilnehmer_id===teilnehmerId) || {},
       speichern: f => sb.rpc("vk_admin_bewerten", {p_probe: probeId, p_teilnehmer: teilnehmerId, ...f}),
@@ -321,7 +321,7 @@ function adminBogen(probeId, teilnehmerId){
   }
   const ohne = D.teilnehmer.filter(t => !D.bewertungen.some(b=>b.probe_id===probeId && b.teilnehmer_id===t.id));
   bogenZeigen({
-    titel: `${p.nummer}. ${p.bier.name}`,
+    titel: probeTitel(p.nummer, p.bier.name),
     hint: "Bewertung nachtragen. Sie wird intern als nachgetragen vermerkt.",
     oben: `<div class="grid2"><label class="f" for="nt_wer">Für wen?<select id="nt_wer">${ohne.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}<option value="neu">+ Neuer Teilnehmer …</option></select></label>
       <label class="f" for="nt_name" id="nt_nameWrap"${ohne.length?" hidden":""}>Name<input id="nt_name" maxlength="40"></label></div>`,
