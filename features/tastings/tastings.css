@@ -320,9 +320,16 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .meine-detail{margin:0 0 6px;color:var(--muted)}
 .meine-detail b{color:var(--amber-text)}
 
-/* Ergebnis (blind): ehemalige Probennummer als Kreis am Kronkorken (seit 10.11.2026) */
+/* Ergebnis (blind): Probe vom Abend am Kronkorken (seit 10.11.2026). Seit 08.12.2026 ein Buchstabe (A, B, C …) als
+   Etikett mit Rahmen statt einer Zahl im gefüllten orangenen Kreis – der sah nach Platzierung/Medaille aus. */
 .bb-nr{position:relative;display:inline-flex;flex:none}
-.probe-nr{position:absolute;right:-6px;bottom:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--amber);color:var(--bg);font-size:.72rem;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+.probe-nr{position:absolute;right:-6px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--amber);border-radius:5px;
+  background:var(--surface);color:var(--amber-text);font-family:var(--font-display);font-size:.72rem;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+/* Rangliste: „Platz“ klein über der Zahl, damit Platz und Probe nicht verwechselt werden (seit 08.12.2026) */
+.rank .pl small{display:block;font-family:var(--font-body);font-size:.62rem;line-height:1.1;letter-spacing:.02em;color:var(--muted)}
+/* Probenbuchstabe vor dem Biernamen in Listen (Übersicht, Einladung, Gäste) */
+.kz{display:inline-block;min-width:1.1em;font-family:var(--font-display);font-weight:800;color:var(--amber-text)}
+.probe .pn,.plist .pn,.zw-deckel .pn,.ende-deckel .pn{font-family:var(--font-display);font-weight:800}
 
 /* Gäste-Galerie (Gästeansicht und Ergebnisseite, nur für eingecheckte Teilnehmer) */
 .gg-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
@@ -403,7 +410,7 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .k-legende .lg-s{border:2px solid var(--amber);width:6px;height:6px}
 .k-zus{margin:8px 0 0;font-weight:700}
 .karte.alle{max-width:420px;aspect-ratio:1}
-/* Bier auf der Gesamtkarte: Kronkorken (32 px) mit Probennummer wie in der Rangliste (.probe-nr), Mitte = Schnitt.
+/* Bier auf der Gesamtkarte: Kronkorken (32 px) mit Probenbuchstabe wie in der Rangliste (.probe-nr), Mitte = Schnitt.
    Antippen/Hover holt ein verdecktes Bier nach vorn. */
 .k-bier{position:absolute;z-index:2;width:32px;height:32px;margin:-16px 0 0 -16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .k-bier:hover,.k-bier:focus-within{z-index:4}

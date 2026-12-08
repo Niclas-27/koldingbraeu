@@ -36,7 +36,7 @@ async function listeLaden(){
             <p class="hint">${v.status==="laeuft" ? "Läuft schon – mit dem Code oder QR-Code vor Ort kannst du noch mitmachen." : "Bald geht’s los – den Code zum Mitmachen gibt es am Abend vor Ort."}</p>
             ${v.blind
               ? `<p class="hint">${v.anzahlProben} ${v.anzahlProben===1?"Bier steht":"Biere stehen"} bereit – welche, wird erst am Ende verraten.</p>`
-              : (v.proben.length ? `<ul class="plain">${v.proben.map(p=>`<li><b>${p.nummer}.</b> ${esc(p.name)} <small class="hint">${esc(bierZeile(p))}</small></li>`).join("")}</ul>` : "")}
+              : (v.proben.length ? `<ul class="plain">${v.proben.map(p=>`<li><b class="kz">${probeKz(p.nummer)}</b> ${esc(p.name)} <small class="hint">${esc(bierZeile(p))}</small></li>`).join("")}</ul>` : "")}
           </div>
         </div>`).join("")}</div>`);
     }

@@ -20,9 +20,9 @@ async function ergebnisLaden(){
   const titel = vkTitel(proben), titelVon = p => titel.get(p) || [];
   const kurz = p => { const t = vkTitelHtml(titelVon(p)), z = (p.zusammenfassung||"").trim();
     return t || z ? `<div class="kurz">${t?`<p class="vk-titel-zeile">${t}</p>`:""}${z?`<p class="kurz-text">${esc(z)}</p>`:""}</div>` : ""; };
-  // Bei Blindverkostungen steht die ehemalige Probennummer als Kreis am Kronkorken – so finden die Gäste beim
+  // Bei Blindverkostungen steht der Probenbuchstabe vom Abend als Etikett am Kronkorken – so finden die Gäste beim
   // Aufdecken ihren Favoriten vom Abend wieder (seit 10.11.2026).
-  const bild = p => v.blind ? `<span class="bb-nr">${Bilder.bier(p)}<span class="probe-nr num" title="Probe ${p.nummer}" aria-label="Probe ${p.nummer}">${p.nummer}</span></span>` : Bilder.bier(p);
+  const bild = p => v.blind ? `<span class="bb-nr">${Bilder.bier(p)}<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-label="Probe ${probeKz(p.nummer)}">${probeKz(p.nummer)}</span></span>` : Bilder.bier(p);
 
   const noten = p => `<div class="dots" aria-label="Einzelnoten: ${esc(p.noten.join(", "))}">${Array.from({length:11},(_,i)=>`<span class="tick${i%5===0?" lab":""}">${i%5===0?i:""}</span>`).join("")}
       ${(() => { const c = new Map(); return p.noten.map(n => { const k = c.get(n) || 0; c.set(n, k+1); return `<i style="left:${n*10}%;bottom:${10+k*12}px" title="Note ${n}"></i>`; }).join(""); })()}</div>`;
@@ -73,16 +73,16 @@ async function ergebnisLaden(){
           return (Object.keys(g).length?`<div><h4>Geruch</h4><p>${tags(g)}</p></div>`:"") + (Object.keys(s).length?`<div><h4>Geschmack</h4><p>${tags(s)}</p></div>`:""); })()}
         ${Object.keys(p.fehler).length?`<div><h4>Fehlaromen</h4><p>${tags(p.fehler)}</p></div>`:""}
         <p><a href="liga.html?bier=${esc(p.bier_id)}">In der Liga ansehen →</a></p>`;
-  // Alle Biere auf einer Karte: je Bier sein Kronkorken mit der Probennummer vom Abend (wie in der Rangliste bei
-  // Blindverkostungen) am Schnittpunkt; bewusst ohne Notenfarbe – Grün sah nach Rangfolge aus. Liste nach Probennummer.
+  // Alle Biere auf einer Karte: je Bier sein Kronkorken mit dem Probenbuchstaben vom Abend (wie in der Rangliste bei
+  // Blindverkostungen) am Schnittpunkt; bewusst ohne Notenfarbe – Grün sah nach Rangfolge aus. Liste nach Probe (A, B, C …).
   const alleKarte = () => {
     const mit = proben.map(p => ({p, ds: kSchnitt(p)})).filter(x => x.ds).sort((a,b) => a.p.nummer - b.p.nummer);
     if(mit.length < 2) return "";
-    return `<section class="sec"><h3>Alle Biere auf einer Karte</h3><p class="hint">So lagen die Biere im Schnitt – die Zahl am Kronkorken ist die Probennummer.</p>
+    return `<section class="sec"><h3>Alle Biere auf einer Karte</h3><p class="hint">So lagen die Biere im Schnitt – der Buchstabe am Kronkorken ist die Probe vom Abend.</p>
       ${karteHtml({klein: true, attr: ` role="img" aria-label="Alle Biere auf der Geschmackskarte, Namen in der Liste darunter"`,
-        innen: mit.map(({p, ds}) => `<span class="k-bier" style="${kartePos(ds[0],ds[1])}" title="Probe ${p.nummer}: ${esc(p.name)}">${Bilder.bier(p)}<span class="probe-nr num" aria-hidden="true">${p.nummer}</span></span>`).join("")})
+        innen: mit.map(({p, ds}) => `<span class="k-bier" style="${kartePos(ds[0],ds[1])}" title="Probe ${probeKz(p.nummer)}: ${esc(p.name)}">${Bilder.bier(p)}<span class="probe-nr" aria-hidden="true">${probeKz(p.nummer)}</span></span>`).join("")})
         .replace('class="karte klein"', 'class="karte klein alle"')}
-      <dl class="alle-liste">${mit.map(({p, ds}) => `<dt><span class="probe-nr num">${p.nummer}</span></dt><dd><b>${esc(p.name)}</b> · ${esc(kWorte(ds).toLowerCase())}${p.platz?` · Platz ${p.platz}`:""}</dd>`).join("")}</dl></section>`;
+      <dl class="alle-liste">${mit.map(({p, ds}) => `<dt><span class="probe-nr">${probeKz(p.nummer)}</span></dt><dd><b>${esc(p.name)}</b> · ${esc(kWorte(ds).toLowerCase())}${p.platz?` · Platz ${p.platz}`:""}</dd>`).join("")}</dl></section>`;
   };
   // Seit 10.11.2026 kein Podest mehr: alle Biere in einer einheitlichen Rangliste von Platz 1 bis zum letzten.
   let h = `<p><a class="back" href="verkostung.html">← Alle Verkostungen</a></p>
@@ -92,11 +92,11 @@ async function ergebnisLaden(){
       <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${isBM()?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
     ${Object.keys(meine).length?`<p class="hint">Tippe auf ein Bier für Einzelnoten, Kommentare und Geschmacksprofil – deine eigene Note steht jeweils dabei.</p>`:""}
-    ${proben.length?`<section class="sec"><h3>Rangliste</h3>${v.blind?`<p class="hint">Die Zahl am Kronkorken ist die Probennummer vom Abend.</p>`:""}<ol class="rank erg">${proben.map(p => {
+    ${proben.length?`<section class="sec"><h3>Rangliste</h3>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg">${proben.map(p => {
       const offen = kurz(p) || p.kommentare.length || Object.keys(p.merkmale).length || Object.keys(p.geruch).length || Object.keys(p.fehler).length || p.noten.length || p.bild_kronkorken || p.bild_flasche;
       return `<li>
       <details${offen?"":" class=\"leer\""}><summary>
-        <span class="pl num">${p.platz?p.platz+".":"–"}</span>
+        <span class="pl num">${p.platz?platzHtml(p.platz):"–"}</span>
         <span class="nm mit-bild">${bild(p)}<span><b>${esc(p.name)}</b><small>${esc(bierZeile(p))}${p.eigen&&!/kolding/i.test(p.brauerei||"")?" · selbst gebraut":""}</small></span></span>
         <span class="sc"><b class="num ${gradeCls(p.schnitt)}">${note(p.schnitt)}</b></span>
         <small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>
@@ -306,9 +306,9 @@ function siegerehrung({v, proben, titelVon, meine}){
       <div class="eh-karte${p.platz === 1 ? " sieger" : ""}" aria-live="polite">
         ${p.platz === 1 ? `<p class="kicker eh-sieger">Sieger des Abends</p>` : ""}
         <p class="eh-platz">Platz ${p.platz}<small>${geteilt ? "geteilt · " : ""}von ${reihe.length}</small></p>
-        <div class="eh-bild"><span class="bb-nr">${Bilder.bier(p, "gross")}${v.blind ? `<span class="probe-nr num" title="Probe ${p.nummer}" aria-hidden="true">${p.nummer}</span>` : ""}</span></div>
+        <div class="eh-bild"><span class="bb-nr">${Bilder.bier(p, "gross")}${v.blind ? `<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-hidden="true">${probeKz(p.nummer)}</span>` : ""}</span></div>
         <h3>${esc(p.name)}</h3>
-        <p class="hint">${esc([v.blind ? "Probe Nr. "+p.nummer : "", bierZeile(p)].filter(Boolean).join(" · "))}</p>
+        <p class="hint">${esc([v.blind ? "Probe "+probeKz(p.nummer) : "", bierZeile(p)].filter(Boolean).join(" · "))}</p>
         <p class="eh-note"><b class="num ${gradeCls(p.schnitt)}" aria-hidden="true">${note(p.schnitt)}</b><span class="vh">Schnitt ${note(p.schnitt)}</span><span class="hint">${p.anzahl} Bewertungen · ${p.nochmal||0} von ${p.anzahl} empfehlen${meine[p.bier_id] != null ? ` · deine Note ${esc(meine[p.bier_id])}` : ""}</span></p>
         ${t ? `<p class="vk-titel-zeile">${t}</p>` : ""}
         ${z ? `<p class="eh-text">${esc(z)}</p>` : ""}

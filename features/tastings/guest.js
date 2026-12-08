@@ -79,7 +79,7 @@ function gastZeigen(){
 
   if(v.status === "vorbereitung"){
     h += `<div class="vk-card"><h3>Bald geht’s los</h3><p class="hint">Sobald die Braumeister die Verkostung starten, kannst du hier mitmachen und die Biere bewerten. Die Seite aktualisiert sich von selbst.</p>
-      ${offen && d.proben.length ? `<ul class="plain">${d.proben.map(p=>`<li><b>${p.nummer}.</b> ${esc(p.bier.name)} <small class="hint">${esc(bierZeile(p.bier))}</small></li>`).join("")}</ul>` : d.proben.length?`<p class="hint">${d.proben.length} Biere stehen bereit – welche, wird erst am Ende verraten.</p>`:""}
+      ${offen && d.proben.length ? `<ul class="plain">${d.proben.map(p=>`<li><b class="kz">${probeKz(p.nummer)}</b> ${esc(p.bier.name)} <small class="hint">${esc(bierZeile(p.bier))}</small></li>`).join("")}</ul>` : d.proben.length?`<p class="hint">${d.proben.length} Biere stehen bereit – welche, wird erst am Ende verraten.</p>`:""}
     </div>`;
     if(ich){
       h += `<form id="vsForm" class="vk-card stack" novalidate>
@@ -101,8 +101,8 @@ function gastZeigen(){
     h += sec(`Deine Bewertungen · ${fertig} von ${d.proben.length}`, `<div class="proben">${d.proben.map(p=>{
       const m = meine.get(p.id);
       return `<button class="probe${m?" done":""}" data-p="${esc(p.id)}">
-        ${offen?Bilder.bier(p.bier):`<span class="pn num">${p.nummer}</span>`}
-        <span class="pt"><b>${offen?esc(p.bier.name):"Probe "+p.nummer}</b><small>${offen?esc(bierZeile(p.bier)):"blind"}</small></span>
+        ${offen?Bilder.bier(p.bier):`<span class="pn">${probeKz(p.nummer)}</span>`}
+        <span class="pt"><b>${offen?esc(p.bier.name):"Probe "+probeKz(p.nummer)}</b><small>${offen?esc(bierZeile(p.bier)):"blind"}</small></span>
         <span class="pg">${m?`<span class="vh">deine Note </span><span class="grade ${gradeCls(m.note)}">${m.note}</span><span class="aendern" aria-hidden="true">ändern</span>`
           : entwurfDa(p.id) ? "weitermachen" : "bewerten"}</span>
       </button>`;}).join("")}</div>${fertig && fertig === d.proben.length
@@ -112,7 +112,7 @@ function gastZeigen(){
   // Zwischenstand erst nach dem Aufdecken: ein Live-Ranking beeinflusst die eigene Bewertung. Die Noten
   // kommen seit schema/12 für Gäste auch gar nicht mehr vorher aus der Datenbank.
   if(v.status === "abgeschlossen" && d.proben.length){
-    const zeilen = d.proben.map(p=>({id:p.id, nummer:p.nummer, titel: offen ? p.bier.name : "Probe "+p.nummer,
+    const zeilen = d.proben.map(p=>({id:p.id, nummer:p.nummer, titel: offen ? p.bier.name : "Probe "+probeKz(p.nummer),
       unter: offen ? bierZeile(p.bier) : "", schnitt:p.schnitt, anzahl:p.anzahl, nochmal:p.nochmal, bild: offen ? Bilder.bier(p.bier) : ""}));
     h += sec("Ergebnis", rangTabelle(zeilen));
   }
@@ -207,15 +207,15 @@ function bogen(probeId){
   // Nur eine schon gegebene Note geändert (seit 20.11.2026): knapp „Note geändert · 6 → 7“ statt Zwischenstand bzw.
   // der ganzen „prost!“-Szene, die sich sonst bei jeder Korrektur wiederholt.
   const geaendertHtml = (vorher, note) => `<div class="bogen-ende geaendert">
-      <div class="ende-reihe" aria-hidden="true"><span class="ende-deckel">${offen ? Bilder.bier(p.bier) : `<span class="pn num">${p.nummer}</span>`}</span></div>
+      <div class="ende-reihe" aria-hidden="true"><span class="ende-deckel">${offen ? Bilder.bier(p.bier) : `<span class="pn">${probeKz(p.nummer)}</span>`}</span></div>
       <h3>${vorher === note ? "Gespeichert" : "Note geändert"}</h3>
       <p class="aenderung"><span class="aenderung-sicht" aria-hidden="true">${vorher === note ? "" : `<span class="grade ${gradeCls(vorher)}">${vorher}</span><span class="pfeil">→</span>`}<span class="grade ${gradeCls(note)}">${note}</span></span>
         <span class="vh">${vorher === note ? `Note ${note}` : `von ${vorher} auf ${note}`}</span></p>
-      <p class="hint">${offen ? esc(p.bier.name) : "Probe "+p.nummer}</p>
+      <p class="hint">${offen ? esc(p.bier.name) : "Probe "+probeKz(p.nummer)}</p>
     </div>`;
   bogenZeigen({
     entwurf: pre ? pre + probeId : null,
-    titel: offen ? `${p.nummer}. ${p.bier.name}` : `Probe ${p.nummer}`,
+    titel: probeTitel(p.nummer, offen ? p.bier.name : ""),
     hint: offen ? bierZeile(p.bier) : "",
     alt: meineBewertungen().get(probeId) || {},
     startAmUrteil: meineBewertungen().has(probeId),   // schon bewertet: zum Ändern gleich die Note zeigen
@@ -232,7 +232,7 @@ function bogen(probeId){
       const bewertet = new Set(meineBewertungen().keys()); bewertet.add(probeId);
       const sortiert = d.proben.slice().sort((a,b)=>a.nummer-b.nummer), i = sortiert.findIndex(x=>x.id===probeId);
       const n = [...sortiert.slice(i+1), ...sortiert.slice(0,i)].find(x=>!bewertet.has(x.id));
-      return n ? {label: offen ? `Weiter zu ${n.nummer}. ${n.bier.name}` : `Weiter zu Probe ${n.nummer}`, oeffnen: () => bogen(n.id)} : null;
+      return n ? {label: "Weiter zu " + probeTitel(n.nummer, offen ? n.bier.name : ""), oeffnen: () => bogen(n.id)} : null;
     },
     // Alle Biere bewertet (seit 19.11.2026): Kronkorken-Reihe, die eigenen Noten und was als Nächstes passiert –
     // vorher schloss sich das Blatt nur mit einem Toast, und Gäste wussten nicht, ob sie fertig sind.
@@ -243,9 +243,9 @@ function bogen(probeId){
       const bewertet = new Set(meineBewertungen().keys()); bewertet.add(probeId);
       const sortiert = d.proben.slice().sort((a,b)=>a.nummer-b.nummer);
       return `<div class="bogen-zwischen">
-        <div class="zw-reihe${sortiert.length > 6 ? " viele" : ""}" aria-hidden="true">${sortiert.map(x => `<span class="zw-deckel${bewertet.has(x.id) ? " an" : ""}${x.id === probeId ? " neu" : ""}">${offen ? Bilder.bier(x.bier) : `<span class="pn num">${x.nummer}</span>`}</span>`).join("")}</div>
+        <div class="zw-reihe${sortiert.length > 6 ? " viele" : ""}" aria-hidden="true">${sortiert.map(x => `<span class="zw-deckel${bewertet.has(x.id) ? " an" : ""}${x.id === probeId ? " neu" : ""}">${offen ? Bilder.bier(x.bier) : `<span class="pn">${probeKz(x.nummer)}</span>`}</span>`).join("")}</div>
         <h3>${bewertet.size} von ${sortiert.length} bewertet</h3>
-        <p class="hint">Deine Note für ${offen ? esc(p.bier.name) : "Probe "+p.nummer}: <span class="grade ${gradeCls(note)}">${note}</span></p>
+        <p class="hint">Deine Note für ${offen ? esc(p.bier.name) : "Probe "+probeKz(p.nummer)}: <span class="grade ${gradeCls(note)}">${note}</span></p>
       </div>`;
     },
     abschlussTitel: d.verkostung.titel,
@@ -253,9 +253,9 @@ function bogen(probeId){
       if(vorher != null) return geaendertHtml(vorher, note);   // nur eine Note geändert: keine zweite „prost!“-Szene
       const noten = new Map([...meineBewertungen()].map(([id, b]) => [id, b.note])); noten.set(probeId, note);
       const sortiert = d.proben.slice().sort((a,b)=>a.nummer-b.nummer);
-      const name = x => offen ? `${x.nummer}. ${esc(x.bier.name)}` : "Probe "+x.nummer;
+      const name = x => esc(probeTitel(x.nummer, offen ? x.bier.name : ""));
       return `<div class="bogen-ende">
-        <div class="ende-reihe${sortiert.length > 6 ? " viele" : ""}" aria-hidden="true">${sortiert.map((x,i)=>`<span class="ende-deckel" style="--i:${i}">${offen ? Bilder.bier(x.bier) : `<span class="pn num">${x.nummer}</span>`}</span>`).join("")}</div>
+        <div class="ende-reihe${sortiert.length > 6 ? " viele" : ""}" aria-hidden="true">${sortiert.map((x,i)=>`<span class="ende-deckel" style="--i:${i}">${offen ? Bilder.bier(x.bier) : `<span class="pn">${probeKz(x.nummer)}</span>`}</span>`).join("")}</div>
         <h3>${sortiert.length === 1 ? "Bewertet" : `Alle ${sortiert.length} bewertet`} – prost!</h3>
         <ul class="ende-noten">${sortiert.map(x=>{ const n = noten.get(x.id);
           return `<li><button type="button" class="en-zeile" data-p="${esc(x.id)}" aria-label="${name(x)}, deine Note ${n ?? '–'}, ändern"><span class="en-name">${name(x)}</span>${n == null ? "" : `<span class="en-rechts"><span class="grade ${gradeCls(n)}">${n}</span><span class="aendern" aria-hidden="true">ändern</span></span>`}</button></li>`; }).join("")}</ul>

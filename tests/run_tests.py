@@ -100,7 +100,7 @@ async def main():
         async def ergebnis(pg):
             # Seit 10.11.2026 kein Podest: alle Biere in einer einheitlichen Rangliste, ohne Medaillen/Hervorhebung
             pruefe("Kein Podest mehr", await pg.locator(".podium, .stufe, .medaille").count() == 0)
-            pruefe("Rangliste enthält alle sieben Biere ab Platz 1", await pg.locator(".rank.erg > li").count() == 7 and (await pg.inner_text(".rank.erg > li >> nth=0 >> .pl")).strip() == "1.")
+            pruefe("Rangliste enthält alle sieben Biere ab Platz 1", await pg.locator(".rank.erg > li").count() == 7 and " ".join((await pg.inner_text(".rank.erg > li >> nth=0 >> .pl")).split()) == "Platz 1")
             pruefe("Kein Platz ist hervorgehoben", await pg.locator(".rank.erg li.top").count() == 0)
             pruefe("Kein „% empfehlen“ mehr in der Rangliste", "empfehlen" not in await pg.inner_text(".rank.erg") and "% nochmal" not in await pg.inner_text(".rank.erg"))
             pruefe("Offene Verkostung zeigt keine Probennummer in der Rangliste", await pg.locator(".rank.erg .probe-nr").count() == 0)
@@ -115,8 +115,8 @@ async def main():
         t = await seite("anon", "verkostung.html?e=v9", "vk_ergebnis", ergebnis); pruefe("Ergebnisseite mit Kommentar und Namen", "Geheimtipp" in t and "Mit Niels" in t)
         async def ergebnis_blind(pg):
             await pg.evaluate("localStorage.setItem('test_blind','1')"); await pg.reload(); await pg.wait_for_timeout(600)
-            pruefe("Blind: Probennummer als Kreis am Kronkorken", await pg.locator(".rank.erg .probe-nr").count() == 7)
-            pruefe("Blind: Platz 1 (Einbecker) war Probe 2", (await pg.inner_text(".rank.erg > li >> nth=0 >> .probe-nr")).strip() == "2")
+            pruefe("Blind: Probenbuchstabe als Etikett am Kronkorken", await pg.locator(".rank.erg .probe-nr").count() == 7)
+            pruefe("Blind: Platz 1 (Einbecker) war Probe B", (await pg.inner_text(".rank.erg > li >> nth=0 >> .probe-nr")).strip() == "B")
         await seite("anon", "verkostung.html?e=v9", "vk_ergebnis_blind", ergebnis_blind, 390, 844)
         async def ergebnis_galerie(pg):
             # Teilnehmer (Schlüssel im Browser) sehen die Fotos vom Abend auch nach dem Abschluss
@@ -172,7 +172,7 @@ async def main():
             await pg.click(".ehrung [data-eh=weiter]"); await pg.emulate_media(reduced_motion="no-preference")
             await pg.click("#ehrungStart"); await pg.click(".ehrung [data-eh=zu]"); pruefe("„Überspringen“ schließt", await pg.locator(".ehrung").count() == 0)
             await pg.evaluate("localStorage.setItem('test_blind','1')"); await pg.reload(); await pg.wait_for_timeout(600); await pg.click("#ehrungStart")
-            pruefe("Blind: Karte nennt die Probennummer", "Probe Nr. 5" in await pg.inner_text(".ehrung") and (await pg.inner_text(".ehrung .probe-nr")).strip() == "5")
+            pruefe("Blind: Karte nennt den Probenbuchstaben", "Probe E" in await pg.inner_text(".ehrung") and (await pg.inner_text(".ehrung .probe-nr")).strip() == "E")
         await seite("anon", "verkostung.html?e=v9&ehrung=1", "vk_ehrung", ehrung, 390, 844)
         async def abschliessen(pg):
             # Seit 14.11.2026: „Abschließen und aufdecken“ führt erst in die Vorschau „Abschluss vorbereiten“

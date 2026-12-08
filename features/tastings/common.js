@@ -3,7 +3,7 @@
    Reihenfolge: common → form → guest → overview → results → admin → main.
    Gäste haben keinen Tabellenzugriff, sondern nutzen nur die vk_*-Funktionen der Datenbank. */
 "use strict";
-const {$, esc, state, isBM, isAdmin, siteUrl, fmtDateLong, fmtZahl, gradeCls, toast, notice, sheet, closeSheet, bestaetigen, sec, fehlertext, lsGet, lsSet} = KB;
+const {$, esc, state, isBM, isAdmin, siteUrl, fmtDateLong, fmtZahl, gradeCls, probeKz, toast, notice, sheet, closeSheet, bestaetigen, sec, fehlertext, lsGet, lsSet} = KB;
 const sb = new Proxy({}, {get: (_, k) => { const v = KB.sb[k]; return typeof v === "function" ? v.bind(KB.sb) : v; }});
 
 const STATUS = {vorbereitung:"In Vorbereitung", laeuft:"Läuft", abgeschlossen:"Abgeschlossen"};
@@ -128,6 +128,10 @@ let timer = null;
 const statusTag = s => `<span class="vk-status ${esc(s)}">${esc(STATUS[s]||s)}</span>`;
 const note = v => v==null ? "–" : fmtZahl(v,1);
 const bierZeile = b => b ? [b.brauerei, b.stil, b.alkohol!=null?fmtZahl(b.alkohol,1)+" % Vol.":""].filter(Boolean).join(" · ") : "";
+// „Platz“ ausgeschrieben über der Zahl, damit Platz und Probe nicht verwechselt werden (seit 08.12.2026).
+const platzHtml = n => `<small>Platz</small>${n}`;
+// Probe als Text: „Probe C“ (blind) bzw. „C · Augustiner Hell“ (offen).
+const probeTitel = (nummer, name) => name ? `${probeKz(nummer)} · ${name}` : `Probe ${probeKz(nummer)}`;
 function rangfolge(liste){ // liste: {schnitt, nochmal, nummer}
   return liste.slice().sort((a,b)=>(b.schnitt??-1)-(a.schnitt??-1)||(b.nochmal||0)-(a.nochmal||0)||a.nummer-b.nummer);
 }
@@ -141,7 +145,7 @@ function rangTabelle(zeilen, opts){
     if(key!==vorher){platz=i+1;vorher=key;}
     const w = z.schnitt==null ? 0 : Math.round(z.schnitt/max*100);
     return `<li${opts&&opts.klick?` data-id="${esc(z.id)}" tabindex="0" role="button"`:""}>
-      <span class="pl num">${z.schnitt==null?"–":platz+"."}</span>
+      <span class="pl num">${z.schnitt==null?"–":platzHtml(platz)}</span>
       <span class="nm${z.bild?" mit-bild":""}">${z.bild||""}<span><b>${esc(z.titel)}</b>${z.unter?`<small>${esc(z.unter)}</small>`:""}</span></span>
       <span class="sc"><b class="num ${gradeCls(z.schnitt)}">${note(z.schnitt)}</b></span>
       <small class="mt">${z.anzahl||0} Bew.</small>
