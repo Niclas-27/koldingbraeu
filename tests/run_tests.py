@@ -115,6 +115,8 @@ async def main():
             pruefe("Ohne „&ehrung=1“ startet die Siegerehrung nicht von selbst", await pg.locator(".ehrung").count() == 0 and await pg.locator("#ehrungStart").count() == 1)
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
             pruefe("Zusammenfassung steht oben in den Bierdetails", "Dreimal fiel das Wort Geheimtipp" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .kurz-text"))
+            pruefe("Brauerei und Bierstil stehen nur in den Details, nicht in der Zeile", "Pils" not in await pg.inner_text(".rank.erg > li >> nth=0 >> summary")
+                   and "Einbecker · Pils" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .herkunft"))
             # Seit 22.12.2026: sichtbarer „Details“-Knopf, immer nur ein Bier offen, das angetippte bleibt an seiner Stelle
             pruefe("Offenes Bier zeigt „Schließen“, die anderen „Details“", (await pg.inner_text(".rank.erg > li >> nth=0 >> .auf")).strip() == "Schließen"
                    and (await pg.inner_text(".rank.erg > li >> nth=1 >> .auf")).strip() == "Details")

@@ -110,7 +110,8 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
 - **Bierdetails auffindbar** (seit 22.12.2026): Gäste kamen nicht darauf, die Biere anzutippen. Jede Zeile trägt
   deshalb einen „Details“-Knopf mit Pfeil (offen: „Schließen“), der Hinweis steht über der Liste statt darunter.
   Antippbar bleibt die ganze Zeile. Es ist immer nur ein Bier offen (`nurEinsOffen()` in `results.js`); das
-  angetippte bleibt dabei an seiner Stelle auf dem Bildschirm stehen.
+  angetippte bleibt dabei an seiner Stelle auf dem Bildschirm stehen. Brauerei und Bierstil stehen aus Platzgründen
+  nicht mehr in der Zeile, sondern oben in den Details.
 - **Bogen-Texte** (seit 10.11.2026): „Klarheit“ heißt „Trübung“ (Schlüssel bleibt `klarheit`, Skala klar–trüb), die
   Ja/Nein-Frage heißt „Würdest du dieses Bier weiterempfehlen?“ statt „nochmal trinken?“. Gespeichert wird weiter in
   `bewertungen.nochmal`. Die Frage gibt es seit 13.11.2026 nicht mehr, die Empfehlung seit 22.12.2026 auch nicht.

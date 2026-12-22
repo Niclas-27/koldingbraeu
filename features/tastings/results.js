@@ -63,7 +63,9 @@ async function ergebnisLaden(){
       `<div class="pf"><span class="pf-l">${esc(l)}</span><span class="pf-t"><i style="left:${p.merkmale[k].wert*10}%"></i></span><span class="pf-r">${esc(r)}</span><small class="pf-n">${esc(label)}</small></div>`).join("");
   const tags = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tag">${esc(eindruck(t))}${n>1?` ${n}×`:""}</span>`).join(" ");
 
-  const detail = p => `${kurz(p)}${meinTxt(p)?`<p class="meine-detail">Ø ${note(p.schnitt)} · <b>${meinTxt(p)}</b></p>`:""}${Bilder.bierFotos(p)}
+  // Brauerei und Bierstil stehen seit 22.12.2026 nur noch hier, nicht mehr in der Zeile (Platz)
+  const herkunft = p => [bierZeile(p), p.eigen&&!/kolding/i.test(p.brauerei||"")?"selbst gebraut":""].filter(Boolean).join(" · ");
+  const detail = p => `${herkunft(p)?`<p class="hint herkunft">${esc(herkunft(p))}</p>`:""}${kurz(p)}${meinTxt(p)?`<p class="meine-detail">Ø ${note(p.schnitt)} · <b>${meinTxt(p)}</b></p>`:""}${Bilder.bierFotos(p)}
         ${p.noten.length?`<div><h4>Einzelnoten</h4>${noten(p)}</div>`:""}
         ${p.kommentare.length?`<div><h4>Gesagt wurde</h4><ul class="zitate">${p.kommentare.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
         ${duftKarte(p)}
@@ -96,7 +98,8 @@ async function ergebnisLaden(){
       return `<li>
       <details${offen?"":" class=\"leer\""}><summary>
         <span class="pl num">${p.platz?platzHtml(p.platz):"–"}</span>
-        <span class="nm mit-bild">${bild(p)}<span><b>${esc(p.name)}</b><small>${esc(bierZeile(p))}${p.eigen&&!/kolding/i.test(p.brauerei||"")?" · selbst gebraut":""}</small></span></span>
+        <span class="bi">${bild(p)}</span>
+        <span class="nm"><b>${esc(p.name)}</b></span>
         <span class="sc"><b class="num ${gradeCls(p.schnitt)}">${note(p.schnitt)}</b></span>
         <span class="fuss"><small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>${offen?`<span class="auf" aria-hidden="true"><span class="auf-zu">Details</span><span class="auf-offen">Schließen</span><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></span>`:""}</span>
         <span class="bar"><i class="${gradeCls(p.schnitt)}" style="width:${p.schnitt==null?0:Math.round(p.schnitt*10)}%"></i></span>
