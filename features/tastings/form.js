@@ -23,7 +23,7 @@
    Schlüsseln duft_staerke / duft_richtung (0–10, schema/19) – nicht in den alten Reglern intensitaet/malzhopfen, deren
    historische Werte eine andere Frage beantworteten. Reihenfolge wie beim Schmecken: erst die Duft-Kacheln („Riechen“),
    dann die Karte („Duftbild“, ohne Frage darüber wie das Geschmacksbild).
-   Ebenfalls seit 28.11.2026: Die Empfehlung (nochmal) wird aus der Note abgeleitet (ab EMPFEHLUNG_AB, common.js). */
+   Vom 28.11. bis 22.12.2026 wurde die Empfehlung (nochmal) aus der Note abgeleitet; seitdem ist sie ganz weg. */
 "use strict";
 const BOGEN_SEITEN = [
   {art:"tags", label:"Riechen", frage:"Woran erinnert dich der Geruch?", tags: () => TAGS_GERUCH},
@@ -214,12 +214,10 @@ function bogenZeigen(opts){
     else if(f.kreisGeloescht){ delete merkmale.bitter; delete merkmale.suesse; }
     if(f.duft) Object.assign(merkmale, duftZuMerkmalen(f.duft));
     else if(f.duftGeloescht){ delete merkmale.duft_richtung; delete merkmale.duft_staerke; }
-    // Empfehlung aus der Note (seit 28.11.2026). Eine alte, ausdrücklich gegebene Antwort bleibt, solange die Note gleich bleibt.
-    const nochmal = alt.nochmal != null && alt.note === f.note ? alt.nochmal : f.note >= EMPFEHLUNG_AB;
     // Auch ein Abbruch (Netz weg) landet als Meldung – vorher blieb der Knopf dann für immer grau (seit 19.11.2026)
     let error;
     try{ ({error} = await opts.speichern({p_note: f.note, p_merkmale: merkmale, p_geruch: [...f.tags], p_fehler: alt.fehler || [],
-      p_nochmal: nochmal, p_kommentar: f.kommentar.trim() || null})); }
+      p_nochmal: alt.nochmal ?? null, p_kommentar: f.kommentar.trim() || null})); }
     catch(e){ error = e || {}; }
     if(error){ knopf.disabled = false; knopf.textContent = "Speichern"; $("#bErr").textContent = fehlertext(error) + " Deine Eingaben bleiben erhalten."; return; }
     if(opts.entwurf) lsSet(opts.entwurf, null);

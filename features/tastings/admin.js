@@ -48,7 +48,7 @@ async function detailLaden(){
 function auswertung(probeId){
   const alle = D.bewertungen.filter(b=>b.probe_id===probeId && !b.ausgeblendet);
   const n = alle.length;
-  return { anzahl: n, schnitt: n ? Math.round(alle.reduce((a,b)=>a+b.note,0)/n*100)/100 : null, nochmal: alle.filter(b=>b.nochmal).length, alle };
+  return { anzahl: n, schnitt: n ? Math.round(alle.reduce((a,b)=>a+b.note,0)/n*100)/100 : null, alle };
 }
 
 /* Zusammenfassungen und Titel prüfen (seit 14.11.2026).
@@ -61,7 +61,7 @@ function zusammenfassungen(aufdecken){
   const {v, proben} = D;
   if(aufdecken && v.status !== "laeuft") return;
   const zeilen = plaetzeVergeben(rangfolge(proben.map(p => { const a = auswertung(p.id);
-    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, nochmal: a.nochmal, noten: a.alle.map(b => b.note),
+    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, noten: a.alle.map(b => b.note),
       geruch: a.alle.flatMap(b => b.geruch||[]).reduce((o,t) => { o[t] = (o[t]||0) + 1; return o; }, {}), kommentare: a.alle.map(b => b.kommentar).filter(Boolean)}; })));
   const titel = vkTitel(zeilen);
   const bitte = `Schreib die Zusammenfassungen für die Verkostung „${v.titel}“.`;
@@ -169,7 +169,7 @@ function detailZeigen(){
       </section>
     </div>`;
 
-  const zeilen = proben.map(p=>{const a=auswertung(p.id);return {id:p.id, nummer:p.nummer, titel:p.bier.name, unter:["Probe "+probeKz(p.nummer), bierZeile(p.bier)].filter(Boolean).join(" · "), bild:Bilder.bier(p.bier), schnitt:a.schnitt, anzahl:a.anzahl, nochmal:a.nochmal};});
+  const zeilen = proben.map(p=>{const a=auswertung(p.id);return {id:p.id, nummer:p.nummer, titel:p.bier.name, unter:["Probe "+probeKz(p.nummer), bierZeile(p.bier)].filter(Boolean).join(" · "), bild:Bilder.bier(p.bier), schnitt:a.schnitt, anzahl:a.anzahl};});
   h += sec(v.status==="abgeschlossen" ? "Ergebnis" : v.status==="laeuft" ? "Zwischenstand (live)" : "Auswertung", (bewertungen.length ? rangTabelle(zeilen,{klick:true}) + `<p class="hint">Ein Bier auswählen zeigt alle Bewertungen und das Geschmacksprofil.${v.status==="laeuft"?" Aktualisiert sich alle 15 Sekunden.":""}</p>` : `<p class="hint">Noch keine Bewertungen.</p>`));
   h += sec("Fotos", `<div class="fotos-admin">${Bilder.feldHtml("titelFeld", v.bild_titel, {art:"frei", beschriftung:"Titelbild"})}
       <label class="check"><input type="checkbox" id="v_eigenesFoto"${v.eigenes_foto?" checked":""}><span><b>Eigenes Foto als Vorschau</b><br><span class="hint">In der Liste „Bisherige Verkostungen“ das Titelbild zeigen statt der Bierdeckel mit den Kronkorken.</span></span></label></div>
@@ -291,7 +291,7 @@ function probeDetail(probeId){
     ${sec("Fehlaromen", zaehle("fehler"))}
     ${sec("Einzelne Bewertungen", alle.length ? `<div class="bw">${alle.map(b=>`<div class="bw-row${b.ausgeblendet?" aus":""}">
       <span class="grade ${gradeCls(b.note)}">${b.note}</span>
-      <span class="bw-t"><b>${esc(tn(b.teilnehmer_id))}</b>${b.nochmal===true?" · empfiehlt: ja":b.nochmal===false?" · empfiehlt: nein":""}${vermerk(b)}${b.kommentar?`<span class="note">${esc(b.kommentar)}</span>`:""}</span>
+      <span class="bw-t"><b>${esc(tn(b.teilnehmer_id))}</b>${vermerk(b)}${b.kommentar?`<span class="note">${esc(b.kommentar)}</span>`:""}</span>
       <span class="bw-a">${isAdmin()?`<button class="btn ghost" data-ed="${esc(b.teilnehmer_id)}">Bearbeiten</button>`:""}<button class="btn ghost" data-aus="${esc(b.id)}">${b.ausgeblendet?"Einblenden":"Ausblenden"}</button></span></div>`).join("")}</div>
       <p class="hint">Ausgeblendete Bewertungen zählen nicht fürs Ranking und die Liga.</p>` : "")}
     ${isAdmin()?`<button type="button" class="add" id="nachtragen">+ Bewertung nachtragen</button>`:""}`;

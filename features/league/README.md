@@ -8,13 +8,13 @@
 
 - Gewertet wird allein die Gesamtnote (0–10), Durchschnitt über alle Bewertungen.
 - Ein Bier zählt ab **3** Bewertungen (`MIN` in `league.js`); weniger lässt sich einblenden.
-- Gleichstand: mehr „würde weiterempfehlen“ gewinnt (Spalte `nochmal`; bis 10.11.2026 lautete die Frage „nochmal trinken?“).
+- Gleichstand: mehr Bewertungen gewinnt, danach der Name (bis 22.12.2026 entschied die Zahl der Weiterempfehlungen).
 - Filter: Bierstil, Koldingbräu/andere, Jahr. Jedes Bier verlinkt auf seine eigene Detailseite.
 
 ## Bier-Detailseite (`liga.html?bier=<uuid>`)
 
 Eigene Seite statt Sheet (wie bei Suden und Rezepten), Kopf im gleichen Stil (Kronkorken/Flaschenbild,
-Name, 4-spaltige Kennzahlen: Schnitt, Bewertungen, Nochmal-Quote, Alkohol). Darunter, zusammengefasst
+Name, 3-spaltige Kennzahlen: Schnitt, Bewertungen, Alkohol). Darunter, zusammengefasst
 über **alle** abgeschlossenen Verkostungen, bei denen das Bier dabei war:
 
 - Bilder (Kronkorken- und Flaschenfoto, falls hochgeladen)

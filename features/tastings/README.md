@@ -103,13 +103,13 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
 - **Platz ausgeschrieben** (seit 08.12.2026): In den Ranglisten der Verkostungen steht „Platz“ klein über der Zahl
   (`platzHtml()` in `common.js`, `.rank .pl small` in `tastings.css`); die Liga bleibt unverändert.
 - **Ergebnisseite ohne Podest** (seit 10.11.2026, Wunsch der Tester): alle Biere in einer einheitlichen Rangliste
-  von Platz 1 bis zum letzten, ohne Medaillen oder Hervorhebung; Gleichstand (gleiche Note und gleiche
-  Empfehlungs-Zahl) teilt sich den Platz. Bei Blindverkostungen steht der Probenbuchstabe vom Abend am
+  von Platz 1 bis zum letzten, ohne Medaillen oder Hervorhebung; Gleichstand (gleicher Schnitt)
+  teilt sich den Platz. Bei Blindverkostungen steht der Probenbuchstabe vom Abend am
   Kronkorken (`.probe-nr`), damit man beim Aufdecken seinen Favoriten wiedererkennt. Seit 08.12.2026 als Etikett
   mit orangem Rahmen statt gefülltem orangem Kreis – der sah nach Platzierung aus.
 - **Bogen-Texte** (seit 10.11.2026): „Klarheit“ heißt „Trübung“ (Schlüssel bleibt `klarheit`, Skala klar–trüb), die
   Ja/Nein-Frage heißt „Würdest du dieses Bier weiterempfehlen?“ statt „nochmal trinken?“. Gespeichert wird weiter in
-  `bewertungen.nochmal`; alte Antworten zählen als Empfehlung, Anzeige überall „% empfehlen“.
+  `bewertungen.nochmal`. Die Frage gibt es seit 13.11.2026 nicht mehr, die Empfehlung seit 22.12.2026 auch nicht.
 - Rückfragen vor dem Löschen laufen über das gemeinsame `bestaetigen()` aus `core/core.js`.
 
 ## Einladung (seit 07.11.2026)
@@ -308,8 +308,7 @@ erweitert) zeigt die Seite nur den Schnitt aus `merkmale`.
 Weggefallen sind die übrigen Regler (Aussehen, Geruch, Mundgefühl usw.) und die Frage „Würdest du dieses Bier
 weiterempfehlen?“. Die Spalten `merkmale`, `nochmal` und `fehler` bleiben für die historischen Daten; neue Bewertungen
 senden in `merkmale` nur noch den Kreis, sonst `null` / `[]`, beim erneuten Speichern einer alten Bewertung gehen deren Werte unverändert mit. Das
-Geschmacksprofil wird weiter gezeigt, wo alte Werte vorliegen; „% empfehlen“ wird nicht mehr angezeigt (bleibt nur als
-stiller Gleichstand-Brecher in der Sortierung). Keine Datenbank-Änderung nötig.
+Geschmacksprofil wird weiter gezeigt, wo alte Werte vorliegen; „% empfehlen“ wird nicht mehr angezeigt. Keine Datenbank-Änderung nötig.
 
 Nach dem Speichern bietet der Bogen „Weiter zu Probe X“ an (nächstes noch nicht bewertetes Bier). Wischen zwischen den
 Bieren gibt es bewusst nicht: versehentliches Wischen beim Antippen der Tags, die Biere kommen ohnehin nacheinander.
@@ -333,11 +332,11 @@ Gespeichert wird in `bewertungen.merkmale` unter den **neuen** Schlüsseln `duft
 ausführen). Die Ergebnisseite zeigt je Bier die Punktwolke „Duft“ mit Schnitt und der eigenen Wahl
 (`kb_meine_d_<verkostung>` auf dem Gerät des Gastes, guest.js); ältere Verkostungen haben keine Duftwerte und keine Karte.
 
-**Empfehlung:** Seit dem 13.11. fragte der Bogen „Weiterempfehlen?“ nicht mehr ab, `bewertungen.nochmal` blieb leer – damit
-konnte es den Titel „Einstimmig empfohlen“ nicht mehr geben und der Gleichstand-Entscheider der Rangliste lief ins Leere.
-Jetzt setzt der Bogen `nochmal = note >= EMPFEHLUNG_AB` (7, ab „Gut · Gerne wieder“). Eine alte, ausdrücklich gegebene
-Antwort bleibt, solange die Note beim erneuten Speichern gleich bleibt. Die Lücke seit dem 13.11. füllt
-`schema/20_empfehlung_aus_note.sql` mit derselben Regel (schreibt Daten um: nach dem Release, mit Freigabe).
+**Empfehlung (seit 22.12.2026 ganz weg):** Seit dem 13.11. fragt der Bogen „Weiterempfehlen?“ nicht mehr ab. Vom 28.11. an
+wurde sie aus der Note abgeleitet (ab 7, `schema/20_empfehlung_aus_note.sql`) und entschied weiter über Gleichstände und den
+Titel „Einstimmig empfohlen“, ohne dass jemand sie abgab. Anzeige, Titel und Gleichstand-Regel sind deshalb entfernt.
+`bewertungen.nochmal` bleibt mit den alten Werten bestehen, die Datenbank-Funktionen liefern es weiter mit, die Seiten
+werten es nicht aus. Neue Bewertungen speichern `null`, beim erneuten Speichern einer alten geht ihr Wert unverändert mit.
 
 ## Abschluss: Zusammenfassung, Titel, Siegerehrung (seit 14.11.2026)
 
@@ -353,11 +352,11 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   acht Minuten bevor die Texte in der Datenbank standen, und alle Karten blieben leer.
 - **Titel pro Bier** – rein aus den Noten berechnet, nichts gespeichert (`VK_TITEL`, `vkTitel()` in `common.js`):
   „Streitfall des Abends“ (größte Spanne zwischen bester und schlechtester Note, mindestens 3 Punkte),
-  „Konsensbier“ (kleinste Spanne, höchstens 1 Punkt), „Einstimmig empfohlen“ (alle empfehlen es). Jeder Titel
+  „Konsensbier“ (kleinste Spanne, höchstens 1 Punkt). Jeder Titel
   höchstens einmal pro Verkostung, nur bei eindeutigem Ergebnis (Gleichstand der Spanne entscheidet die Streuung,
   sonst kein Titel) und nur für Biere ab drei Bewertungen. Bei zwei, drei Gästen gibt es deshalb oft keinen Titel.
 - **Siegerehrung** (`siegerehrung()` in `results.js`) – bildschirmfüllend über der Ergebnisseite, eine Karte pro
-  Bier vom letzten Platz bis zum Sieger: Platz, Kronkorken (blind: mit Probenbuchstabe), Note, Empfehlungen, „deine
+  Bier vom letzten Platz bis zum Sieger: Platz, Kronkorken (blind: mit Probenbuchstabe), Note, „deine
   Note“ (seit 22.12.2026 eigene Zeile mit Notenplakette), Titel, Zusammenfassung. „Weiter“/„Zurück“, Wischen, Pfeiltasten; „Überspringen“ bzw. Escape geht immer.
   Jeder blättert am eigenen Gerät (keine Synchronisierung). Startet von selbst nur direkt nach dem Aufdecken –
   Gästeseite und Verwaltung hängen dafür `&ehrung=1` an die Ergebnis-Adresse, der Zusatz wird sofort wieder entfernt –
@@ -386,7 +385,7 @@ automatische Text ist nur die Notlösung. Eine
 automatische Erzeugung per Edge Function kann später als zusätzlicher Knopf dazukommen (Stub
 `verkostung-zusammenfassen` existiert in Supabase, wird nicht benutzt).
 
-Regeln für die Texte: ein bis zwei Sätze, höchstens etwa 200 Zeichen; Noten, Empfehlungen und Kommentare mischen;
+Regeln für die Texte: ein bis zwei Sätze, höchstens etwa 200 Zeichen; Noten und Kommentare mischen;
 trocken-humorvoll, nicht verletzend; **keine Namen und keine Zuordnung, wer was gesagt hat** (wie auf der
 Ergebnisseite); Zitate nur wörtlich aus den Kommentaren; ausgeblendete Bewertungen nicht verwenden; nichts
 erfinden. Die Spalte `proben.zusammenfassung_test` enthält nur noch sechs alte Testtexte (mit Namen, veraltete
