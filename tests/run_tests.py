@@ -115,6 +115,17 @@ async def main():
             pruefe("Ohne „&ehrung=1“ startet die Siegerehrung nicht von selbst", await pg.locator(".ehrung").count() == 0 and await pg.locator("#ehrungStart").count() == 1)
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
             pruefe("Zusammenfassung steht oben in den Bierdetails", "Dreimal fiel das Wort Geheimtipp" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .kurz-text"))
+            pruefe("Brauerei und Bierstil stehen nur in den Details, nicht in der Zeile", "Pils" not in await pg.inner_text(".rank.erg > li >> nth=0 >> summary")
+                   and "Einbecker · Pils" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .herkunft"))
+            # Seit 22.12.2026: sichtbarer „Details“-Knopf, immer nur ein Bier offen, das angetippte bleibt an seiner Stelle
+            pruefe("Offenes Bier zeigt „Schließen“, die anderen „Details“", (await pg.inner_text(".rank.erg > li >> nth=0 >> .auf")).strip() == "Schließen"
+                   and (await pg.inner_text(".rank.erg > li >> nth=1 >> .auf")).strip() == "Details")
+            zweites = pg.locator(".rank.erg > li >> nth=1 >> summary"); await zweites.scroll_into_view_if_needed(); vorher = (await zweites.bounding_box())["y"]
+            await zweites.click(); await pg.wait_for_timeout(300)
+            pruefe("Ein anderes Bier öffnen schließt das vorige", await pg.evaluate("[...document.querySelectorAll('.rank.erg details')].map((d,i) => d.open ? i : '').join('')") == "1")
+            pruefe("Angetipptes Bier springt dabei nicht weg", abs((await zweites.bounding_box())["y"] - vorher) < 2)
+            await zweites.click(); pruefe("Nochmal antippen schließt das Bier", await pg.locator(".rank.erg details[open]").count() == 0)
+            await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
         t = await seite("anon", "verkostung.html?e=v9", "vk_ergebnis", ergebnis); pruefe("Ergebnisseite mit Kommentar und Namen", "Geheimtipp" in t and "Mit Niels" in t)
         async def ergebnis_blind(pg):
             await pg.evaluate("localStorage.setItem('test_blind','1')"); await pg.reload(); await pg.wait_for_timeout(600)
@@ -191,6 +202,11 @@ async def main():
             await pg.click(".ehrung [data-eh=weiter]"); await pg.wait_for_timeout(1500)
             pruefe("Automatischer Text nennt die Spanne", "von 2 bis 8" in await pg.inner_text(".eh-text") and "Deine Note" in await pg.inner_text(".ehrung"))
             await pg.screenshot(path=str(SHOTS / "vk_ehrung_deine_note.png")); await pg.keyboard.press("Escape")
+            # Seit 22.12.2026: Einzelnoten als Kronkorken-Stapel, alle Noten 0–10 beschriftet, eigene Note markiert
+            stapel = pg.locator(".rank.erg > li >> nth=0 >> .stapel")
+            pruefe("Einzelnoten zeigen alle Noten von 0 bis 10", "".join((await stapel.text_content()).split()) == "012345678910")
+            pruefe("Einzelnoten: ein Kronkorken je Gast", await stapel.locator("path").count() == 3)
+            pruefe("Einzelnoten: eigene Note ist markiert", (await stapel.locator(".du").text_content()).strip() == "8")
             pruefe("Eigene Note steht auch in der Rangliste", "deine Note 8" in await pg.inner_text(".rank.erg > li >> nth=0"))
         await seite("bm", "verkostung.html?e=v9&ehrung=1", "vk_ehrung_bm", ehrung_bm, 390, 844)
         async def abschliessen(pg):

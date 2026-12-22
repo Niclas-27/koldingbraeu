@@ -24,8 +24,13 @@ async function ergebnisLaden(){
   // Aufdecken ihren Favoriten vom Abend wieder (seit 10.11.2026).
   const bild = p => v.blind ? `<span class="bb-nr">${Bilder.bier(p)}<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-label="Probe ${probeKz(p.nummer)}">${probeKz(p.nummer)}</span></span>` : Bilder.bier(p);
 
-  const noten = p => `<div class="dots" aria-label="Einzelnoten: ${esc(p.noten.join(", "))}">${Array.from({length:11},(_,i)=>`<span class="tick${i%5===0?" lab":""}">${i%5===0?i:""}</span>`).join("")}
-      ${(() => { const c = new Map(); return p.noten.map(n => { const k = c.get(n) || 0; c.set(n, k+1); return `<i style="left:${n*10}%;bottom:${10+k*12}px" title="Note ${n}"></i>`; }).join(""); })()}</div>`;
+  // Einzelnoten (seit 22.12.2026): je Gast ein Kronkorken über seiner Note, alle Noten 0–10 beschriftet, eigene markiert.
+  const noten = p => {
+    const zahl = Array.from({length:11}, (_,i) => p.noten.filter(n => n === i).length), max = Math.max(...zahl), du = meine[p.bier_id];
+    return `<div class="stapel" role="img" aria-label="Einzelnoten: ${zahl.map((n,i) => n ? `${n}-mal ${i}` : "").filter(Boolean).join(", ")}">${zahl.map((n,i) =>
+        `<div class="${n?"hat":""}${i===du?" du":""}">${n?notenStapel(n, max):""}<span class="z"><b>${i}</b></span></div>`).join("")}</div>
+      <p class="stapel-legende"><span>Ø <b class="num">${note(p.schnitt)}</b></span>${du!=null?`<span><i></i>deine Note <b class="num">${esc(du)}</b></span>`:""}</p>`;
+  };
   // Geschmackskarte (seit 13.11.2026): je Gast ein Punkt (p.kreis = [[suesse, bitter], …], schema/16), Kreuz = Schnitt.
   // Ohne p.kreis (Datenbank noch nicht erweitert) bleibt nur der Schnitt aus merkmale.
   const kSchnitt = p => {
@@ -63,7 +68,9 @@ async function ergebnisLaden(){
       `<div class="pf"><span class="pf-l">${esc(l)}</span><span class="pf-t"><i style="left:${p.merkmale[k].wert*10}%"></i></span><span class="pf-r">${esc(r)}</span><small class="pf-n">${esc(label)}</small></div>`).join("");
   const tags = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tag">${esc(eindruck(t))}${n>1?` ${n}×`:""}</span>`).join(" ");
 
-  const detail = p => `${kurz(p)}${meinTxt(p)?`<p class="meine-detail">Ø ${note(p.schnitt)} · <b>${meinTxt(p)}</b></p>`:""}${Bilder.bierFotos(p)}
+  // Brauerei und Bierstil stehen seit 22.12.2026 nur noch hier, nicht mehr in der Zeile (Platz)
+  const herkunft = p => [bierZeile(p), p.eigen&&!/kolding/i.test(p.brauerei||"")?"selbst gebraut":""].filter(Boolean).join(" · ");
+  const detail = p => `${herkunft(p)?`<p class="hint herkunft">${esc(herkunft(p))}</p>`:""}${kurz(p)}${Bilder.bierFotos(p)}
         ${p.noten.length?`<div><h4>Einzelnoten</h4>${noten(p)}</div>`:""}
         ${p.kommentare.length?`<div><h4>Gesagt wurde</h4><ul class="zitate">${p.kommentare.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
         ${duftKarte(p)}
@@ -91,25 +98,25 @@ async function ergebnisLaden(){
       ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div>
       <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${isBM()?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
-    ${Object.keys(meine).length?`<p class="hint">Tippe auf ein Bier für Einzelnoten, Kommentare und Geschmacksprofil – deine eigene Note steht jeweils dabei.</p>`:""}
-    ${proben.length?`<section class="sec"><h3>Rangliste</h3>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg">${proben.map(p => {
+    ${proben.length?`<section class="sec"><h3>Rangliste</h3><p class="hint">Tippe auf ein Bier: Dahinter stecken Einzelnoten, Kommentare und Geschmacksprofil.</p>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg mit-auf" id="rangliste">${proben.map(p => {
       const offen = kurz(p) || p.kommentare.length || Object.keys(p.merkmale).length || Object.keys(p.geruch).length || Object.keys(p.fehler).length || p.noten.length || p.bild_kronkorken || p.bild_flasche;
       return `<li>
       <details${offen?"":" class=\"leer\""}><summary>
         <span class="pl num">${p.platz?platzHtml(p.platz):"–"}</span>
-        <span class="nm mit-bild">${bild(p)}<span><b>${esc(p.name)}</b><small>${esc(bierZeile(p))}${p.eigen&&!/kolding/i.test(p.brauerei||"")?" · selbst gebraut":""}</small></span></span>
+        <span class="bi">${bild(p)}</span>
+        <span class="nm"><b>${esc(p.name)}</b></span>
         <span class="sc"><b class="num ${gradeCls(p.schnitt)}">${note(p.schnitt)}</b></span>
-        <small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>
+        <span class="fuss"><small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>${offen?`<span class="auf" aria-hidden="true"><span class="auf-zu">Details</span><span class="auf-offen">Schließen</span><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></span>`:""}</span>
         <span class="bar"><i class="${gradeCls(p.schnitt)}" style="width:${p.schnitt==null?0:Math.round(p.schnitt*10)}%"></i></span>
       </summary>
       <div class="erg-detail">
         ${detail(p)}
-      </div></details></li>`;}).join("")}</ol>
-      <p class="hint">Ein Bier auswählen zeigt Einzelnoten, Kommentare und Geschmacksprofil.</p></section>`:""}
+      </div></details></li>`;}).join("")}</ol></section>`:""}
     ${alleKarte()}
     <div id="gastGalerie"></div>`;
   main().innerHTML = h;
   Bilder.bierFotosVerdrahten(main());
+  nurEinsOffen($("#rangliste"));
   const tb = $("#titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
   // Siegerehrung: direkt nach dem Aufdecken von selbst (Gästeseite und Verwaltung hängen „&ehrung=1“ an), sonst über
   // den Knopf. Der Zusatz verschwindet gleich wieder aus der Adresse, damit ein Neuladen sie nicht wiederholt.
@@ -120,6 +127,30 @@ async function ergebnisLaden(){
     if(es) ehrung();
   }
   ergebnisGalerie(v.id);
+}
+
+/* Ein Stapel Kronkorken für die Einzelnoten; der unterste liegt vorn. Bei vielen gleichen Noten rücken die Korken enger
+   zusammen, damit der Stapel nicht zu hoch wird (max = höchster Stapel dieses Biers, damit alle Stapel vergleichbar bleiben). */
+function notenStapel(n, max){
+  const zacken = 21, schritt = Math.min(13, 90 / Math.max(1, max - 1)), h = 28 + schritt * (n - 1);
+  const d = Array.from({length: zacken * 2}, (_,i) => { const r = i % 2 ? 11.6 : 13, w = Math.PI * i / zacken;
+    return `${i ? "L" : "M"}${(r * Math.cos(w)).toFixed(1)} ${(r * Math.sin(w)).toFixed(1)}`; }).join("") + "Z";
+  return `<svg viewBox="0 0 28 ${h.toFixed(1)}" aria-hidden="true">${Array.from({length: n}, (_,i) =>
+    `<g transform="translate(14 ${(14 + schritt * i).toFixed(1)})"><path d="${d}"/><circle r="9"/></g>`).join("")}</svg>`;
+}
+
+/* Rangliste: immer nur ein Bier offen (seit 22.12.2026). Per Skript statt <details name>, weil das ältere iPhones nicht
+   kennen und weil sonst das angetippte Bier wegspringt, wenn darüber ein langes zuklappt: Die Seite rutscht um genau
+   diese Höhe mit. „click“ feuert auch bei Tastatur, und zwar bevor der Browser das angetippte Bier aufklappt. */
+function nurEinsOffen(liste){
+  if(!liste) return;
+  liste.addEventListener("click", e => {
+    const s = e.target.closest("summary"); if(!s || s.parentElement.open) return;
+    const vorher = s.getBoundingClientRect().top;
+    liste.querySelectorAll("details[open]").forEach(d => { d.open = false; });
+    const weg = s.getBoundingClientRect().top - vorher;
+    if(weg) window.scrollBy({top: weg, behavior: "instant"});
+  });
 }
 
 /* Kronkorken-Kanone zur Sieger-Karte (seit 28.11.2026, ersetzt das Konfetti vom 14.11.): Aus beiden unteren Ecken
