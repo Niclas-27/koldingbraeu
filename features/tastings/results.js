@@ -13,7 +13,7 @@ async function ergebnisLaden(){
   // … und auf der Duftkarte ([richtung, staerke], seit 28.11.2026)
   let meineD = {}; try{ meineD = JSON.parse(lsGet("kb_meine_d_"+ergebnisId)||"{}") || {}; }catch(_){}
   document.title = v.titel + " · Koldingbräu";
-  // Plätze vergeben (gleicher Schnitt und gleiche Nochmal-Zahl = gleicher Platz)
+  // Plätze vergeben (gleicher Schnitt = gleicher Platz)
   plaetzeVergeben(proben);
   // Titel pro Bier (seit 14.11.2026, common.js) und die Zusammenfassung in ein, zwei Sätzen (proben.zusammenfassung,
   // schema/17, sonst automatisch: kurzText in common.js) – beides steht in der Siegerehrung und oben in den aufgeklappten Bierdetails.
@@ -309,7 +309,7 @@ function siegerehrung({v, proben, titelVon, meine}){
         <div class="eh-bild"><span class="bb-nr">${Bilder.bier(p, "gross")}${v.blind ? `<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-hidden="true">${probeKz(p.nummer)}</span>` : ""}</span></div>
         <h3>${esc(p.name)}</h3>
         <p class="hint">${esc([v.blind ? "Probe "+probeKz(p.nummer) : "", bierZeile(p)].filter(Boolean).join(" · "))}</p>
-        <p class="eh-note"><b class="num ${gradeCls(p.schnitt)}" aria-hidden="true">${note(p.schnitt)}</b><span class="vh">Schnitt ${note(p.schnitt)}</span><span class="hint">${p.anzahl} ${p.anzahl === 1 ? "Bewertung" : "Bewertungen"} · ${p.nochmal||0} von ${p.anzahl} empfehlen</span></p>
+        <p class="eh-note"><b class="num ${gradeCls(p.schnitt)}" aria-hidden="true">${note(p.schnitt)}</b><span class="vh">Schnitt ${note(p.schnitt)}</span><span class="hint">${p.anzahl} ${p.anzahl === 1 ? "Bewertung" : "Bewertungen"}</span></p>
         ${du != null ? `<p class="eh-deine">Deine Note <span class="grade ${gradeCls(du)}">${esc(du)}</span></p>` : ""}
         ${t ? `<p class="vk-titel-zeile">${t}</p>` : ""}
         ${z ? `<p class="eh-text">${esc(z)}</p>` : ""}

@@ -105,9 +105,6 @@ const DUFT_BEGRIFFE = [
   ["fruchtig","🍊","Kommt vom Hopfen und von der Hefe: Zitrus, Beeren, Blüten, Kräuter, Banane."],
   ["ausgewogen","⚖️","Die Mitte zwischen links und rechts: weder Malz noch Frucht stehen vorn."],
 ];
-/* Empfehlung (seit 28.11.2026): wird aus der Note abgeleitet statt abgefragt – ab „Gut · Gerne wieder“. Speist
-   bewertungen.nochmal, davon hängen „Einstimmig empfohlen“ und der Gleichstand-Entscheider der Rangliste ab. */
-const EMPFEHLUNG_AB = 7;
 const eindruck = t => { const e = [...TAGS_GERUCH, ...TAGS_GESCHMACK, ...TAGS_GESCHMACK_FRUEHER].find(([x]) => x === t); return e ? e[1]+" "+t : t; };
 const istGeschmack = t => [...TAGS_GESCHMACK, ...TAGS_GESCHMACK_FRUEHER].some(([x]) => x === t);
 const MIN_LIVE = 15000; // Abstand der Aktualisierung während einer laufenden Verkostung
@@ -132,16 +129,16 @@ const bierZeile = b => b ? [b.brauerei, b.stil, b.alkohol!=null?fmtZahl(b.alkoho
 const platzHtml = n => `<small>Platz</small>${n}`;
 // Probe als Text: „Probe C“ (blind) bzw. „C · Augustiner Hell“ (offen).
 const probeTitel = (nummer, name) => name ? `${probeKz(nummer)} · ${name}` : `Probe ${probeKz(nummer)}`;
-function rangfolge(liste){ // liste: {schnitt, nochmal, nummer}
-  return liste.slice().sort((a,b)=>(b.schnitt??-1)-(a.schnitt??-1)||(b.nochmal||0)-(a.nochmal||0)||a.nummer-b.nummer);
+function rangfolge(liste){ // liste: {schnitt, nummer}; gleicher Schnitt: nach Probe
+  return liste.slice().sort((a,b)=>(b.schnitt??-1)-(a.schnitt??-1)||a.nummer-b.nummer);
 }
 function rangTabelle(zeilen, opts){
-  // zeilen: [{nummer, titel, unter, schnitt, anzahl, nochmal, id}]
+  // zeilen: [{nummer, titel, unter, schnitt, anzahl, id}]
   if(!zeilen.length) return `<p class="empty">Noch keine Biere eingetragen.</p>`;
   const max = 10;
   let platz = 0, vorher = null;
   return `<ol class="rank">${rangfolge(zeilen).map((z,i)=>{
-    const key = z.schnitt==null ? null : `${z.schnitt}|${z.nochmal||0}`;
+    const key = z.schnitt ?? null;
     if(key!==vorher){platz=i+1;vorher=key;}
     const w = z.schnitt==null ? 0 : Math.round(z.schnitt/max*100);
     return `<li${opts&&opts.klick?` data-id="${esc(z.id)}" tabindex="0" role="button"`:""}>
@@ -159,9 +156,8 @@ function rangTabelle(zeilen, opts){
 const VK_TITEL = {
   streitfall: ["Streitfall des Abends", "⚡", "Hier lagen die Noten am weitesten auseinander."],
   konsens: ["Konsensbier", "🤝", "Hier war sich die Runde am einigsten."],
-  einstimmig: ["Einstimmig empfohlen", "👍", "Alle würden dieses Bier weiterempfehlen."],
 };
-// proben: [{noten: [7,6,…], nochmal: 3}] → Map(probe → ["streitfall", …])
+// proben: [{noten: [7,6,…]}] → Map(probe → ["streitfall", …])
 function vkTitel(proben){
   const t = new Map(proben.map(p => [p, []]));
   const k = proben.filter(p => (p.noten||[]).length >= 3).map(p => {
@@ -175,15 +171,13 @@ function vkTitel(proben){
   if(weit) t.get(weit.p).push("streitfall");
   const eng = einzig(k.filter(x => x.spanne <= 1), (a,b) => a.spanne - b.spanne || a.streu - b.streu);
   if(eng) t.get(eng.p).push("konsens");
-  const alle = k.filter(x => x.p.nochmal === x.p.noten.length);
-  if(alle.length === 1) t.get(alle[0].p).push("einstimmig");
   return t;
 }
 const vkTitelHtml = schluessel => (schluessel||[]).map(s => `<span class="vk-titel" title="${esc(VK_TITEL[s][2])}">${VK_TITEL[s][1]} ${esc(VK_TITEL[s][0])}</span>`).join("");
-// Plätze vergeben (gleicher Schnitt und gleiche Empfehlungs-Zahl = gleicher Platz); liste ist schon nach rangfolge() sortiert
+// Plätze vergeben (gleicher Schnitt = gleicher Platz); liste ist schon nach rangfolge() sortiert
 function plaetzeVergeben(liste){
   let platz = 0, vorher = null;
-  liste.forEach((p,i) => { const k = p.schnitt==null ? null : `${p.schnitt}|${p.nochmal||0}`; if(k!==vorher){ platz = i+1; vorher = k; } p.platz = p.schnitt==null ? null : platz; });
+  liste.forEach((p,i) => { const k = p.schnitt ?? null; if(k!==vorher){ platz = i+1; vorher = k; } p.platz = p.schnitt==null ? null : platz; });
   return liste;
 }
 /* Automatische Zusammenfassung (seit 22.12.2026): ein, zwei Sätze aus Noten, Eindrücken und einem wörtlichen Kommentar.

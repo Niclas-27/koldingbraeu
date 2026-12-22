@@ -101,7 +101,7 @@ function gastZeigen(){
   // kommen seit schema/12 für Gäste auch gar nicht mehr vorher aus der Datenbank.
   if(v.status === "abgeschlossen" && d.proben.length){
     const zeilen = d.proben.map(p=>({id:p.id, nummer:p.nummer, titel: offen ? p.bier.name : "Probe "+probeKz(p.nummer),
-      unter: offen ? bierZeile(p.bier) : "", schnitt:p.schnitt, anzahl:p.anzahl, nochmal:p.nochmal, bild: offen ? Bilder.bier(p.bier) : ""}));
+      unter: offen ? bierZeile(p.bier) : "", schnitt:p.schnitt, anzahl:p.anzahl, bild: offen ? Bilder.bier(p.bier) : ""}));
     h += sec("Ergebnis", rangTabelle(zeilen));
   }
   if(v.status === "abgeschlossen" && !ich) h += `<p class="hint">Diese Verkostung ist abgeschlossen.</p>`;

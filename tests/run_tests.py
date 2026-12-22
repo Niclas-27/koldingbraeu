@@ -109,6 +109,9 @@ async def main():
             pruefe("Titel „Streitfall des Abends“ steht beim Bier mit den weitesten Noten", "Streitfall des Abends" in await pg.inner_text(".rank.erg > li:has-text('Budweiser') summary")
                    and (await pg.inner_text(".rank.erg")).count("Streitfall des Abends") == 1)
             pruefe("Bei Gleichstand gibt es keinen Titel", "Konsensbier" not in await pg.inner_text(".rank.erg") and "Einstimmig" not in await pg.inner_text(".rank.erg"))
+            # Seit 22.12.2026 ohne Weiterempfehlen: gleicher Schnitt = gleicher Platz, egal was in nochmal steht
+            pruefe("Gleicher Schnitt teilt sich den Platz, alte Empfehlungen zählen nicht",
+                   await pg.evaluate("plaetzeVergeben(rangfolge([{nummer:3,schnitt:4},{nummer:2,schnitt:5.33,nochmal:1},{nummer:1,schnitt:5.33,nochmal:0}])).map(p => p.nummer+':'+p.platz).join()") == "1:1,2:1,3:3")
             pruefe("Ohne „&ehrung=1“ startet die Siegerehrung nicht von selbst", await pg.locator(".ehrung").count() == 0 and await pg.locator("#ehrungStart").count() == 1)
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
             pruefe("Zusammenfassung steht oben in den Bierdetails", "Dreimal fiel das Wort Geheimtipp" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .kurz-text"))
@@ -146,6 +149,7 @@ async def main():
             pruefe("Siegerehrung startet mit „&ehrung=1“ von selbst", await pg.locator(".ehrung").count() == 1)
             pruefe("… und der Zusatz verschwindet aus der Adresse", "ehrung" not in pg.url and "e=v9" in pg.url)
             t = await pg.inner_text(".ehrung")
+            pruefe("Karte nennt keine Empfehlungen mehr", "empfehlen" not in t)
             pruefe("Erste Karte ist der letzte Platz, mit Zusammenfassung", "Platz 7" in t and "Flensburger" in t and "Metallisch bitter" in t and "sieger des abends" not in t.lower())
             pruefe("Rangliste liegt verdeckt und ist nicht bedienbar", await pg.evaluate("document.querySelector('main').closest('body > *').inert === true"))
             pruefe("Auf der ersten Karte gibt es kein „Zurück“", await pg.locator(".ehrung [data-eh=zurueck]").count() == 0)
@@ -290,7 +294,7 @@ async def main():
             letzte = await pg.evaluate("JSON.stringify(window.__letzte)")
             pruefe("Bewertung gesendet (Note, Tags, Kreis, Satz)", '"p_note":7' in letzte and '"bitter":' in letzte and '"p_geruch":["fruchtig","hopfig"]' in letzte and "Sommer" in letzte)
             pruefe("Duftkarte gespeichert (duft_staerke / duft_richtung, nicht die alten Regler)", '"duft_staerke":1' in letzte and '"duft_richtung":1' in letzte and "intensitaet" not in letzte)
-            pruefe("Empfehlung aus der Note abgeleitet (7 → ja)", '"p_nochmal":true' in letzte)
+            pruefe("Keine Empfehlung mehr aus der Note abgeleitet", '"p_nochmal":null' in letzte)
             pruefe("Nach dem Speichern: Weiter zum nächsten offenen Bier", "Weiter zu" in await pg.inner_text("#bNaechste"))
             await pg.click("#bFertig"); await pg.wait_for_timeout(400)
             pruefe("Gast sieht Foto-Knopf (0 von 9)", "0 von 9" in await pg.inner_text("#fotoBtn"))
@@ -319,7 +323,7 @@ async def main():
             await pg.click("#bWeiter"); await pg.click("#bWeiter"); await pg.click("#bWeiter"); await pg.click("#bWeiter")  # Riechen, Duftnoten, Schmecken, Kreis überspringen
             await pg.click(".nstufen button[data-n='4']"); await pg.click("#bWeiter"); await pg.wait_for_timeout(500)
             pruefe("Admin ändert Bewertung", '"p_note":4' in await pg.evaluate("JSON.stringify(window.__admin)"))
-            pruefe("Admin: Empfehlung aus der Note abgeleitet (4 → nein)", '"p_nochmal":false' in await pg.evaluate("JSON.stringify(window.__admin)"))
+            pruefe("Admin: alte Empfehlung geht unverändert mit", '"p_nochmal":true' in await pg.evaluate("JSON.stringify(window.__admin)"))
             await pg.click("#nachtragen"); await pg.select_option("#nt_wer", "neu"); await pg.fill("#nt_name", "Manu")
             await pg.click("#bWeiter"); await pg.click("#bWeiter"); await pg.click("#bWeiter"); await pg.click("#bWeiter")
             await pg.click(".nstufen button[data-n='6']"); await pg.click("#bWeiter"); await pg.wait_for_timeout(500)
