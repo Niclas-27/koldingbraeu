@@ -202,6 +202,11 @@ async def main():
             await pg.click(".ehrung [data-eh=weiter]"); await pg.wait_for_timeout(1500)
             pruefe("Automatischer Text nennt die Spanne", "von 2 bis 8" in await pg.inner_text(".eh-text") and "Deine Note" in await pg.inner_text(".ehrung"))
             await pg.screenshot(path=str(SHOTS / "vk_ehrung_deine_note.png")); await pg.keyboard.press("Escape")
+            # Seit 22.12.2026: Einzelnoten als Kronkorken-Stapel, alle Noten 0–10 beschriftet, eigene Note markiert
+            stapel = pg.locator(".rank.erg > li >> nth=0 >> .stapel")
+            pruefe("Einzelnoten zeigen alle Noten von 0 bis 10", "".join((await stapel.text_content()).split()) == "012345678910")
+            pruefe("Einzelnoten: ein Kronkorken je Gast", await stapel.locator("path").count() == 3)
+            pruefe("Einzelnoten: eigene Note ist markiert", (await stapel.locator(".du").text_content()).strip() == "8")
             pruefe("Eigene Note steht auch in der Rangliste", "deine Note 8" in await pg.inner_text(".rank.erg > li >> nth=0"))
         await seite("bm", "verkostung.html?e=v9&ehrung=1", "vk_ehrung_bm", ehrung_bm, 390, 844)
         async def abschliessen(pg):

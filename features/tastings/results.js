@@ -24,8 +24,13 @@ async function ergebnisLaden(){
   // Aufdecken ihren Favoriten vom Abend wieder (seit 10.11.2026).
   const bild = p => v.blind ? `<span class="bb-nr">${Bilder.bier(p)}<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-label="Probe ${probeKz(p.nummer)}">${probeKz(p.nummer)}</span></span>` : Bilder.bier(p);
 
-  const noten = p => `<div class="dots" aria-label="Einzelnoten: ${esc(p.noten.join(", "))}">${Array.from({length:11},(_,i)=>`<span class="tick${i%5===0?" lab":""}">${i%5===0?i:""}</span>`).join("")}
-      ${(() => { const c = new Map(); return p.noten.map(n => { const k = c.get(n) || 0; c.set(n, k+1); return `<i style="left:${n*10}%;bottom:${10+k*12}px" title="Note ${n}"></i>`; }).join(""); })()}</div>`;
+  // Einzelnoten (seit 22.12.2026): je Gast ein Kronkorken über seiner Note, alle Noten 0–10 beschriftet, eigene markiert.
+  const noten = p => {
+    const zahl = Array.from({length:11}, (_,i) => p.noten.filter(n => n === i).length), max = Math.max(...zahl), du = meine[p.bier_id];
+    return `<div class="stapel" role="img" aria-label="Einzelnoten: ${zahl.map((n,i) => n ? `${n}-mal ${i}` : "").filter(Boolean).join(", ")}">${zahl.map((n,i) =>
+        `<div class="${n?"hat":""}${i===du?" du":""}">${n?notenStapel(n, max):""}<span class="z"><b>${i}</b></span></div>`).join("")}</div>
+      <p class="stapel-legende"><span>Ø <b class="num">${note(p.schnitt)}</b></span>${du!=null?`<span><i></i>deine Note <b class="num">${esc(du)}</b></span>`:""}</p>`;
+  };
   // Geschmackskarte (seit 13.11.2026): je Gast ein Punkt (p.kreis = [[suesse, bitter], …], schema/16), Kreuz = Schnitt.
   // Ohne p.kreis (Datenbank noch nicht erweitert) bleibt nur der Schnitt aus merkmale.
   const kSchnitt = p => {
@@ -65,7 +70,7 @@ async function ergebnisLaden(){
 
   // Brauerei und Bierstil stehen seit 22.12.2026 nur noch hier, nicht mehr in der Zeile (Platz)
   const herkunft = p => [bierZeile(p), p.eigen&&!/kolding/i.test(p.brauerei||"")?"selbst gebraut":""].filter(Boolean).join(" · ");
-  const detail = p => `${herkunft(p)?`<p class="hint herkunft">${esc(herkunft(p))}</p>`:""}${kurz(p)}${meinTxt(p)?`<p class="meine-detail">Ø ${note(p.schnitt)} · <b>${meinTxt(p)}</b></p>`:""}${Bilder.bierFotos(p)}
+  const detail = p => `${herkunft(p)?`<p class="hint herkunft">${esc(herkunft(p))}</p>`:""}${kurz(p)}${Bilder.bierFotos(p)}
         ${p.noten.length?`<div><h4>Einzelnoten</h4>${noten(p)}</div>`:""}
         ${p.kommentare.length?`<div><h4>Gesagt wurde</h4><ul class="zitate">${p.kommentare.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:""}
         ${duftKarte(p)}
@@ -122,6 +127,16 @@ async function ergebnisLaden(){
     if(es) ehrung();
   }
   ergebnisGalerie(v.id);
+}
+
+/* Ein Stapel Kronkorken für die Einzelnoten; der unterste liegt vorn. Bei vielen gleichen Noten rücken die Korken enger
+   zusammen, damit der Stapel nicht zu hoch wird (max = höchster Stapel dieses Biers, damit alle Stapel vergleichbar bleiben). */
+function notenStapel(n, max){
+  const zacken = 21, schritt = Math.min(13, 90 / Math.max(1, max - 1)), h = 28 + schritt * (n - 1);
+  const d = Array.from({length: zacken * 2}, (_,i) => { const r = i % 2 ? 11.6 : 13, w = Math.PI * i / zacken;
+    return `${i ? "L" : "M"}${(r * Math.cos(w)).toFixed(1)} ${(r * Math.sin(w)).toFixed(1)}`; }).join("") + "Z";
+  return `<svg viewBox="0 0 28 ${h.toFixed(1)}" aria-hidden="true">${Array.from({length: n}, (_,i) =>
+    `<g transform="translate(14 ${(14 + schritt * i).toFixed(1)})"><path d="${d}"/><circle r="9"/></g>`).join("")}</svg>`;
 }
 
 /* Rangliste: immer nur ein Bier offen (seit 22.12.2026). Per Skript statt <details name>, weil das ältere iPhones nicht

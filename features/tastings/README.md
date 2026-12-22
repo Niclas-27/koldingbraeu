@@ -112,6 +112,9 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
   Antippbar bleibt die ganze Zeile. Es ist immer nur ein Bier offen (`nurEinsOffen()` in `results.js`); das
   angetippte bleibt dabei an seiner Stelle auf dem Bildschirm stehen. Brauerei und Bierstil stehen aus Platzgründen
   nicht mehr in der Zeile, sondern oben in den Details.
+- **Einzelnoten als Kronkorken-Stapel** (seit 22.12.2026, Niels hat aus vier Entwürfen gewählt): je Gast ein Kronkorken
+  über seiner Note, alle Noten 0–10 beschriftet, darunter Schnitt und (nur auf dem eigenen Gerät) die eigene Note.
+  Viele gleiche Noten rücken enger zusammen (`notenStapel()` in `results.js`).
 - **Bogen-Texte** (seit 10.11.2026): „Klarheit“ heißt „Trübung“ (Schlüssel bleibt `klarheit`, Skala klar–trüb), die
   Ja/Nein-Frage heißt „Würdest du dieses Bier weiterempfehlen?“ statt „nochmal trinken?“. Gespeichert wird weiter in
   `bewertungen.nochmal`. Die Frage gibt es seit 13.11.2026 nicht mehr, die Empfehlung seit 22.12.2026 auch nicht.
