@@ -139,7 +139,9 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
 Sobald eine Verkostung abgeschlossen ist, springt die Gästeseite (`?v=<code>`, fragt alle 15 s nach) von selbst auf die
 Ergebnisseite (`?e=<id>`) mit Rangliste und antippbaren Bieren. Dabei merkt sie sich den Gast-Schlüssel für diese Verkostung (`kb_gast_e_<id>`, für die Fotos vom Abend). Vorher legt sie die eigenen Noten je Bier im Browser ab
 (`localStorage` `kb_meine_<id>`); die Ergebnisseite zeigt sie als „deine Note“ – nur auf diesem Gerät. Braumeister
-landen nach „Abschließen“ ebenfalls direkt dort. Dafür liefert `vk_laden` nach dem Abschluss zusätzlich `id` und je
+landen nach „Abschließen“ ebenfalls direkt dort. Weil sie dabei nie über die Gästeseite kommen, fehlte mitbewertenden
+Braumeistern bis 22.12.2026 ihre eigene Note; seitdem holt die Ergebnisseite sie mit den Gast-Zugängen dieses Browsers
+selbst nach (`eigeneNachholen()` in `common.js`, über `vk_laden`). Wer auf einem anderen Gerät bewertet hat, sieht sie dort nicht. Dafür liefert `vk_laden` nach dem Abschluss zusätzlich `id` und je
 Probe `bier_id` (`schema/15_ergebnis_wechsel.sql`, angewendet).
 
 ## Einfacher Bewertungsbogen (seit 13.11.2026)
@@ -346,6 +348,9 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   (max. 400 Zeichen im Formular). Öffentlich erst nach dem Aufdecken über `vk_ergebnis`
   (`schema/17_zusammenfassung.sql`, additiv); schreiben dürfen nur Braumeister (Policy „Braumeister ändern Proben“).
   Angezeigt in der Siegerehrung und oben in den aufgeklappten Bierdetails der Ergebnisseite (`.kurz`).
+  **Ohne geschriebenen Text** steht dort seit 22.12.2026 ein automatischer (`autoText()` in `common.js`: Notenspanne,
+  mehrfach genannte Eindrücke, ein wörtlicher Kommentar; nichts wird gespeichert). Anlass: Am 21.12. wurde aufgedeckt,
+  acht Minuten bevor die Texte in der Datenbank standen, und alle Karten blieben leer.
 - **Titel pro Bier** – rein aus den Noten berechnet, nichts gespeichert (`VK_TITEL`, `vkTitel()` in `common.js`):
   „Streitfall des Abends“ (größte Spanne zwischen bester und schlechtester Note, mindestens 3 Punkte),
   „Konsensbier“ (kleinste Spanne, höchstens 1 Punkt), „Einstimmig empfohlen“ (alle empfehlen es). Jeder Titel
@@ -353,7 +358,7 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   sonst kein Titel) und nur für Biere ab drei Bewertungen. Bei zwei, drei Gästen gibt es deshalb oft keinen Titel.
 - **Siegerehrung** (`siegerehrung()` in `results.js`) – bildschirmfüllend über der Ergebnisseite, eine Karte pro
   Bier vom letzten Platz bis zum Sieger: Platz, Kronkorken (blind: mit Probenbuchstabe), Note, Empfehlungen, „deine
-  Note“, Titel, Zusammenfassung. „Weiter“/„Zurück“, Wischen, Pfeiltasten; „Überspringen“ bzw. Escape geht immer.
+  Note“ (seit 22.12.2026 eigene Zeile mit Notenplakette), Titel, Zusammenfassung. „Weiter“/„Zurück“, Wischen, Pfeiltasten; „Überspringen“ bzw. Escape geht immer.
   Jeder blättert am eigenen Gerät (keine Synchronisierung). Startet von selbst nur direkt nach dem Aufdecken –
   Gästeseite und Verwaltung hängen dafür `&ehrung=1` an die Ergebnis-Adresse, der Zusatz wird sofort wieder entfernt –
   sonst über den Knopf „Siegerehrung ansehen“. Die Rangliste bleibt ohne Podest. Auf der Sieger-Karte (Platz 1) feuert die
@@ -368,12 +373,12 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   nur ein kurzes Überblenden, die Note steht sofort da. Aufgeklappte Biere in der Rangliste blenden ihre Details ein.
 
 **Verwaltung:** „Abschließen und aufdecken“ öffnet den Zwischenschritt „Abschluss vorbereiten“ (`zusammenfassungen()`
-in `admin.js`): Rangfolge mit Titeln und einem Textfeld je Bier, Hinweis auf fehlende Texte, „Texte neu laden“ (holt
+in `admin.js`): Rangfolge mit Titeln und einem Textfeld je Bier, darunter der automatische Text, solange das Feld leer ist, „Texte neu laden“ (holt
 neue Texte aus der Datenbank, ohne selbst Geändertes zu überschreiben), „Jetzt aufdecken“ (speichert und schließt
 ab). Aufdecken geht auch ohne Texte. Bei abgeschlossenen Verkostungen öffnet „Zusammenfassungen“ dasselbe Blatt zum
 nachträglichen Ändern.
 
-**Woher die Texte kommen:** bewusst ohne API-Schlüssel – Claude schreibt sie im Chat (Projekt „Koldingbraeu“,
+**Woher die geschriebenen Texte kommen (freiwillig):** bewusst ohne API-Schlüssel – Claude schreibt sie im Chat (Projekt „Koldingbraeu“,
 Supabase-Verbindung) direkt in `proben.zusammenfassung`. Der Braumeister schickt die im Blatt angezeigte Nachricht
 („Schreib die Zusammenfassungen für die Verkostung ‚…‘“), wartet kurz und tippt „Texte neu laden“. Eine
 automatische Erzeugung per Edge Function kann später als zusätzlicher Knopf dazukommen (Stub

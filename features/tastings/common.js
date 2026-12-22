@@ -186,6 +186,78 @@ function plaetzeVergeben(liste){
   liste.forEach((p,i) => { const k = p.schnitt==null ? null : `${p.schnitt}|${p.nochmal||0}`; if(k!==vorher){ platz = i+1; vorher = k; } p.platz = p.schnitt==null ? null : platz; });
   return liste;
 }
+/* Automatische Zusammenfassung (seit 22.12.2026): ein, zwei Sätze aus Noten, Eindrücken und einem wörtlichen Kommentar.
+   Springt überall ein, wo proben.zusammenfassung leer ist, damit beim Aufdecken nie eine Karte ohne Text dasteht. Wird
+   nicht gespeichert; ein eigener Text hat immer Vorrang. Ohne Namen, wie alles auf der Ergebnisseite.
+   Die Formulierung wechselt nach Probe, damit in kleinen Runden nicht jede Karte gleich beginnt.
+   p: {nummer, noten: [7,6,…], geruch: {hopfig: 2, …}, kommentare: ["…"]} */
+function autoText(p){
+  const n = p.noten || [];
+  if(!n.length) return "";
+  const min = Math.min(...n), max = Math.max(...n), saetze = [], je = v => v[(p.nummer || 0) % v.length];
+  if(n.length === 1) saetze.push(`Nur eine Stimme, und die gibt eine ${min}.`);
+  else if(min === max) saetze.push(`Selten so einig: ${n.length === 2 ? "beide geben" : "alle geben"} eine ${min}.`);
+  else if(max - min === 1) saetze.push(je([`Fast einer Meinung: Noten zwischen ${min} und ${max}.`, `Eng beieinander: ${min} bis ${max}.`, `Zwischen ${min} und ${max}, da lag niemand weit daneben.`]));
+  else if(max - min >= 4) saetze.push(`Da gingen die Meinungen auseinander: von ${min} bis ${max} war alles drin.`);
+  else saetze.push(`Noten von ${min} bis ${max}.`);
+  // Eindrücke, die mindestens zwei genannt haben (höchstens drei). „nicht meins“ ist ein Urteil und keine Beschreibung.
+  const worte = Object.entries(p.geruch || {}).filter(([t, k]) => k >= 2 && t !== "nicht meins")
+    .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], "de")).slice(0, 3).map(([t]) => t);
+  if(worte.length) saetze.push(`${je(["Eindruck der Runde", "Aufgefallen ist vor allem", "Mehrfach genannt"])}: ${worte.length > 1 ? worte.slice(0, -1).join(", ") + " und " + worte[worte.length-1] : worte[0]}.`);
+  // Der ausführlichste Kommentar, der noch auf die Karte passt – immer ungekürzt
+  const zitat = (p.kommentare || []).map(k => k.trim()).filter(k => k && k.length <= 140).sort((a,b) => b.length - a.length || a.localeCompare(b, "de"))[0];
+  if(zitat) saetze.push(`„${zitat.replace(/„/g, "‚").replace(/“/g, "‘")}“`);
+  return saetze.join(" ");
+}
+const kurzText = p => (p.zusammenfassung || "").trim() || autoText(p);
+
+/* ---------- Eigene Bewertung auf der Ergebnisseite ----------
+   „Deine Note“ liegt nur im Browser: kb_meine_<id> (Note je Bier), kb_meine_k_/kb_meine_d_ (Lage auf Geschmacks- und
+   Duftkarte), kb_gast_e_<id> (Schlüssel für die Fotos). data = Antwort von vk_laden nach dem Abschluss
+   (schema/15 liefert dafür id + bier_id). */
+function eigeneMerken(data, token){
+  const id = data.verkostung.id, meine = {}, meineK = {}, meineD = {};
+  const bierVon = new Map(data.proben.map(p => [p.id, p.bier_id]));
+  (data.ich?.bewertungen || []).forEach(b => {
+    const bier = bierVon.get(b.probe_id), m = b.merkmale || {}; if(!bier) return;
+    meine[bier] = b.note;
+    if(typeof m.suesse === "number" && typeof m.bitter === "number") meineK[bier] = [m.suesse, m.bitter];
+    if(typeof m.duft_richtung === "number" && typeof m.duft_staerke === "number") meineD[bier] = [m.duft_richtung, m.duft_staerke];
+  });
+  [["kb_meine_", meine], ["kb_meine_k_", meineK], ["kb_meine_d_", meineD]].forEach(([k, o]) => { if(Object.keys(o).length) lsSet(k+id, JSON.stringify(o)); });
+  if(data.ich) lsSet("kb_gast_e_"+id, token);
+}
+// Alle Zugänge als Gast, die dieser Browser kennt: [{code, token}]
+function gastZugaenge(){
+  const z = [];
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || !k.startsWith("kb_gast_") || k.startsWith("kb_gast_e_")) continue;
+      try{ const g = JSON.parse(localStorage.getItem(k)); if(g && g.token) z.push({code: k.slice(8), token: g.token}); }catch(_){}
+    }
+  }catch(_){}
+  return z;
+}
+/* Wer nicht über die Gästeseite aufs Ergebnis kommt, hat dort noch keine eigenen Noten – vor allem der Braumeister, der
+   mitbewertet und dann selbst aufdeckt (Fehler vom 21.12.2026). Darum hier nachholen: die Ergebnisseite kennt den Code
+   nicht, also alle Zugänge dieses Browsers fragen, die noch zu keiner anderen Verkostung gehören. */
+async function eigeneNachholen(id){
+  if(lsGet("kb_meine_"+id)) return;
+  const offen = gastZugaenge().filter(z => !fremderSchluessel(z.token, id)).slice(0, 20);
+  if(!offen.length) return;
+  const holen = Promise.all(offen.map(async z => {
+    try{ const {data} = await sb.rpc("vk_laden", {p_code: z.code, p_token: z.token});
+      if(data && data.ich && data.verkostung.id && data.verkostung.status === "abgeschlossen") eigeneMerken(data, z.token); }catch(_){}
+  }));
+  await Promise.race([holen, new Promise(r => setTimeout(r, 3000))]);   // schlechtes Netz soll das Aufdecken nicht aufhalten
+}
+function fremderSchluessel(token, id){
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i);
+    if(k && k.startsWith("kb_gast_e_") && k !== "kb_gast_e_"+id && localStorage.getItem(k) === token) return true; } }catch(_){}
+  return false;
+}
+
 /* Regelmäßig neu laden, solange die Verkostung läuft. Standard: nur bei geschlossenem Blatt (Verwaltung: beim Bearbeiten
    soll nichts dazwischenfunken). auchMitBlatt (Gästeansicht, seit 19.11.2026): auch bei offenem Blatt – der Abschluss sagt
    „Lass sie einfach offen“, und bis dahin wurde dann gar nicht mehr nachgefragt, die Seite sprang nie zur Siegerehrung. */

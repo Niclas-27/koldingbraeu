@@ -63,6 +63,9 @@ function q(t){
 }
 const gaeste={};
 function vkLaden({p_code,p_token}){
+ // Abgeschlossene Verkostung v9 (Ergebnisseite): dieser Zugang hat drei Biere bewertet
+ if(p_code==="pils9code"&&p_token==="00000000-0000-4000-8000-000000000009")return {data:{verkostung:{id:"v9",titel:"Pils & Lager",status:"abgeschlossen"},teilnehmer:3,proben:[2,4,5].map(n=>({id:"q"+n,nummer:n,bier_id:"b"+n})),
+   ich:{name:"Jan",bewertungen:[{probe_id:"q2",note:8,merkmale:{suesse:4,bitter:9}},{probe_id:"q4",note:2,merkmale:{}},{probe_id:"q5",note:3,merkmale:{}}]}},error:null};
  const v=db.verkostungen.find(x=>x.code===p_code); if(!v)return {error:{code:"P0002",message:"Diese Verkostung gibt es nicht (mehr)."}};
  const t=db.teilnehmer.find(x=>x.token===p_token);
  const offen=!v.blind||v.status==="abgeschlossen";

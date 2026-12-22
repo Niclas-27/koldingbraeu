@@ -55,12 +55,14 @@ function auswertung(probeId){
    Läuft die Verkostung, ist das der Zwischenschritt „Abschluss vorbereiten“ vor dem Aufdecken (aufdecken = Funktion,
    die danach den Status setzt); bei abgeschlossenen Verkostungen lassen sich die Texte hier nachträglich ändern.
    Die Texte (ein, zwei Sätze je Bier, proben.zusammenfassung) schreibt Claude im Chat direkt in die Datenbank –
-   „Texte neu laden“ holt sie in die Felder, ohne selbst Geändertes zu überschreiben. Ohne Texte geht es auch. */
+   „Texte neu laden“ holt sie in die Felder, ohne selbst Geändertes zu überschreiben. Bleibt ein Feld leer, zeigt die
+   Siegerehrung den automatischen Text (autoText in common.js); er steht hier zur Ansicht unter dem Feld. */
 function zusammenfassungen(aufdecken){
   const {v, proben} = D;
   if(aufdecken && v.status !== "laeuft") return;
   const zeilen = plaetzeVergeben(rangfolge(proben.map(p => { const a = auswertung(p.id);
-    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, nochmal: a.nochmal, noten: a.alle.map(b => b.note)}; })));
+    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, nochmal: a.nochmal, noten: a.alle.map(b => b.note),
+      geruch: a.alle.flatMap(b => b.geruch||[]).reduce((o,t) => { o[t] = (o[t]||0) + 1; return o; }, {}), kommentare: a.alle.map(b => b.kommentar).filter(Boolean)}; })));
   const titel = vkTitel(zeilen);
   const bitte = `Schreib die Zusammenfassungen für die Verkostung „${v.titel}“.`;
   const text = p => (p.zusammenfassung || "").trim();
@@ -73,14 +75,16 @@ function zusammenfassungen(aufdecken){
       <div class="zf-kopf"><span class="pl num">${z.platz ? z.platz+"." : "–"}</span>${Bilder.bier(z.p.bier)}
         <span class="zf-name"><b>${esc(z.p.bier.name)}</b><small>${esc(["Probe "+probeKz(z.nummer), z.schnitt==null ? "noch keine Bewertung" : "Ø "+note(z.schnitt), z.anzahl ? z.anzahl+" Bew." : ""].filter(Boolean).join(" · "))}</small></span></div>
       ${vkTitelHtml(titel.get(z)) ? `<p class="vk-titel-zeile">${vkTitelHtml(titel.get(z))}</p>` : ""}
-      <label class="f" for="zf_${esc(z.p.id)}">Zusammenfassung<textarea id="zf_${esc(z.p.id)}" data-zf="${esc(z.p.id)}" maxlength="400" rows="3" placeholder="Ein, zwei Sätze: Wie kam das Bier an?">${esc(text(z.p))}</textarea></label></li>`).join("")}</ol>
+      <label class="f" for="zf_${esc(z.p.id)}">Zusammenfassung<textarea id="zf_${esc(z.p.id)}" data-zf="${esc(z.p.id)}" maxlength="400" rows="3" placeholder="Eigener Text (freiwillig)">${esc(text(z.p))}</textarea></label>
+      ${autoText(z) ? `<p class="zf-auto" data-auto="${esc(z.p.id)}"><b>Automatisch:</b> ${esc(autoText(z))}</p>` : ""}</li>`).join("")}</ol>
     ${aufdecken ? `<p class="hint">Nach dem Aufdecken kann niemand mehr bewerten, und das Ergebnis erscheint öffentlich in der Liga und bei den Verkostungen. Geänderte Texte werden dabei gespeichert.</p>` : ""}`,
     `<button class="btn" id="zfNeu">Texte neu laden</button><span class="spacer"></span><button class="btn" id="zfZu">Abbrechen</button><button class="btn primary" id="zfOk">${aufdecken ? "Jetzt aufdecken" : "Speichern"}</button>`);
   const felder = () => [...document.querySelectorAll("#sheetBody [data-zf]")];
   const stand = new Map(proben.map(p => [p.id, text(p)]));   // zuletzt aus der Datenbank gelesener Text je Probe
   const hinweis = () => { const fehlt = felder().filter(f => !f.value.trim()).length;
+    document.querySelectorAll("#sheetBody [data-auto]").forEach(a => { a.hidden = !!$("#zf_"+CSS.escape(a.dataset.auto)).value.trim(); });
     $("#zfHinweis").innerHTML = fehlt
-      ? `<p><b>${fehlt === felder().length ? "Noch keine Texte." : `Für ${fehlt} ${fehlt === 1 ? "Bier fehlt" : "Biere fehlt"} noch der Text.`}</b> Die Texte schreibt Claude im Chat: Nachricht schicken, kurz warten, dann „Texte neu laden“. ${aufdecken ? "Du kannst auch ohne Texte aufdecken oder selbst etwas eintragen." : "Du kannst auch selbst etwas eintragen."}</p>
+      ? `<p><b>${fehlt === felder().length ? "Alle Texte kommen automatisch" : `${fehlt} ${fehlt === 1 ? "Text kommt" : "Texte kommen"} automatisch`} aus Noten, Eindrücken und Kommentaren.</b> ${aufdecken ? "Du kannst sofort aufdecken." : ""} Lieber selbst formuliert? Trag etwas ein, oder schick Claude im Chat diese Nachricht, warte kurz und tipp auf „Texte neu laden“.</p>
          <p class="zf-bitte">${esc(bitte)}</p><button type="button" class="btn" id="zfKopieren">Nachricht kopieren</button>`
       : `<p>Alle Texte sind da. Du kannst jeden noch ändern.</p>`;
     const k = $("#zfKopieren"); if(k) k.onclick = async () => { try{ await navigator.clipboard.writeText(bitte); toast("Nachricht kopiert – jetzt im Claude-Chat einfügen"); }catch(_){ toast("Kopieren ging nicht – bitte den Text markieren"); } }; };
