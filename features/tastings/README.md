@@ -378,9 +378,11 @@ neue Texte aus der Datenbank, ohne selbst Geändertes zu überschreiben), „Jet
 ab). Aufdecken geht auch ohne Texte. Bei abgeschlossenen Verkostungen öffnet „Zusammenfassungen“ dasselbe Blatt zum
 nachträglichen Ändern.
 
-**Woher die geschriebenen Texte kommen (freiwillig):** bewusst ohne API-Schlüssel – Claude schreibt sie im Chat (Projekt „Koldingbraeu“,
+**Woher die geschriebenen Texte kommen:** bewusst ohne API-Schlüssel – Claude schreibt sie im Chat (Projekt „Koldingbraeu“,
 Supabase-Verbindung) direkt in `proben.zusammenfassung`. Der Braumeister schickt die im Blatt angezeigte Nachricht
-(„Schreib die Zusammenfassungen für die Verkostung ‚…‘“), wartet kurz und tippt „Texte neu laden“. Eine
+(„Schreib die Zusammenfassungen für die Verkostung ‚…‘“) und lässt das Blatt offen: Seit 22.12.2026 sieht es alle 5 s
+selbst nach und übernimmt neue Texte. Solange welche fehlen, heißt der Knopf „Ohne Claudes Texte aufdecken“; der
+automatische Text ist nur die Notlösung. Eine
 automatische Erzeugung per Edge Function kann später als zusätzlicher Knopf dazukommen (Stub
 `verkostung-zusammenfassen` existiert in Supabase, wird nicht benutzt).
 
