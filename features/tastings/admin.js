@@ -55,12 +55,14 @@ function auswertung(probeId){
    Läuft die Verkostung, ist das der Zwischenschritt „Abschluss vorbereiten“ vor dem Aufdecken (aufdecken = Funktion,
    die danach den Status setzt); bei abgeschlossenen Verkostungen lassen sich die Texte hier nachträglich ändern.
    Die Texte (ein, zwei Sätze je Bier, proben.zusammenfassung) schreibt Claude im Chat direkt in die Datenbank –
-   „Texte neu laden“ holt sie in die Felder, ohne selbst Geändertes zu überschreiben. Ohne Texte geht es auch. */
+   „Texte neu laden“ holt sie in die Felder, ohne selbst Geändertes zu überschreiben. Bleibt ein Feld leer, zeigt die
+   Siegerehrung den automatischen Text (autoText in common.js); er steht hier zur Ansicht unter dem Feld. */
 function zusammenfassungen(aufdecken){
   const {v, proben} = D;
   if(aufdecken && v.status !== "laeuft") return;
   const zeilen = plaetzeVergeben(rangfolge(proben.map(p => { const a = auswertung(p.id);
-    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, nochmal: a.nochmal, noten: a.alle.map(b => b.note)}; })));
+    return {p, nummer: p.nummer, schnitt: a.schnitt, anzahl: a.anzahl, nochmal: a.nochmal, noten: a.alle.map(b => b.note),
+      geruch: a.alle.flatMap(b => b.geruch||[]).reduce((o,t) => { o[t] = (o[t]||0) + 1; return o; }, {}), kommentare: a.alle.map(b => b.kommentar).filter(Boolean)}; })));
   const titel = vkTitel(zeilen);
   const bitte = `Schreib die Zusammenfassungen für die Verkostung „${v.titel}“.`;
   const text = p => (p.zusammenfassung || "").trim();
@@ -73,14 +75,19 @@ function zusammenfassungen(aufdecken){
       <div class="zf-kopf"><span class="pl num">${z.platz ? z.platz+"." : "–"}</span>${Bilder.bier(z.p.bier)}
         <span class="zf-name"><b>${esc(z.p.bier.name)}</b><small>${esc(["Probe "+probeKz(z.nummer), z.schnitt==null ? "noch keine Bewertung" : "Ø "+note(z.schnitt), z.anzahl ? z.anzahl+" Bew." : ""].filter(Boolean).join(" · "))}</small></span></div>
       ${vkTitelHtml(titel.get(z)) ? `<p class="vk-titel-zeile">${vkTitelHtml(titel.get(z))}</p>` : ""}
-      <label class="f" for="zf_${esc(z.p.id)}">Zusammenfassung<textarea id="zf_${esc(z.p.id)}" data-zf="${esc(z.p.id)}" maxlength="400" rows="3" placeholder="Ein, zwei Sätze: Wie kam das Bier an?">${esc(text(z.p))}</textarea></label></li>`).join("")}</ol>
+      <label class="f" for="zf_${esc(z.p.id)}">Zusammenfassung<textarea id="zf_${esc(z.p.id)}" data-zf="${esc(z.p.id)}" maxlength="400" rows="3" placeholder="Eigener Text (freiwillig)">${esc(text(z.p))}</textarea></label>
+      ${autoText(z) ? `<p class="zf-auto" data-auto="${esc(z.p.id)}"><b>Automatisch:</b> ${esc(autoText(z))}</p>` : ""}</li>`).join("")}</ol>
     ${aufdecken ? `<p class="hint">Nach dem Aufdecken kann niemand mehr bewerten, und das Ergebnis erscheint öffentlich in der Liga und bei den Verkostungen. Geänderte Texte werden dabei gespeichert.</p>` : ""}`,
     `<button class="btn" id="zfNeu">Texte neu laden</button><span class="spacer"></span><button class="btn" id="zfZu">Abbrechen</button><button class="btn primary" id="zfOk">${aufdecken ? "Jetzt aufdecken" : "Speichern"}</button>`);
   const felder = () => [...document.querySelectorAll("#sheetBody [data-zf]")];
   const stand = new Map(proben.map(p => [p.id, text(p)]));   // zuletzt aus der Datenbank gelesener Text je Probe
   const hinweis = () => { const fehlt = felder().filter(f => !f.value.trim()).length;
+    document.querySelectorAll("#sheetBody [data-auto]").forEach(a => { a.hidden = !!$("#zf_"+CSS.escape(a.dataset.auto)).value.trim(); });
+    if(aufdecken) $("#zfOk").textContent = fehlt ? "Ohne Claudes Texte aufdecken" : "Jetzt aufdecken";
+    if($("#zfHinweis").dataset.fehlt === String(fehlt)) return;   // nichts Neues: der Knopf darunter bleibt stehen
+    $("#zfHinweis").dataset.fehlt = fehlt;
     $("#zfHinweis").innerHTML = fehlt
-      ? `<p><b>${fehlt === felder().length ? "Noch keine Texte." : `Für ${fehlt} ${fehlt === 1 ? "Bier fehlt" : "Biere fehlt"} noch der Text.`}</b> Die Texte schreibt Claude im Chat: Nachricht schicken, kurz warten, dann „Texte neu laden“. ${aufdecken ? "Du kannst auch ohne Texte aufdecken oder selbst etwas eintragen." : "Du kannst auch selbst etwas eintragen."}</p>
+      ? `<p><b>${fehlt === felder().length ? "Claudes Texte fehlen noch." : `${fehlt} ${fehlt === 1 ? "Text fehlt" : "Texte fehlen"} noch.`}</b> Schick diese Nachricht im Claude-Chat und lass dieses Fenster offen: Sobald die Texte da sind, erscheinen sie hier von selbst.${aufdecken ? " Deckst du vorher auf, zeigen die Karten nur die automatischen Texte." : ""}</p>
          <p class="zf-bitte">${esc(bitte)}</p><button type="button" class="btn" id="zfKopieren">Nachricht kopieren</button>`
       : `<p>Alle Texte sind da. Du kannst jeden noch ändern.</p>`;
     const k = $("#zfKopieren"); if(k) k.onclick = async () => { try{ await navigator.clipboard.writeText(bitte); toast("Nachricht kopiert – jetzt im Claude-Chat einfügen"); }catch(_){ toast("Kopieren ging nicht – bitte den Text markieren"); } }; };
@@ -97,16 +104,22 @@ function zusammenfassungen(aufdecken){
     return true;
   };
   $("#zfZu").onclick = closeSheet;
-  $("#zfNeu").onclick = async () => {
+  const laden = async still => {
     const {data, error} = await sb.from("proben").select("id,zusammenfassung").eq("verkostung_id", v.id);
-    if(error){ toast(fehlertext(error)); return; }
+    if(!liste.isConnected) return;
+    if(error){ if(!still) toast(fehlertext(error)); return; }
     let n = 0;
     felder().forEach(f => { const neu = ((data||[]).find(x => x.id === f.dataset.zf)?.zusammenfassung || "").trim(), alt = stand.get(f.dataset.zf);
       if(neu === alt) return;
       if(f.value.trim() === alt){ f.value = neu; n++; }   // nur Felder, die du nicht selbst geändert hast
       stand.set(f.dataset.zf, neu); });
-    hinweis(); toast(n ? `${n} ${n === 1 ? "Text" : "Texte"} aktualisiert` : "Keine neuen Texte");
+    hinweis(); if(n || !still) toast(n ? `${n} ${n === 1 ? "Text" : "Texte"} aktualisiert` : "Keine neuen Texte");
   };
+  $("#zfNeu").onclick = () => laden();
+  // Solange Texte fehlen, alle 5 s nachsehen (seit 22.12.2026) – am 21.12. wurde aufgedeckt, bevor sie da waren.
+  const liste = $("#sheetBody .zf-liste");
+  const warten = setInterval(() => { if(!liste.isConnected || $("#sheet").hidden){ clearInterval(warten); return; }
+    if(document.visibilityState === "visible" && !$("#zfOk").disabled && felder().some(f => !f.value.trim())) laden(true); }, 5000);
   $("#zfOk").onclick = async () => {
     $("#zfOk").disabled = true;
     if(!await speichern()){ $("#zfOk").disabled = false; return; }

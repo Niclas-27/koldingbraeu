@@ -2,10 +2,10 @@
 "use strict";
 async function ergebnisLaden(){
   stopTimer();
-  const {data, error} = await sb.rpc("vk_ergebnis", {p_id: ergebnisId});
+  const [{data, error}] = await Promise.all([sb.rpc("vk_ergebnis", {p_id: ergebnisId}), eigeneNachholen(ergebnisId)]);
   if(error){ main().innerHTML = `<p><a class="back" href="verkostung.html">← Alle Verkostungen</a></p><p class="empty">${esc(fehlertext(error))}</p>`; return; }
   const v = data.verkostung, proben = rangfolge(data.proben);
-  // Eigene Noten (nur auf dem Gerät des Gastes, von der Gästeseite beim Aufdecken mitgegeben)
+  // Eigene Noten (nur auf dem Gerät des Gastes: eigeneMerken/eigeneNachholen in common.js)
   let meine = {}; try{ meine = JSON.parse(lsGet("kb_meine_"+ergebnisId)||"{}") || {}; }catch(_){}
   const meinTxt = p => meine[p.bier_id] != null ? `deine Note ${meine[p.bier_id]}` : "";
   // Eigene Lage auf der Geschmackskarte je Bier ([suesse, bitter]) – ebenfalls nur auf diesem Gerät (guest.js)
@@ -16,9 +16,9 @@ async function ergebnisLaden(){
   // Plätze vergeben (gleicher Schnitt und gleiche Nochmal-Zahl = gleicher Platz)
   plaetzeVergeben(proben);
   // Titel pro Bier (seit 14.11.2026, common.js) und die Zusammenfassung in ein, zwei Sätzen (proben.zusammenfassung,
-  // schema/17) – beides steht in der Siegerehrung und oben in den aufgeklappten Bierdetails.
+  // schema/17, sonst automatisch: kurzText in common.js) – beides steht in der Siegerehrung und oben in den aufgeklappten Bierdetails.
   const titel = vkTitel(proben), titelVon = p => titel.get(p) || [];
-  const kurz = p => { const t = vkTitelHtml(titelVon(p)), z = (p.zusammenfassung||"").trim();
+  const kurz = p => { const t = vkTitelHtml(titelVon(p)), z = kurzText(p);
     return t || z ? `<div class="kurz">${t?`<p class="vk-titel-zeile">${t}</p>`:""}${z?`<p class="kurz-text">${esc(z)}</p>`:""}</div>` : ""; };
   // Bei Blindverkostungen steht der Probenbuchstabe vom Abend als Etikett am Kronkorken – so finden die Gäste beim
   // Aufdecken ihren Favoriten vom Abend wieder (seit 10.11.2026).
@@ -301,7 +301,7 @@ function siegerehrung({v, proben, titelVon, meine}){
   function taste(e){ if(e.key === "Escape") zu(); else if(e.key === "ArrowRight") weiter(); else if(e.key === "ArrowLeft") zurueck(); }
   function zeigen(richtung = "start"){
     const p = reihe[i], letzte = i === reihe.length - 1, geteilt = reihe.filter(x => x.platz === p.platz).length > 1;
-    const z = (p.zusammenfassung||"").trim(), t = vkTitelHtml(titelVon(p));
+    const z = kurzText(p), t = vkTitelHtml(titelVon(p)), du = meine[p.bier_id];
     el.innerHTML = `<div class="eh-kopf"><p class="kicker">Siegerehrung · ${esc(v.titel)}</p><button type="button" class="btn ghost" data-eh="zu">Überspringen</button></div>
       <div class="eh-karte${p.platz === 1 ? " sieger" : ""}" aria-live="polite">
         ${p.platz === 1 ? `<p class="kicker eh-sieger">Sieger des Abends</p>` : ""}
@@ -309,7 +309,8 @@ function siegerehrung({v, proben, titelVon, meine}){
         <div class="eh-bild"><span class="bb-nr">${Bilder.bier(p, "gross")}${v.blind ? `<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-hidden="true">${probeKz(p.nummer)}</span>` : ""}</span></div>
         <h3>${esc(p.name)}</h3>
         <p class="hint">${esc([v.blind ? "Probe "+probeKz(p.nummer) : "", bierZeile(p)].filter(Boolean).join(" · "))}</p>
-        <p class="eh-note"><b class="num ${gradeCls(p.schnitt)}" aria-hidden="true">${note(p.schnitt)}</b><span class="vh">Schnitt ${note(p.schnitt)}</span><span class="hint">${p.anzahl} Bewertungen · ${p.nochmal||0} von ${p.anzahl} empfehlen${meine[p.bier_id] != null ? ` · deine Note ${esc(meine[p.bier_id])}` : ""}</span></p>
+        <p class="eh-note"><b class="num ${gradeCls(p.schnitt)}" aria-hidden="true">${note(p.schnitt)}</b><span class="vh">Schnitt ${note(p.schnitt)}</span><span class="hint">${p.anzahl} ${p.anzahl === 1 ? "Bewertung" : "Bewertungen"} · ${p.nochmal||0} von ${p.anzahl} empfehlen</span></p>
+        ${du != null ? `<p class="eh-deine">Deine Note <span class="grade ${gradeCls(du)}">${esc(du)}</span></p>` : ""}
         ${t ? `<p class="vk-titel-zeile">${t}</p>` : ""}
         ${z ? `<p class="eh-text">${esc(z)}</p>` : ""}
       </div>
@@ -338,13 +339,7 @@ function siegerehrung({v, proben, titelVon, meine}){
    der Abschnitt einfach weg – Besucher ohne Teilnahme sehen keinen Hinweis auf die Galerie. */
 function gastSchluessel(vid){
   const t = new Set(); const e = lsGet("kb_gast_e_"+vid); if(e) t.add(e);
-  try{
-    for(let i = 0; i < localStorage.length; i++){
-      const k = localStorage.key(i);
-      if(!k || !k.startsWith("kb_gast_") || k.startsWith("kb_gast_e_")) continue;
-      try{ const g = JSON.parse(localStorage.getItem(k)); if(g && g.token) t.add(g.token); }catch(_){}
-    }
-  }catch(_){}
+  gastZugaenge().forEach(z => t.add(z.token));
   return [...t].slice(0, 20);
 }
 async function ergebnisGalerie(vid){

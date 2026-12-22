@@ -25,19 +25,7 @@ async function gastLaden(still){
   // Noten nehmen wir je Bier mit, damit die Ergebnisseite „deine Note“ zeigen kann (schema/15 liefert dafür id + bier_id).
   if(data.verkostung.status === "abgeschlossen" && data.verkostung.id){
     stopTimer();
-    const bierVon = new Map(data.proben.map(p => [p.id, p.bier_id]));
-    const meine = {}; (data.ich?.bewertungen||[]).forEach(b => { const id = bierVon.get(b.probe_id); if(id) meine[id] = b.note; });
-    if(Object.keys(meine).length) lsSet("kb_meine_"+data.verkostung.id, JSON.stringify(meine));
-    // … und die eigene Lage auf der Geschmackskarte ([suesse, bitter]) für den grünen Punkt in der Punktwolke
-    const meineK = {}; (data.ich?.bewertungen||[]).forEach(b => { const id = bierVon.get(b.probe_id), m = b.merkmale || {};
-      if(id && typeof m.suesse === "number" && typeof m.bitter === "number") meineK[id] = [m.suesse, m.bitter]; });
-    if(Object.keys(meineK).length) lsSet("kb_meine_k_"+data.verkostung.id, JSON.stringify(meineK));
-    // … und auf der Duftkarte ([richtung, staerke], seit 28.11.2026)
-    const meineD = {}; (data.ich?.bewertungen||[]).forEach(b => { const id = bierVon.get(b.probe_id), m = b.merkmale || {};
-      if(id && typeof m.duft_richtung === "number" && typeof m.duft_staerke === "number") meineD[id] = [m.duft_richtung, m.duft_staerke]; });
-    if(Object.keys(meineD).length) lsSet("kb_meine_d_"+data.verkostung.id, JSON.stringify(meineD));
-    // Schlüssel für die Fotos vom Abend auf der Ergebnisseite (die kennt den Code nicht)
-    if(data.ich && g) lsSet("kb_gast_e_"+data.verkostung.id, g.token);
+    if(g) eigeneMerken(data, g.token);
     // „&ehrung=1“: die Ergebnisseite beginnt direkt nach dem Aufdecken mit der Siegerehrung (seit 14.11.2026)
     location.replace("verkostung.html?e="+encodeURIComponent(data.verkostung.id)+"&ehrung=1");
     return;
