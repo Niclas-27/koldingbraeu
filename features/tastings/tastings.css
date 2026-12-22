@@ -201,7 +201,7 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .kachel[aria-pressed="true"]::after{content:"✓";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:700;line-height:1;background:var(--amber);color:var(--bg)}
 /* Stufen (Duft, Säure, Körper, Nachgeschmack) und „Und sonst?“ beim Urteil (22.12.2026) */
 .stufen{display:flex;flex-direction:column;gap:8px}
-.stufe{display:grid;grid-template-columns:7.2em repeat(3,minmax(0,1fr));align-items:center;gap:6px;font-size:.9rem}
+.stufe{display:grid;grid-template-columns:7.8em repeat(3,minmax(0,1fr));align-items:center;gap:6px;font-size:.9rem}
 .stufe > span,.und-sonst > span:first-child{font-weight:600}
 .bogen-seite[data-i="0"] .stufe{grid-template-columns:3.2em repeat(3,minmax(0,1fr))}
 .und-sonst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.9rem}
