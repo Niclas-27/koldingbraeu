@@ -1,14 +1,15 @@
 /* Koldingbräu – Verkostungen: Bewertungsbogen (Gäste und Admin)
    Seit 13.11.2026 kurze Seiten statt 7 Schritte – die Gäste sind keine Profis, jede Seite passt ohne Scrollen
-   aufs Handy:  1. Riechen (Tags)  2. Schmecken (Tags)  3. Geschmacksbild (Kreis)  4. Urteil: Note 0–10 (einziges
-   Pflichtfeld) + „Dein Satz zum Bier“.
+   aufs Handy. Seit 22.12.2026 drei Seiten:  1. Riechen (Duftstärke in drei Stufen + Aroma-Kacheln)  2. Schmecken
+   (Geschmackskarte + Säure, Körper, Nachgeschmack in drei Stufen)  3. Urteil: Note 0–10 (einziges Pflichtfeld), zwei
+   Zusatz-Tags und „Dein Satz zum Bier“.
    Blättern mit „Weiter“/„Zurück“ oder zusätzlich per Wischen (nur waagerecht, ab einer deutlichen Bewegung, nicht im
-   Textfeld und nicht im Kreis; Wischen speichert nie – gespeichert wird nur mit dem Knopf). Riechen/Schmecken sind
-   seit 14.11.2026 Kacheln mit Beispielen (TAGS_GERUCH / TAGS_GESCHMACK, common.js); ein Glossar („?“) gibt es nur noch
-   beim Geschmacksbild (KREIS_BEGRIFFE).
+   Textfeld und nicht im Kreis; Wischen speichert nie – gespeichert wird nur mit dem Knopf). Das Glossar („?“)
+   gibt es nur beim Schmecken (KREIS_BEGRIFFE).
    Gespeichert wird wie bisher über vk_bewerten / vk_admin_bewerten, ohne Änderung an der Datenbank:
-   - Die Tags beider Seiten landen zusammen in bewertungen.geruch (nur das Wort, ohne Emoji).
+   - Die Tags von „Riechen“ und „Urteil“ landen zusammen in bewertungen.geruch (nur das Wort, ohne Emoji).
    - Der Geschmackskreis landet als die früheren Regler „bitter“ und „suesse“ (0–10) in merkmale.
+   - Die Stufen (BOGEN_STUFEN) landen als 0/5/10 in merkmale: duft_staerke, saeure, koerper, abgang.
    - Die übrigen Regler, die Ja/Nein-Frage (nochmal) und die Fehlaromen (fehler) fragt der Bogen nicht mehr ab.
      Die Spalten bleiben für die historischen Daten bestehen. Wird eine alte Bewertung neu gespeichert, gehen ihre
      alten Werte unverändert mit, damit nichts verloren geht.
@@ -18,20 +19,16 @@
    nicht mittig (ungleich breite Beschriftung links/rechts), ließ die Ecken leer und kappte sie sogar – „sehr bitter
    und sehr süß“ war nicht erreichbar. Das Quadrat bildet die beiden Werte 0–10 genau ab; die Ecken nennen Bierstile
    als Orientierung. Im Code heißt es weiter „kreis“ (f.kreis, kreisText …).
-   Seit 28.11.2026 (Wunsch der Verkoster: die Intensität des Geruchs bewerten) beginnt der Bogen mit einer Duftkarte nach
-   demselben Muster: oben kräftig, unten dezent, links malzig, rechts fruchtig. Gespeichert in merkmale unter den neuen
-   Schlüsseln duft_staerke / duft_richtung (0–10, schema/19) – nicht in den alten Reglern intensitaet/malzhopfen, deren
-   historische Werte eine andere Frage beantworteten. Reihenfolge wie beim Schmecken: erst die Duft-Kacheln („Riechen“),
-   dann die Karte („Duftbild“, ohne Frage darüber wie das Geschmacksbild).
+   Vom 28.11. bis 22.12.2026 gab es dazu eine Duftkarte (kräftig/dezent, malzig/fruchtig) und fünf Seiten. Geblieben ist
+   die Duftstärke; „malzig oder fruchtig“ sagen die Kacheln genauer.
    Vom 28.11. bis 22.12.2026 wurde die Empfehlung (nochmal) aus der Note abgeleitet; seitdem ist sie ganz weg. */
 "use strict";
 const BOGEN_SEITEN = [
-  {art:"tags", label:"Riechen", frage:"Woran erinnert dich der Geruch?", tags: () => TAGS_GERUCH},
-  {art:"duft", label:"Duftbild", tags: () => DUFT_BEGRIFFE},   // wie beim Schmecken: erst Kacheln, dann Karte (28.11.)
-  {art:"tags", label:"Schmecken", frage:"Wie schmeckt es?", tags: () => TAGS_GESCHMACK},
-  {art:"kreis", label:"Geschmacksbild", kurz:"Geschmack", tags: () => KREIS_BEGRIFFE},   // kurz: Name in der Fußleiste (5 Schritte)
+  {art:"riechen", label:"Riechen", frage:"Wonach riecht es?"},
+  {art:"schmecken", label:"Schmecken", tags: () => KREIS_BEGRIFFE},
   {art:"urteil", label:"Dein Urteil"},
 ];
+const stufeAusWert = w => typeof w !== "number" ? null : w < 10/3 ? 0 : w > 20/3 ? 2 : 1;   // gespeicherter Wert 0–10 → Stufe 0–2
 
 /* ---- Geschmackskarte -------------------------------------------------------------------------------------
    Lage als x/y von -1 bis 1: x nach rechts = süß, links = trocken; y nach oben = bitter, unten = mild.
@@ -40,15 +37,9 @@ const kreisAusMerkmalen = m => (m && typeof m.bitter === "number" && typeof m.su
   ? {x: (m.suesse - 5) / 5, y: (m.bitter - 5) / 5} : null;
 const kreisZuMerkmalen = p => ({bitter: Math.round(5 + 5*p.y), suesse: Math.round(5 + 5*p.x)});
 const kreisBegrenzen = p => ({x: Math.max(-1, Math.min(1, p.x)), y: Math.max(-1, Math.min(1, p.y))});
-/* Duftkarte: x nach rechts = fruchtig (duft_richtung), y nach oben = kräftig (duft_staerke), beide 0–10 */
-const duftAusMerkmalen = m => (m && typeof m.duft_richtung === "number" && typeof m.duft_staerke === "number")
-  ? {x: (m.duft_richtung - 5) / 5, y: (m.duft_staerke - 5) / 5} : null;
-const duftZuMerkmalen = p => ({duft_richtung: Math.round(5 + 5*p.x), duft_staerke: Math.round(5 + 5*p.y)});
-/* Die beiden Eingabe-Karten des Bogens: Wert in f[schluessel], Löschen merkt f[schluessel+"Geloescht"] */
+/* Die Eingabe-Karte des Bogens: Wert in f[schluessel], Löschen merkt f[schluessel+"Geloescht"] */
 const BOGEN_KARTEN = {
-  duft: {schluessel: "duft", feld: "duftFeld", text: "duftText", weg: "duftWeg", pole: POLE_DUFT, inWorten: p => duftText(p),
-    aria: "Duftkarte: oben kräftig, unten dezent, links malzig, rechts fruchtig. Mitte = mittelstark und ausgewogen. Mit den Pfeiltasten verschieben."},
-  kreis: {schluessel: "kreis", feld: "karteFeld", text: "kreisText", weg: "kreisWeg", pole: POLE_GESCHMACK, inWorten: p => kreisText(p),
+  schmecken: {schluessel: "kreis", feld: "karteFeld", text: "kreisText", weg: "kreisWeg", pole: POLE_GESCHMACK, inWorten: p => kreisText(p),
     aria: "Geschmackskarte: oben bitter, unten mild, links trocken, rechts süß. Mitte = ausgewogen, Rand = sehr ausgeprägt. Mit den Pfeiltasten verschieben."},
 };
 
@@ -59,6 +50,7 @@ const BOGEN_KARTEN = {
    Entwurf (seit 19.11.2026, Gästeansicht): Jede Eingabe wird sofort auf dem Handy gemerkt. Schließt der Gast den Bogen
    versehentlich (✕, Tipp neben das Blatt, Escape) oder lädt die Seite neu, ist beim nächsten Öffnen alles wieder da –
    samt der Seite, auf der er war. Erst erfolgreiches Speichern löscht den Entwurf. Keine Rückfrage beim Schließen. */
+const STUFEN_SCHLUESSEL = Object.values(BOGEN_STUFEN).flat().map(([k]) => k);
 function entwurfLesen(schluessel){
   if(!schluessel) return null;
   let e; try{ e = JSON.parse(lsGet(schluessel) || "null"); }catch(_){ return null; }
@@ -69,8 +61,7 @@ function entwurfLesen(schluessel){
     kommentar: typeof e.kommentar === "string" ? e.kommentar.slice(0, 140) : "",
     kreis: e.kreis && typeof e.kreis.x === "number" && typeof e.kreis.y === "number" ? kreisBegrenzen(e.kreis) : null,
     kreisGeloescht: !!e.kreisGeloescht,
-    duft: e.duft && typeof e.duft.x === "number" && typeof e.duft.y === "number" ? kreisBegrenzen(e.duft) : null,
-    duftGeloescht: !!e.duftGeloescht,
+    stufen: Object.fromEntries(Object.entries(e.stufen || {}).filter(([k, w]) => STUFEN_SCHLUESSEL.includes(k) && (w === null || (typeof w === "number" && w >= 0 && w <= 10)))),
     seite: Number.isInteger(e.seite) ? e.seite : 0,
   };
 }
@@ -78,38 +69,41 @@ function bogenZeigen(opts){
   const alt = opts.alt || {};
   const entwurf = entwurfLesen(opts.entwurf);
   const f = entwurf || { note: alt.note ?? null, tags: new Set(alt.geruch||[]), kommentar: alt.kommentar || "",
-              kreis: kreisAusMerkmalen(alt.merkmale), kreisGeloescht: false,
-              duft: duftAusMerkmalen(alt.merkmale), duftGeloescht: false };
+              kreis: kreisAusMerkmalen(alt.merkmale), kreisGeloescht: false, stufen: {} };
+  // f.stufen enthält nur, was hier geändert wurde (null = abgewählt) – ältere, feinere Reglerwerte bleiben sonst unverändert
+  const stufeVon = k => stufeAusWert(k in f.stufen ? f.stufen[k] : alt.merkmale?.[k]);
   let seite = 0, hatEntwurf = !!entwurf;
   const letzte = BOGEN_SEITEN.length - 1;
   const merken = () => {
     if(!opts.entwurf) return;
     hatEntwurf = true;
     lsSet(opts.entwurf, JSON.stringify({note: f.note, tags: [...f.tags], kommentar: f.kommentar, kreis: f.kreis,
-      kreisGeloescht: f.kreisGeloescht, duft: f.duft, duftGeloescht: f.duftGeloescht, seite}));
+      kreisGeloescht: f.kreisGeloescht, stufen: f.stufen, seite}));
   };
 
+  const stufenHtml = art => `<div class="stufen">${BOGEN_STUFEN[art].map(([k, name, st]) => `<div class="stufe" role="group" aria-label="${esc(name)}"><span>${esc(name)}</span>${st.map((t, n) =>
+      `<button type="button" class="wahl" data-k="${k}" data-s="${n}" aria-pressed="${stufeVon(k) === n}">${esc(t)}</button>`).join("")}</div>`).join("")}</div>`;
   const seiteHtml = (s, i) => {
-    // Karten (Riechen, Geschmacksbild): Glossar und Zurücksetzen als kleine Symbol-Knöpfe in der Überschrift, damit die Karte Platz hat
+    // Schmecken: Glossar und Zurücksetzen als kleine Symbol-Knöpfe in der Überschrift, damit die Karte Platz hat
     const k = BOGEN_KARTEN[s.art];
     const kopfKnoepfe = k ? `<span class="kopf-knoepfe">
         <button type="button" class="ikon-knopf" id="${k.weg}" aria-label="Auswahl zurücksetzen" title="Zurücksetzen">↺</button>
         <button type="button" class="ikon-knopf glossar-auf" data-glossar="${i}" aria-label="Was heißt das?" title="Was heißt das?">?</button></span>` : "";
     // Seit 19.11.2026 sagt auch „Dein Urteil“ vorab, was gilt – die anderen Seiten sagen „Freiwillig“
-    const kopfRechts = kopfKnoepfe || (s.art === "tags" ? `<small class="kopf-hinweis">mehrere möglich</small>`
+    const kopfRechts = kopfKnoepfe || (s.art === "riechen" ? `<small class="kopf-hinweis">mehrere möglich</small>`
       : s.art === "urteil" ? `<small class="kopf-hinweis pflicht">Pflicht · nur die Note</small>` : "");
     let h = `<section class="bogen-seite" data-i="${i}"${i?` aria-hidden="true"`:""}><fieldset><legend${kopfRechts?` class="mit-knoepfen"`:""}><span>${esc(s.label)}</span>${kopfRechts}</legend>`;
     // Freiwillige Seiten (seit 19.11.2026): sagen, dass sie freiwillig sind, und bieten den Sprung zur Note an –
-    // die Reihenfolge Riechen → Schmecken → Geschmacksbild → Urteil bleibt.
+    // die Reihenfolge Riechen → Schmecken → Urteil bleibt.
     if(s.art !== "urteil") h += `${s.frage ? `<p class="seite-frage">${esc(s.frage)}</p>` : ""}<p class="seite-frei">Freiwillig · <button type="button" class="linkbtn zur-note">direkt zur Note →</button></p>`;
-    if(s.art === "tags"){
+    if(s.art === "riechen"){
       // Kacheln in zwei Spalten (seit 14.11.2026 statt Chips): Emoji, Wort, Beispiele; Haken oben rechts zeigt die Auswahl
-      h += `<div class="tagpick" role="group" aria-label="${esc(s.frage)} Mehrere möglich.">${s.tags().map(([t,e,bsp])=>`<button type="button" class="kachel" data-t="${esc(t)}" aria-pressed="${f.tags.has(t)}"><span class="k-emoji" aria-hidden="true">${e}</span><b>${esc(t)}</b><small>${esc(bsp)}</small></button>`).join("")}</div>`;
+      h += `${stufenHtml("riechen")}<div class="tagpick" role="group" aria-label="${esc(s.frage)} Mehrere möglich.">${TAGS_GERUCH.map(([t,e,bsp])=>`<button type="button" class="kachel" data-t="${esc(t)}" aria-pressed="${f.tags.has(t)}"><span class="k-emoji" aria-hidden="true">${e}</span><span class="k-wort"><b>${esc(t)}</b><small>${esc(bsp)}</small></span></button>`).join("")}</div>`;
     } else if(k){
       // Ohne Hinweistext und Ecken-Beschriftung (14.11.2026): die Zeile unter der Karte erklärt, was zu tun ist
       h += `${karteHtml({pole: k.pole, eingabe: true, attr: ` id="${k.feld}" tabindex="0" role="group" aria-label="${esc(k.aria)}" aria-describedby="${k.text}"`,
           innen: `<span class="k-punkt" hidden></span><span class="kreis-blase" aria-hidden="true"></span>`})}
-        <p class="kreis-text" id="${k.text}" aria-live="polite"></p>`;
+        <p class="kreis-text" id="${k.text}" aria-live="polite"></p>${stufenHtml("schmecken")}`;
     } else {
       // Seit 14.11.2026: fünf Stufen mit Erklärung, Zahlen direkt in der Zeile. Das Textfeld darunter fragt passend zur
       // gewählten Stufe nach („Was hat dir gefehlt?“) und rollt nach der Wahl ins Bild, damit es nicht untergeht.
@@ -118,6 +112,7 @@ function bogenZeigen(opts){
           `<div class="nstufe${ns.includes(f.note)?" an":""}"><span class="ns-e" aria-hidden="true">${e}</span><div class="ns-t"><b>${esc(t)}</b><small>${esc(d)}</small></div>
             <div class="ns-n">${ns.map(n=>`<button type="button" role="radio" aria-checked="${f.note===n}" data-n="${n}" data-g="${gradeCls(n)}" aria-label="${n} – ${esc(t)}">${n}</button>`).join("")}</div></div>`).join("")}</div>
         <span class="err" id="bNoteErr" role="alert"></span>
+        <div class="und-sonst" role="group" aria-label="Und sonst? Freiwillig, mehrere möglich."><span>Und sonst?</span>${TAGS_URTEIL.map(([t,e]) => `<button type="button" class="wahl" data-t="${esc(t)}" aria-pressed="${f.tags.has(t)}"><span aria-hidden="true">${e}</span> ${esc(t)}</button>`).join("")}</div>
         <label class="note-satz" for="b_kom"><span class="ns-frage" id="noteFrage">${esc(st ? st[4] : "Dein Satz zum Bier")}</span><small>optional – ein Satz reicht</small>
           <input id="b_kom" maxlength="140" value="${esc(f.kommentar)}" placeholder="z. B. „Schmeckt nach Sommer“" autocomplete="off" enterkeyhint="done"></label>`;
     }
@@ -130,7 +125,7 @@ function bogenZeigen(opts){
   // Fortschritt seit 14.11.2026 als dünne Linie an der Oberkante der Fußleiste; „3 / 4“ nur noch für Screenreader
   const foot = `<div class="bogen-fuss">
       <div class="fortschritt"><span class="punkte" aria-hidden="true">${BOGEN_SEITEN.map(()=>"<i></i>").join("")}</span>
-        <span class="schritte" aria-hidden="true">${BOGEN_SEITEN.map(s=>`<b>${esc(s.kurz || s.label.replace("Dein ",""))}</b>`).join("")}</span><span class="zahl vh" aria-live="polite"></span></div>
+        <span class="schritte" aria-hidden="true">${BOGEN_SEITEN.map(s=>`<b>${esc(s.label.replace("Dein ",""))}</b>`).join("")}</span><span class="zahl vh" aria-live="polite"></span></div>
       <div class="bogen-knoepfe"><button class="btn" id="bZurueck" aria-label="Zurück">←</button><button class="btn primary" id="bWeiter"></button></div>
     </div>`;
   sheet(opts.titel, body, foot, {onClose: opts.geschlossen});   // geschlossen: z. B. Liste neu zeichnen („weitermachen“)
@@ -167,16 +162,16 @@ function bogenZeigen(opts){
   }
 
   noteVerdrahten(inhalt, f, merken);
-  inhalt.querySelectorAll(".tagpick .kachel").forEach(c => c.onclick = () => {
+  inhalt.querySelectorAll("[data-t]").forEach(c => c.onclick = () => {
     const t = c.dataset.t;
-    if(f.tags.has(t)) f.tags.delete(t);
-    else {
-      f.tags.add(t);
-      // Gegensatz (z. B. leicht ↔ kräftig) abwählen, TAGS_GEGENSAETZE in common.js
-      TAGS_GEGENSAETZE.forEach(paar => { if(!paar.includes(t)) return; const g = paar.find(x => x !== t);
-        if(f.tags.delete(g)) inhalt.querySelector(`.kachel[data-t="${g}"]`)?.setAttribute("aria-pressed", "false"); });
-    }
+    if(!f.tags.delete(t)) f.tags.add(t);
     c.setAttribute("aria-pressed", String(f.tags.has(t))); merken();
+  });
+  // Stufen: nochmal antippen wählt wieder ab
+  inhalt.querySelectorAll(".stufe .wahl").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, n = +b.dataset.s;
+    f.stufen[k] = stufeVon(k) === n ? null : n * 5;
+    inhalt.querySelectorAll(`.wahl[data-k="${k}"]`).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.s === stufeVon(k)))); merken();
   });
   inhalt.querySelectorAll("[data-glossar]").forEach(b => b.onclick = () => glossarZeigen(BOGEN_SEITEN[+b.dataset.glossar]));
   const kom = $("#b_kom");
@@ -212,8 +207,7 @@ function bogenZeigen(opts){
     const merkmale = {...(alt.merkmale || {})};
     if(f.kreis) Object.assign(merkmale, kreisZuMerkmalen(f.kreis));
     else if(f.kreisGeloescht){ delete merkmale.bitter; delete merkmale.suesse; }
-    if(f.duft) Object.assign(merkmale, duftZuMerkmalen(f.duft));
-    else if(f.duftGeloescht){ delete merkmale.duft_richtung; delete merkmale.duft_staerke; }
+    Object.entries(f.stufen).forEach(([k, w]) => { if(w === null) delete merkmale[k]; else merkmale[k] = w; });
     // Auch ein Abbruch (Netz weg) landet als Meldung – vorher blieb der Knopf dann für immer grau (seit 19.11.2026)
     let error;
     try{ ({error} = await opts.speichern({p_note: f.note, p_merkmale: merkmale, p_geruch: [...f.tags], p_fehler: alt.fehler || [],
@@ -252,7 +246,7 @@ function bogenZeigen(opts){
   if(entwurf) toast("Dein Entwurf ist wieder da");
 }
 
-/* Eingabe-Karten (Geschmackskarte, seit 28.11.2026 auch Duftkarte): Tippen setzt den Punkt, Ziehen verschiebt ihn.
+/* Eingabe-Karte (Geschmackskarte): Tippen setzt den Punkt, Ziehen verschiebt ihn.
    Pfeiltasten verschieben ihn in Schritten. Der Wert steht in f[k.schluessel] ({x, y} oder null), k aus BOGEN_KARTEN. */
 function karteVerdrahten(inhalt, f, k, geaendert = () => {}){
   const feld = inhalt.querySelector("#"+k.feld);

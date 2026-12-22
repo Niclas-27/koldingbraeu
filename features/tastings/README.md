@@ -154,19 +154,27 @@ Probe `bier_id` (`schema/15_ergebnis_wechsel.sql`, angewendet).
 
 ## Einfacher Bewertungsbogen (seit 13.11.2026)
 
-Die Gäste sind keine Profis – der Bogen hat darum vier kurze Seiten statt 7 Schritte (`form.js`), jede passt ohne
-Scrollen aufs Handy:
-1. **Riechen** – Tags `TAGS_GERUCH` (fruchtig, zitronig, blumig, kräuterig, brotig, karamellig, röstig, bananig),
-2. **Schmecken** – Tags `TAGS_GESCHMACK` (hopfig, malzig, spritzig, leicht, kräftig, süffig, ungewöhnlich, nicht meins),
-3. **Geschmacksbild** – die Geschmackskarte (früher Geschmackskreis, siehe unten, optional),
-4. **Dein Urteil** – Note 0–10 (einziges Pflichtfeld) und „Dein Satz zum Bier“ (optional, eine Zeile, max. 140 Zeichen;
-   Spalte `kommentar`).
+Die Gäste sind keine Profis – der Bogen hat darum kurze Seiten statt 7 Schritte (`form.js`). Seit 22.12.2026 sind es drei:
+1. **Riechen** – Duftstärke (dezent / mittel / kräftig) und neun Aromen plus „riecht komisch“ (`TAGS_GERUCH`: zitronig,
+   obstig, tropisch, blumig, kräuterig, würzig, brotig, karamellig, röstig),
+2. **Schmecken** – die Geschmackskarte (bitter/mild, süß/trocken) und je drei Stufen für Säure, Körper und Nachgeschmack,
+3. **Dein Urteil** – Note 0–10 (einziges Pflichtfeld), „Und sonst?“ (`TAGS_URTEIL`: süffig, ungewöhnlich) und „Dein Satz
+   zum Bier“ (optional, eine Zeile, max. 140 Zeichen; Spalte `kommentar`).
 
-Beide Tag-Listen stehen in `common.js` als `[wort, emoji, erklärung]`. Gespeichert werden alle Tags zusammen in
-`bewertungen.geruch` (nur das Wort, das Emoji kommt beim Anzeigen dazu, `eindruck()`) – deshalb darf kein Wort in beiden
-Listen vorkommen. Ergebnisseite und Verwaltung trennen per `istGeschmack()` wieder in „Geruch“ und „Geschmack“; ältere
-Bewertungen enthalten noch die früheren Geruchs-Tags (Zitrus, Banane …), die beim Geruch landen. Die Liga zeigt alles
-gemeinsam als „Eindrücke“ (`liga.html` lädt `common.js` nicht).
+**Warum so (22.12.2026):** Die alte Seite „Schmecken“ mischte Geschmack (hopfig), Mundgefühl (spritzig) und Urteil (nicht
+meins). Die Aromen sind nach dem sortiert, was man riecht, nicht nach Herkunft (Malz, Hopfen, Gärung) – die kennen Gäste
+nicht. Die Beispiele auf den Kacheln decken die zwölf Fläschchen des Aromasets für das geplante Sensorikspiel ab.
+
+**Stufen:** `BOGEN_STUFEN` in `common.js`, gespeichert als 0 / 5 / 10 in `merkmale` (`duft_staerke`, `saeure`, `koerper`,
+`abgang`). Die Datenbank ließ diese Schlüssel schon zu, eine Migration war nicht nötig. Nochmal antippen wählt ab. Ergebnisseite,
+Verwaltung und Liga zeigen sie als Balken im Geschmacksprofil. Alte, feinere Reglerwerte ändern sich nur, wenn man die
+Stufe antippt.
+
+Gespeichert werden alle Tags zusammen in `bewertungen.geruch` (nur das Wort, das Emoji kommt beim Anzeigen dazu,
+`eindruck()`) – deshalb darf kein Wort in zwei Listen vorkommen. Ergebnisseite und Verwaltung trennen per `istGeschmack()`
+wieder in „Geruch“ und „Geschmack“. Ältere Bewertungen behalten ihre früheren Tags (`TAGS_GERUCH_FRUEHER`,
+`TAGS_GESCHMACK_FRUEHER`; noch ältere wie Zitrus oder Banane ohne Emoji). Die Liga zeigt alles gemeinsam als „Eindrücke“
+(`liga.html` lädt `common.js` nicht).
 
 **Blättern:** „Weiter“/„Zurück“ und zusätzlich Wischen. Gewischt wird nur bei einer überwiegend waagerechten Geste über
 einem Viertel der Breite, nie im Textfeld und nie auf der Geschmackskarte, und Wischen speichert nie – gespeichert wird nur mit dem Knopf. Die Seiten
@@ -205,7 +213,7 @@ entfernt auch seine Entwürfe. Die Tippfläche ist auf gut 44 px vergrößert.
 **Note schneller erreichen und ändern (19.11.2026, Reihenfolge bleibt):**
 - Ein schon bewertetes Bier öffnet direkt auf „Dein Urteil“ (`opts.startAmUrteil` in `bogenZeigen`); ein Entwurf
   hat Vorrang und öffnet auf seiner Seite.
-- Riechen, Schmecken und Geschmacksbild zeigen unter der Überschrift „Freiwillig · direkt zur Note →“.
+- Riechen und Schmecken zeigen unter der Überschrift „Freiwillig · direkt zur Note →“.
 - In der Abschlussansicht ist jede Zeile ein Knopf: antippen öffnet das Bier auf „Dein Urteil“.
 - Knopfleiste nach dem Speichern: Beschriftungen mittig, ein langer Biername in „Weiter zu …“ bricht um, „Fertig“
   bleibt daneben eine feste Pille und damit erreichbar.
@@ -223,7 +231,7 @@ eine schon gegebene Note ändert, sieht statt Zwischenstand bzw. „prost!“ kn
 **Dritte UX-Runde (19.11.2026):**
 - „Dein Urteil“ sagt vorab „Pflicht · nur die Note“; die gewählte Note leuchtet sofort in ihrer Ampelfarbe
   (`data-g` am Knopf), die gewählte Stufe ist neutral in Röstmalz umrandet.
-- Unter der Fortschrittslinie stehen die Seitennamen (Riechen · Schmecken · Geschmacksbild · Urteil), die aktuelle
+- Unter der Fortschrittslinie stehen die Seitennamen (Riechen · Schmecken · Urteil), die aktuelle
   in Röstmalz. Riechen und Schmecken zeigen ihre Frage („Woran erinnert dich der Geruch?“) als Untertitel; auf
   niedrigen Bildschirmen (≤ 620 px) fällt die Frage weg, damit nichts scrollt.
 - Steht schon ein Kommentar da, wechselt die Frage über dem Feld bei einer anderen Note auf „Dein Satz zum Bier“.
@@ -240,7 +248,8 @@ nachgefragt, die Seite sprang erst nach „Fertig“ um). Wer alle Biere bewerte
 **Schlussdurchgang (19.11.2026):**
 - Die Höhe des Bogens folgt der sichtbaren Seite (vorher so hoch wie die höchste Seite). Auf niedrigen Bildschirmen
   (≤ 620 px, z. B. iPhone SE in Safari) fällt die Zeile „Brauerei · Stil · Vol.“ weg, Kacheln und Karte werden kompakter:
-  Riechen, Schmecken und Geschmacksbild passen ohne Scrollen, nur „Dein Urteil“ scrollt zum freiwilligen Kommentar.
+  Seit 22.12.2026 passen Riechen und Schmecken ab etwa 660 px sichtbarer Höhe ohne Scrollen (Stufe bei ≤ 740 px in
+  `tastings.css`); auf dem iPhone SE scrollt man beim Schmecken zu den unteren Stufen.
 - Notenknöpfe: ein Tab-Stopp, Pfeiltasten und Pos1/Ende wählen die Note (Optionsgruppe wie gewohnt).
 - Angefangener Bogen: in der Liste „weitermachen“ statt „bewerten“, sofort nach dem Schließen.
 
@@ -258,16 +267,15 @@ Dialog genutzt wird).
 - Speichern zeigt „Wird gespeichert …“; auch ein Abbruch (Netz weg) landet als Meldung („Keine Verbindung … Deine
   Eingaben bleiben erhalten.“), der Knopf wird wieder frei.
 - „Bitte eine Note wählen“ steht direkt unter den Notenknöpfen (`#bNoteErr`), ohne Fokus auf „0“.
-- Gegensätze schließen sich aus (`TAGS_GEGENSAETZE` in `common.js`, derzeit leicht ↔ kräftig).
 - Emoji: kräuterig 🌾 (🌿 bleibt bei hopfig), „Weg damit“ 🤢 statt 🚰.
 - Kommentarfeld mit durchgezogenem Rahmen, Eingabefeld wie die übrigen Felder.
-- Screenreader hören beim Blättern „Seite 2 von 4: Schmecken“ (`aria-live`).
+- Screenreader hören beim Blättern „Seite 2 von 3: Schmecken“ (`aria-live`).
 - Tippflächen mindestens 44 px: ↺/?-Knöpfe, „+ Foto hinzufügen“, „Fotos auf einem anderen Gerät ansehen“.
 - Bewertete Proben zeigen unter der Note ein kleines „ändern“.
 - Lädt ein Bierfoto nicht, zeigt `lib/bilder.js` den gezeichneten Kronkorken statt des Symbols für kaputte Bilder
   (gilt auf allen Seiten).
 
-**Glossar:** Seit 14.11.2026 nur noch beim Geschmacksbild („?“ in der Überschrift, Begriffe aus `KREIS_BEGRIFFE`);
+**Glossar:** Seit 14.11.2026 nur noch bei der Geschmackskarte („?“ in der Überschrift, Begriffe aus `KREIS_BEGRIFFE`);
 bei Riechen/Schmecken stehen die Beispiele auf den Kacheln. Escape schließt nur das Glossar, nicht den Bogen.
 
 **Geschmackskreis:** ein Kreis mit vier Polen – 12 Uhr Bitter, 3 Uhr Süß, 6 Uhr Mild, 9 Uhr Trocken. Der Gast tippt
@@ -291,13 +299,12 @@ Blase springt im oberen Bereich unter den Punkt. Im Code heißt es weiter „kre
 **Kompakter (14.11.2026):** Ohne Bierstil-Ecken und ohne Hinweistext; „Was heißt das?“ und „Zurücksetzen“ sind kleine
 Symbol-Knöpfe (? und ↺) rechts in der Überschrift. Die Blase steht immer über dem Finger und ragt ganz oben über die
 Überschrift (`#bogenInhalt` hat dafür oben 20 px Innenabstand bei −20 px Außenabstand). Der Fortschritt ist eine
-3-px-Linie an der Oberkante der Fußleiste, „3 / 4“ nur noch für Screenreader. Karte bis `100svh − 305px` (iPhone volle
-Breite, iPhone SE ~250 px), auf niedrigen Bildschirmen ist der Kopf des Bogens flacher.
+3-px-Linie an der Oberkante der Fußleiste, „3 / 4“ nur noch für Screenreader. Karte bis `100svh − 540px`, mindestens 200 px
+(seit 22.12.2026 stehen die drei Stufen-Zeilen darunter), auf niedrigen Bildschirmen ist der Kopf des Bogens flacher.
 
-**Riechen/Schmecken als Kacheln (14.11.2026):** Statt der Chips zwei Spalten mit je vier Kacheln (`.kachel`): Emoji,
-Wort, darunter kurze Beispiele („Apfel, Beeren, Pfirsich“), Haken oben rechts zeigt die Auswahl. Die Beispiele sind das
-dritte Feld in `TAGS_GERUCH`/`TAGS_GESCHMACK` und ersetzen auf diesen Seiten Hinweistext und Glossar; rechts in der
-Überschrift steht klein „mehrere möglich“. Das Glossar („?“) gibt es nur noch beim Geschmacksbild.
+**Riechen als Kacheln (seit 14.11.2026):** Statt der Chips zwei Spalten (`.kachel`): Emoji, Wort, darunter kurze Beispiele,
+Haken oben rechts zeigt die Auswahl. Die Beispiele sind das dritte Feld in `TAGS_GERUCH` und ersetzen dort Hinweistext und
+Glossar; rechts in der Überschrift steht klein „mehrere möglich“. Das Glossar („?“) gibt es nur beim Schmecken.
 
 **Notenseite mit Stufen (14.11.2026):** Fünf Stufen (`NOTE_STUFEN` in common.js: Weg damit 0–2, Geht so 3–4, Okay 5–6,
 Gut 7–8, Großartig 9–10) mit Emoji und Erklärung, die Zahlen als runde Knöpfe direkt in der Zeile. Das Textfeld ist eine
@@ -321,16 +328,12 @@ Geschmacksprofil wird weiter gezeigt, wo alte Werte vorliegen; „% empfehlen“
 Nach dem Speichern bietet der Bogen „Weiter zu Probe X“ an (nächstes noch nicht bewertetes Bier). Wischen zwischen den
 Bieren gibt es bewusst nicht: versehentliches Wischen beim Antippen der Tags, die Biere kommen ohnehin nacheinander.
 
-## Duftkarte und Empfehlung aus der Note (seit 28.11.2026)
+## Duftkarte und Empfehlung aus der Note (28.11.–22.12.2026)
 
-Die Verkoster wollten die **Intensität des Geruchs** bewerten. Der Bogen beginnt darum mit einer **Duftkarte** nach dem
-Muster der Geschmackskarte (dieselbe `karteHtml`, Pole über `POLE_DUFT`, Worte über `duftText`, Glossar `DUFT_BEGRIFFE`,
-alles in `common.js`): oben kräftig, unten dezent (Intensität), links malzig, rechts fruchtig (Hopfen und Hefe). Damit
-hat der Bogen fünf Seiten: **Riechen** (Tags `TAGS_GERUCH`) → **Duftbild** (Duftkarte) → **Schmecken** →
-**Geschmacksbild** → **Dein Urteil** – Riechen und Schmecken laufen gleich ab: erst Kacheln, dann Karte; über den
-Karten steht keine Frage (Wunsch des Nutzers, 28.11.). In der Fußleiste heißt das Geschmacksbild kurz „Geschmack“ (`kurz` in `BOGEN_SEITEN`),
-sonst würde es bei fünf Schritten abgeschnitten. Beide Eingabe-Karten verdrahtet `karteVerdrahten` mit ihrem Eintrag in
-`BOGEN_KARTEN` (`form.js`); das CSS hängt an `.karte.eingabe` statt an `#karteFeld`.
+Die Verkoster wollten die **Intensität des Geruchs** bewerten. Dafür gab es eine **Duftkarte** nach dem Muster der
+Geschmackskarte (oben kräftig, unten dezent, links malzig, rechts fruchtig) auf einer eigenen Seite. Seit 22.12.2026 fragt der
+Bogen nur noch die Duftstärke in drei Stufen; `duft_richtung` wird nicht mehr abgefragt. Die Ergebnisseiten aus dieser Zeit
+zeigen die Karte weiter.
 
 Gespeichert wird in `bewertungen.merkmale` unter den **neuen** Schlüsseln `duft_staerke` (0 = dezent … 10 = kräftig) und
 `duft_richtung` (0 = malzig … 10 = fruchtig) – bewusst nicht in den alten Reglern `intensitaet`/`malzhopfen`: Rund 70
