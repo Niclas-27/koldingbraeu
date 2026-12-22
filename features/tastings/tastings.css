@@ -480,6 +480,21 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
   .eh-karte{animation:eh-ein .18s ease-out both}
   @keyframes eh-ein{from{opacity:0}to{opacity:1}}
 }
+/* Rangliste der Ergebnisseite: sichtbarer „Details“-Knopf je Bier, damit man aufs Antippen kommt (seit 22.12.2026).
+   Nur Anzeige – angetippt wird die ganze Zeile (<summary>). */
+.hint + .rank.mit-auf{margin-top:10px}
+.rank.erg.mit-auf summary{grid-template-areas:"pl nm sc" "pl fuss fuss" "pl bar bar";row-gap:6px;-webkit-tap-highlight-color:transparent}
+.rank .fuss{grid-area:fuss;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.rank .fuss .mt{text-align:left;min-width:0}
+.rank .auf{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.84rem;font-weight:600;background:var(--surface);color:var(--ink)}
+.rank .auf svg{color:var(--amber-text)}
+.rank summary:hover .auf{border-color:var(--amber)}
+.rank .auf-offen,.rank details[open] .auf-zu{display:none}
+.rank details[open] .auf-offen{display:inline}
+.rank details[open] .auf{background:var(--amber-soft);border-color:var(--amber)}
+.rank details[open] .auf svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:no-preference){.rank .auf svg{transition:transform .2s ease-out}}
+
 /* Rangliste: aufgeklappte Details blenden kurz ein statt hart aufzuspringen (19.11.2026) */
 @media (prefers-reduced-motion:no-preference){
   .rank.erg details[open] > .erg-detail{animation:erg-auf .22s ease-out}

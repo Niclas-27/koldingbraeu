@@ -107,6 +107,10 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
   teilt sich den Platz. Bei Blindverkostungen steht der Probenbuchstabe vom Abend am
   Kronkorken (`.probe-nr`), damit man beim Aufdecken seinen Favoriten wiedererkennt. Seit 08.12.2026 als Etikett
   mit orangem Rahmen statt gefülltem orangem Kreis – der sah nach Platzierung aus.
+- **Bierdetails auffindbar** (seit 22.12.2026): Gäste kamen nicht darauf, die Biere anzutippen. Jede Zeile trägt
+  deshalb einen „Details“-Knopf mit Pfeil (offen: „Schließen“), der Hinweis steht über der Liste statt darunter.
+  Antippbar bleibt die ganze Zeile. Es ist immer nur ein Bier offen (`nurEinsOffen()` in `results.js`); das
+  angetippte bleibt dabei an seiner Stelle auf dem Bildschirm stehen.
 - **Bogen-Texte** (seit 10.11.2026): „Klarheit“ heißt „Trübung“ (Schlüssel bleibt `klarheit`, Skala klar–trüb), die
   Ja/Nein-Frage heißt „Würdest du dieses Bier weiterempfehlen?“ statt „nochmal trinken?“. Gespeichert wird weiter in
   `bewertungen.nochmal`. Die Frage gibt es seit 13.11.2026 nicht mehr, die Empfehlung seit 22.12.2026 auch nicht.

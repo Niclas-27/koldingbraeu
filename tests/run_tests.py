@@ -115,6 +115,15 @@ async def main():
             pruefe("Ohne „&ehrung=1“ startet die Siegerehrung nicht von selbst", await pg.locator(".ehrung").count() == 0 and await pg.locator("#ehrungStart").count() == 1)
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
             pruefe("Zusammenfassung steht oben in den Bierdetails", "Dreimal fiel das Wort Geheimtipp" in await pg.inner_text(".rank.erg > li >> nth=0 >> .erg-detail .kurz-text"))
+            # Seit 22.12.2026: sichtbarer „Details“-Knopf, immer nur ein Bier offen, das angetippte bleibt an seiner Stelle
+            pruefe("Offenes Bier zeigt „Schließen“, die anderen „Details“", (await pg.inner_text(".rank.erg > li >> nth=0 >> .auf")).strip() == "Schließen"
+                   and (await pg.inner_text(".rank.erg > li >> nth=1 >> .auf")).strip() == "Details")
+            zweites = pg.locator(".rank.erg > li >> nth=1 >> summary"); await zweites.scroll_into_view_if_needed(); vorher = (await zweites.bounding_box())["y"]
+            await zweites.click(); await pg.wait_for_timeout(300)
+            pruefe("Ein anderes Bier öffnen schließt das vorige", await pg.evaluate("[...document.querySelectorAll('.rank.erg details')].map((d,i) => d.open ? i : '').join('')") == "1")
+            pruefe("Angetipptes Bier springt dabei nicht weg", abs((await zweites.bounding_box())["y"] - vorher) < 2)
+            await zweites.click(); pruefe("Nochmal antippen schließt das Bier", await pg.locator(".rank.erg details[open]").count() == 0)
+            await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
         t = await seite("anon", "verkostung.html?e=v9", "vk_ergebnis", ergebnis); pruefe("Ergebnisseite mit Kommentar und Namen", "Geheimtipp" in t and "Mit Niels" in t)
         async def ergebnis_blind(pg):
             await pg.evaluate("localStorage.setItem('test_blind','1')"); await pg.reload(); await pg.wait_for_timeout(600)

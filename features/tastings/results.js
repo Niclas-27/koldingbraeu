@@ -91,25 +91,24 @@ async function ergebnisLaden(){
       ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div>
       <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${isBM()?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
-    ${Object.keys(meine).length?`<p class="hint">Tippe auf ein Bier für Einzelnoten, Kommentare und Geschmacksprofil – deine eigene Note steht jeweils dabei.</p>`:""}
-    ${proben.length?`<section class="sec"><h3>Rangliste</h3>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg">${proben.map(p => {
+    ${proben.length?`<section class="sec"><h3>Rangliste</h3><p class="hint">Tippe auf ein Bier: Dahinter stecken Einzelnoten, Kommentare und Geschmacksprofil.</p>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg mit-auf" id="rangliste">${proben.map(p => {
       const offen = kurz(p) || p.kommentare.length || Object.keys(p.merkmale).length || Object.keys(p.geruch).length || Object.keys(p.fehler).length || p.noten.length || p.bild_kronkorken || p.bild_flasche;
       return `<li>
       <details${offen?"":" class=\"leer\""}><summary>
         <span class="pl num">${p.platz?platzHtml(p.platz):"–"}</span>
         <span class="nm mit-bild">${bild(p)}<span><b>${esc(p.name)}</b><small>${esc(bierZeile(p))}${p.eigen&&!/kolding/i.test(p.brauerei||"")?" · selbst gebraut":""}</small></span></span>
         <span class="sc"><b class="num ${gradeCls(p.schnitt)}">${note(p.schnitt)}</b></span>
-        <small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>
+        <span class="fuss"><small class="mt">${p.anzahl} Bew.${titelVon(p).map(s => ` · ${esc(VK_TITEL[s][0])}`).join("")}${meinTxt(p)?` · <b class="meine">${meinTxt(p)}</b>`:""}</small>${offen?`<span class="auf" aria-hidden="true"><span class="auf-zu">Details</span><span class="auf-offen">Schließen</span><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></span>`:""}</span>
         <span class="bar"><i class="${gradeCls(p.schnitt)}" style="width:${p.schnitt==null?0:Math.round(p.schnitt*10)}%"></i></span>
       </summary>
       <div class="erg-detail">
         ${detail(p)}
-      </div></details></li>`;}).join("")}</ol>
-      <p class="hint">Ein Bier auswählen zeigt Einzelnoten, Kommentare und Geschmacksprofil.</p></section>`:""}
+      </div></details></li>`;}).join("")}</ol></section>`:""}
     ${alleKarte()}
     <div id="gastGalerie"></div>`;
   main().innerHTML = h;
   Bilder.bierFotosVerdrahten(main());
+  nurEinsOffen($("#rangliste"));
   const tb = $("#titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
   // Siegerehrung: direkt nach dem Aufdecken von selbst (Gästeseite und Verwaltung hängen „&ehrung=1“ an), sonst über
   // den Knopf. Der Zusatz verschwindet gleich wieder aus der Adresse, damit ein Neuladen sie nicht wiederholt.
@@ -120,6 +119,20 @@ async function ergebnisLaden(){
     if(es) ehrung();
   }
   ergebnisGalerie(v.id);
+}
+
+/* Rangliste: immer nur ein Bier offen (seit 22.12.2026). Per Skript statt <details name>, weil das ältere iPhones nicht
+   kennen und weil sonst das angetippte Bier wegspringt, wenn darüber ein langes zuklappt: Die Seite rutscht um genau
+   diese Höhe mit. „click“ feuert auch bei Tastatur, und zwar bevor der Browser das angetippte Bier aufklappt. */
+function nurEinsOffen(liste){
+  if(!liste) return;
+  liste.addEventListener("click", e => {
+    const s = e.target.closest("summary"); if(!s || s.parentElement.open) return;
+    const vorher = s.getBoundingClientRect().top;
+    liste.querySelectorAll("details[open]").forEach(d => { d.open = false; });
+    const weg = s.getBoundingClientRect().top - vorher;
+    if(weg) window.scrollBy({top: weg, behavior: "instant"});
+  });
 }
 
 /* Kronkorken-Kanone zur Sieger-Karte (seit 28.11.2026, ersetzt das Konfetti vom 14.11.): Aus beiden unteren Ecken
