@@ -12,9 +12,9 @@ const MIN = 3; // ab so vielen Bewertungen zählt ein Bier für die Liga
 // liga.html den Bereich „Verkostungen“ nicht lädt. Für die Beschriftung des Geschmacksprofils.
 const MERKMALE = [
   ["Aussehen", [["farbe","Farbe","hell","dunkel"],["klarheit","Trübung","klar","trüb"],["schaum","Schaum","wenig","viel"]]],
-  ["Geruch", [["intensitaet","Intensität","schwach","kräftig"]]],
-  ["Geschmack", [["bitter","Bittere","mild","bitter"],["suesse","Süße","süß","trocken"],["malzhopfen","Betonung","malzig","hopfig"]]],
-  ["Mundgefühl", [["koerper","Körper","schlank","vollmundig"],["kohlensaeure","Kohlensäure","wenig","spritzig"],["abgang","Abgang","kurz","lang"]]],
+  ["Geruch", [["intensitaet","Intensität","schwach","kräftig"],["duft_staerke","Duft","dezent","kräftig"]]],
+  ["Geschmack", [["bitter","Bittere","mild","bitter"],["suesse","Süße","trocken","süß"],["saeure","Säure","keine","deutlich"],["malzhopfen","Betonung","malzig","hopfig"]]],
+  ["Mundgefühl", [["koerper","Körper","leicht","kräftig"],["kohlensaeure","Kohlensäure","wenig","spritzig"],["abgang","Nachgeschmack","kurz","lang"]]],
 ];
 
 let zeilen = null;  // eine Zeile je Bier und Verkostung

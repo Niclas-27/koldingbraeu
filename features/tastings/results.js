@@ -50,7 +50,7 @@ async function ergebnisLaden(){
       ${n?`<p class="k-legende"><span><i class="lg-g"></i>Gäste</span>${du?`<span><i class="lg-d"></i>deine Wahl</span>`:""}<span><i class="lg-s"></i>Schnitt</span></p>`:""}</div>`;
   };
   // Duftkarte (seit 28.11.2026): je Gast ein Punkt (p.duft = [[richtung, staerke], …], schema/19), Kreuz = Schnitt.
-  // Ältere Verkostungen haben keine Duftwerte – dann keine Karte.
+  // Nur Verkostungen vom 28.11. bis 22.12.2026 haben sie; seitdem steht die Duftstärke als Balken im Geschmacksprofil.
   const dSchnitt = p => p.duft && p.duft.length ? [p.duft.reduce((a,k) => a + k[0], 0) / p.duft.length, p.duft.reduce((a,k) => a + k[1], 0) / p.duft.length] : null;
   const dWorte = ([r,s]) => duftText({x: (r-5)/5, y: (s-5)/5});
   const duftKarte = p => {
@@ -64,7 +64,7 @@ async function ergebnisLaden(){
       <p class="k-zus">Ø ${esc(dWorte(ds).toLowerCase())}${du?` · du: ${esc(dWorte(du).toLowerCase())}`:""}</p>
       <p class="k-legende"><span><i class="lg-g"></i>Gäste</span>${du?`<span><i class="lg-d"></i>deine Wahl</span>`:""}<span><i class="lg-s"></i>Schnitt</span></p></div>`;
   };
-  const profil = p => MERKMALE.flatMap(([,l])=>l).filter(([k]) => p.merkmale[k] && !(kSchnitt(p) && (k === "bitter" || k === "suesse"))).map(([k,label,l,r]) =>
+  const profil = p => MERKMALE.flatMap(([,l])=>l).filter(([k]) => p.merkmale[k] && !(kSchnitt(p) && (k === "bitter" || k === "suesse")) && !(dSchnitt(p) && k === "duft_staerke")).map(([k,label,l,r]) =>
       `<div class="pf"><span class="pf-l">${esc(l)}</span><span class="pf-t"><i style="left:${p.merkmale[k].wert*10}%"></i></span><span class="pf-r">${esc(r)}</span><small class="pf-n">${esc(label)}</small></div>`).join("");
   const tags = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="tag">${esc(eindruck(t))}${n>1?` ${n}×`:""}</span>`).join(" ");
 

@@ -9,43 +9,41 @@ const sb = new Proxy({}, {get: (_, k) => { const v = KB.sb[k]; return typeof v =
 const STATUS = {vorbereitung:"In Vorbereitung", laeuft:"Läuft", abgeschlossen:"Abgeschlossen"};
 const MERKMALE = [
   ["Aussehen", [["farbe","Farbe","hell","dunkel"],["klarheit","Trübung","klar","trüb"],["schaum","Schaum","wenig","viel"]]],
-  ["Geruch", [["intensitaet","Intensität","schwach","kräftig"]]],
-  ["Geschmack", [["bitter","Bittere","mild","bitter"],["suesse","Süße","trocken","süß"],["malzhopfen","Betonung","malzig","hopfig"]]],
-  ["Mundgefühl", [["koerper","Körper","schlank","vollmundig"],["kohlensaeure","Kohlensäure","wenig","spritzig"],["abgang","Abgang","kurz","lang"]]],
+  ["Geruch", [["intensitaet","Intensität","schwach","kräftig"],["duft_staerke","Duft","dezent","kräftig"]]],
+  ["Geschmack", [["bitter","Bittere","mild","bitter"],["suesse","Süße","trocken","süß"],["saeure","Säure","keine","deutlich"],["malzhopfen","Betonung","malzig","hopfig"]]],
+  ["Mundgefühl", [["koerper","Körper","leicht","kräftig"],["kohlensaeure","Kohlensäure","wenig","spritzig"],["abgang","Nachgeschmack","kurz","lang"]]],
 ];
-/* MERKMALE: die früheren Regler – der Bogen fragt sie seit 13.11.2026 nicht mehr ab, sie bleiben nur für die Anzeige
-   historischer Bewertungen (Geschmacksprofil).
-   Tags für den Bogen (Seite „Riechen“ und „Schmecken“): [wort, emoji, Beispiele]. Die Beispiele stehen seit
-   14.11.2026 direkt auf der Kachel und ersetzen dort das Glossar („Was heißt das?“).
-   Gespeichert werden beide Seiten zusammen in bewertungen.geruch (nur das Wort, ohne Emoji) – darum darf kein Wort in
-   beiden Listen vorkommen. Ältere Bewertungen enthalten dort noch die früheren Geruchs-Tags (Zitrus, Banane …), die
-   zählen bei der Anzeige zum Geruch. */
+/* MERKMALE: Beschriftung der Balken im Geschmacksprofil. duft_staerke, saeure, koerper und abgang fragt der Bogen seit
+   22.12.2026 in Stufen ab (BOGEN_STUFEN), bitter und suesse über die Geschmackskarte; die übrigen sind frühere Regler
+   und bleiben nur für historische Bewertungen.
+   Tags für den Bogen: [wort, emoji, Beispiele]. „Riechen“ hat seit 22.12.2026 neun Aromen plus „riecht komisch“; die
+   Beispiele decken alle zwölf Fläschchen des Aromasets für das Sensorikspiel ab. „hopfig“, „spritzig“, „nicht meins“
+   usw. sind weg: Sie mischten Geschmack, Mundgefühl und Urteil. Was kein Geschmack ist, steht beim Urteil (TAGS_URTEIL).
+   Gespeichert werden alle zusammen in bewertungen.geruch (nur das Wort, ohne Emoji) – darum darf kein Wort in zwei
+   Listen vorkommen. */
 const TAGS_GERUCH = [
-  ["fruchtig","🍊","Apfel, Beeren, Pfirsich"],
-  ["zitronig","🍋","Zitrone, Grapefruit"],
+  ["zitronig","🍋","Orange, Zitrone"],
+  ["obstig","🍑","Pfirsich, Beeren"],
+  ["tropisch","🥭","Mango, Banane"],
   ["blumig","🌸","Blüten, Parfüm"],
-  ["kräuterig","🌾","Kräuter, Gras, Heu"],   // seit 19.11.2026 🌾 statt 🌿 – 🌿 trägt „hopfig“
-  ["brotig","🍞","Brot, Teig, Getreide"],
-  ["karamellig","🍯","Karamell, Toffee"],
-  ["röstig","🔥","Kaffee, Schokolade"],
-  ["bananig","🍌","reife Banane, Nelke"],
+  ["kräuterig","🌾","Heu, Kiefernharz"],
+  ["würzig","🌶️","Nelke, Rauch"],
+  ["brotig","🍞","Brotkruste, Keks"],
+  ["karamellig","🍯","Honig, Karamell"],
+  ["röstig","☕","Kaffee, Schokolade"],
+  ["riecht komisch","🤨","Pappe, Butter"],
 ];
-const TAGS_GESCHMACK = [
-  ["hopfig","🌿","würzig, leicht bitter"],
-  ["malzig","🍺","Brotkruste, Malzbier"],
-  ["spritzig","🫧","viel Kohlensäure"],
-  ["leicht","🪶","schlank und frisch"],
-  ["kräftig","💪","voll, fast cremig"],
-  ["süffig","🍻","trinkt sich leicht"],
-  ["ungewöhnlich","🤔","anders als erwartet"],
-  ["nicht meins","😬","schmeckt mir nicht"],
-];
-/* „herb“ und „süß“ waren am 13.11.2026 kurz Geschmacks-Tags – seit dem Geschmackskreis fragt der Kreis das ab.
-   Sie bleiben hier nur, damit bereits gespeicherte Bewertungen weiter richtig angezeigt werden. */
-/* Gegensätze: wer das eine antippt, wählt das andere ab (seit 19.11.2026 – „leicht“ und „kräftig“ zugleich ergab keinen Sinn) */
-const TAGS_GEGENSAETZE = [["leicht","kräftig"]];
-const TAGS_GESCHMACK_FRUEHER = [["herb","🍋"],["süß","🍯"]];
-/* Geschmackskreis (Seite „Geschmacksbild“): zwei Achsen, gespeichert als die früheren Regler in merkmale –
+const TAGS_URTEIL = [["süffig","🍻"],["ungewöhnlich","🤔"]];
+/* Frühere Tags: nur noch für die Anzeige schon gespeicherter Bewertungen. Noch ältere (Zitrus, Banane …) stehen in
+   keiner Liste und zählen bei der Anzeige zum Geruch, ohne Emoji. */
+const TAGS_GERUCH_FRUEHER = [["fruchtig","🍊"],["bananig","🍌"]];
+const TAGS_GESCHMACK_FRUEHER = [["hopfig","🌿"],["malzig","🍺"],["spritzig","🫧"],["leicht","🪶"],["kräftig","💪"],["nicht meins","😬"],["herb","🍋"],["süß","🍯"]];
+/* Fragen in drei Stufen (seit 22.12.2026): [schlüssel in merkmale, frage, [stufe für 0, für 5, für 10]] */
+const BOGEN_STUFEN = {
+  riechen: [["duft_staerke","Duft",["dezent","mittel","kräftig"]]],
+  schmecken: [["saeure","Säure",["keine","etwas","deutlich"]],["koerper","Körper",["leicht","mittel","kräftig"]],["abgang","Nachgeschmack",["kurz","mittel","lang"]]],
+};
+/* Geschmackskreis (Seite „Schmecken“): zwei Achsen, gespeichert als die früheren Regler in merkmale –
    bitter: 0 = mild … 10 = bitter, suesse: 0 = trocken … 10 = süß. Begriffe fürs Glossar der Seite.
    (Heißt im Code weiter „Kreis“ – seit 13.11.2026 ist es eine quadratische Karte, siehe karteHtml.) */
 const KREIS_BEGRIFFE = [
@@ -54,6 +52,9 @@ const KREIS_BEGRIFFE = [
   ["süß","🍯","Schmeckt nach Malz-Süße, wie Honig, Karamell oder Malzbier. Typisch für Bock und Märzen."],
   ["trocken","🌵","Das Gegenteil von süß: kaum Restsüße, endet knackig und sauber – man will gleich den nächsten Schluck. Typisch für Pils und Kölsch."],
   ["ausgewogen","⚖️","Die Mitte der Karte: nichts sticht heraus."],
+  ["Säure","🍋","Macht frisch und zieht den Mund leicht zusammen, wie Zitrone oder Joghurt. Typisch für Berliner Weiße und Gose."],
+  ["Körper","💪","Wie voll sich das Bier im Mund anfühlt: leicht wie Wasser oder kräftig und fast cremig."],
+  ["Nachgeschmack","⏱️","Wie lange du das Bier nach dem Schlucken noch schmeckst."],
 ];
 /* Notenseite (seit 14.11.2026): fünf Stufen mit Erklärung, die Zahlen direkt in der Zeile – damit klar ist, was eine
    3 gegenüber einer 9 heißt. [emoji, titel, erklärung, noten, Frage fürs Textfeld nach der Wahl] */
@@ -68,7 +69,7 @@ const noteStufe = n => NOTE_STUFEN.find(s => s[3].includes(n));
 /* Geschmackskarte (seit 13.11.2026 statt des Kreises): Quadrat mit den vier Polen am Rand (die Bierstil-Beispiele in
    den Ecken gab es nur am 13.11.). Gemeinsam für den Bogen (Eingabe) und die Ergebnisseite (Punktwolke). Lage als x/y von -1 bis 1:
    x = Süße (links trocken, rechts süß), y = Bittere (unten mild, oben bitter) – 1:1 die Werte 0–10 in merkmale. */
-/* Pole je Karte: [emoji, wort] für oben/unten/links/rechts. Die Duftkarte (seit 28.11.2026, Seite „Riechen“) nutzt
+/* Pole je Karte: [emoji, wort] für oben/unten/links/rechts. Die Duftkarte (nur 28.11.–22.12.2026 im Bogen, seitdem nur noch auf Ergebnisseiten dieser Zeit) nutzt
    dasselbe Quadrat: y = Intensität (unten dezent, oben kräftig), x = Richtung (links malzig, rechts fruchtig). */
 const POLE_GESCHMACK = {o: ["☕","Bitter"], u: ["🥛","Mild"], l: ["🌵","Trocken"], r: ["🍯","Süß"]};
 const POLE_DUFT = {o: ["💥","Kräftig"], u: ["🌬️","Dezent"], l: ["🍞","Malzig"], r: ["🍊","Fruchtig"]};
@@ -97,16 +98,8 @@ function duftText(p){
   const a = Math.abs(p.x), richtung = a < 0.2 ? "ausgewogen" : (a < 0.6 ? "eher " : "") + (p.x > 0 ? "fruchtig" : "malzig");
   const s = staerke + " und " + richtung; return s[0].toUpperCase() + s.slice(1);
 }
-/* Glossar der Duftkarte */
-const DUFT_BEGRIFFE = [
-  ["kräftig","💥","Der Geruch springt einen schon aus dem Glas an."],
-  ["dezent","🌬️","Man muss erst die Nase ins Glas halten, um etwas zu riechen."],
-  ["malzig","🍞","Kommt vom Malz: Brot, Teig, Honig, Karamell, Röstaromen wie Kaffee oder Schokolade."],
-  ["fruchtig","🍊","Kommt vom Hopfen und von der Hefe: Zitrus, Beeren, Blüten, Kräuter, Banane."],
-  ["ausgewogen","⚖️","Die Mitte zwischen links und rechts: weder Malz noch Frucht stehen vorn."],
-];
-const eindruck = t => { const e = [...TAGS_GERUCH, ...TAGS_GESCHMACK, ...TAGS_GESCHMACK_FRUEHER].find(([x]) => x === t); return e ? e[1]+" "+t : t; };
-const istGeschmack = t => [...TAGS_GESCHMACK, ...TAGS_GESCHMACK_FRUEHER].some(([x]) => x === t);
+const eindruck = t => { const e = [...TAGS_GERUCH, ...TAGS_URTEIL, ...TAGS_GERUCH_FRUEHER, ...TAGS_GESCHMACK_FRUEHER].find(([x]) => x === t); return e ? e[1]+" "+t : t; };
+const istGeschmack = t => [...TAGS_URTEIL, ...TAGS_GESCHMACK_FRUEHER].some(([x]) => x === t);
 const MIN_LIVE = 15000; // Abstand der Aktualisierung während einer laufenden Verkostung
 const WARTE_LIVE = 5000; // Gast hat alles bewertet und wartet aufs Aufdecken: öfter nachfragen (seit 19.11.2026)
 
@@ -194,8 +187,9 @@ function autoText(p){
   else if(max - min === 1) saetze.push(je([`Fast einer Meinung: Noten zwischen ${min} und ${max}.`, `Eng beieinander: ${min} bis ${max}.`, `Zwischen ${min} und ${max}, da lag niemand weit daneben.`]));
   else if(max - min >= 4) saetze.push(`Da gingen die Meinungen auseinander: von ${min} bis ${max} war alles drin.`);
   else saetze.push(`Noten von ${min} bis ${max}.`);
-  // Eindrücke, die mindestens zwei genannt haben (höchstens drei). „nicht meins“ ist ein Urteil und keine Beschreibung.
-  const worte = Object.entries(p.geruch || {}).filter(([t, k]) => k >= 2 && t !== "nicht meins")
+  // Eindrücke, die mindestens zwei genannt haben (höchstens drei). „nicht meins“ ist ein Urteil und
+  // keine Beschreibung, „riecht komisch“ passt nicht in den Satz.
+  const worte = Object.entries(p.geruch || {}).filter(([t, k]) => k >= 2 && !["nicht meins", "riecht komisch"].includes(t))
     .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], "de")).slice(0, 3).map(([t]) => t);
   if(worte.length) saetze.push(`${je(["Eindruck der Runde", "Aufgefallen ist vor allem", "Mehrfach genannt"])}: ${worte.length > 1 ? worte.slice(0, -1).join(", ") + " und " + worte[worte.length-1] : worte[0]}.`);
   // Der ausführlichste Kommentar, der noch auf die Karte passt – immer ungekürzt
