@@ -30,7 +30,7 @@ const TAGS_GERUCH = [
   ["würzig","🌶️","Nelke, Rauch"],
   ["brotig","🍞","Brotkruste, Keks"],
   ["karamellig","🍯","Honig, Karamell"],
-  ["röstig","☕","Kaffee, Schokolade"],
+  ["röstig","☕","Kaffee, Kakao"],
   ["riecht komisch","🤨","Pappe, Butter"],
 ];
 const TAGS_URTEIL = [["süffig","🍻"],["ungewöhnlich","🤔"]];

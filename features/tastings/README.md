@@ -250,6 +250,9 @@ nachgefragt, die Seite sprang erst nach „Fertig“ um). Wer alle Biere bewerte
   (≤ 620 px, z. B. iPhone SE in Safari) fällt die Zeile „Brauerei · Stil · Vol.“ weg, Kacheln und Karte werden kompakter:
   Seit 22.12.2026 passen Riechen und Schmecken ab etwa 660 px sichtbarer Höhe ohne Scrollen (Stufe bei ≤ 740 px in
   `tastings.css`); auf dem iPhone SE scrollt man beim Schmecken zu den unteren Stufen.
+- Seit 23.12.2026 füllen Riechen und Schmecken den Platz bis zur Fußleiste: `platzMessen()` in `form.js` misst die echte
+  Höhe (`--bogen-platz`, Klassen `.eng`/`.sehr-eng`), Kacheln und Karte wachsen mit. Nicht wieder über `svh` oder
+  `@media (max-height)` rechnen: Safari auf dem iPhone meldet dort die Höhe mit eingeblendeten Leisten.
 - Notenknöpfe: ein Tab-Stopp, Pfeiltasten und Pos1/Ende wählen die Note (Optionsgruppe wie gewohnt).
 - Angefangener Bogen: in der Liste „weitermachen“ statt „bewerten“, sofort nach dem Schließen.
 
@@ -299,10 +302,11 @@ Blase springt im oberen Bereich unter den Punkt. Im Code heißt es weiter „kre
 **Kompakter (14.11.2026):** Ohne Bierstil-Ecken und ohne Hinweistext; „Was heißt das?“ und „Zurücksetzen“ sind kleine
 Symbol-Knöpfe (? und ↺) rechts in der Überschrift. Die Blase steht immer über dem Finger und ragt ganz oben über die
 Überschrift (`#bogenInhalt` hat dafür oben 20 px Innenabstand bei −20 px Außenabstand). Der Fortschritt ist eine
-3-px-Linie an der Oberkante der Fußleiste, „3 / 4“ nur noch für Screenreader. Karte bis `100svh − 540px`, mindestens 200 px
-(seit 22.12.2026 stehen die drei Stufen-Zeilen darunter), auf niedrigen Bildschirmen ist der Kopf des Bogens flacher.
+3-px-Linie an der Oberkante der Fußleiste, „3 / 4“ nur noch für Screenreader. Karte seit 23.12.2026 über die volle
+Breite und so hoch wie der freie Platz (mindestens 180 px, höchstens quadratisch; darunter die drei Stufen-Zeilen), auf niedrigen Bildschirmen ist der Kopf des Bogens flacher.
 
-**Riechen als Kacheln (seit 14.11.2026):** Statt der Chips zwei Spalten (`.kachel`): Emoji, Wort, darunter kurze Beispiele,
+**Riechen als Kacheln (seit 14.11.2026):** Statt der Chips Kacheln (`.kachel`), seit 23.12.2026 drei mal drei mit großem
+Emoji und „riecht komisch“ als eigener Zeile darunter: Emoji, Wort, darunter kurze Beispiele,
 Haken oben rechts zeigt die Auswahl. Die Beispiele sind das dritte Feld in `TAGS_GERUCH` und ersetzen dort Hinweistext und
 Glossar; rechts in der Überschrift steht klein „mehrere möglich“. Das Glossar („?“) gibt es nur beim Schmecken.
 

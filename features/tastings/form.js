@@ -17,7 +17,7 @@
    Wahl in Worten. Verglichen wurde auch eine Variante mit 17 festen Feldern – die stufenlose gefiel besser.
    Noch am selben Tag wurde aus dem Kreis eine quadratische „Geschmackskarte“ (karteHtml in common.js): Der Kreis saß
    nicht mittig (ungleich breite Beschriftung links/rechts), ließ die Ecken leer und kappte sie sogar – „sehr bitter
-   und sehr süß“ war nicht erreichbar. Das Quadrat bildet die beiden Werte 0–10 genau ab; die Ecken nennen Bierstile
+   und sehr süß“ war nicht erreichbar. Die Karte bildet die beiden Werte 0–10 genau ab (seit 23.12.2026 im Bogen so breit und hoch, wie Platz ist); die Ecken nennen Bierstile
    als Orientierung. Im Code heißt es weiter „kreis“ (f.kreis, kreisText …).
    Vom 28.11. bis 22.12.2026 gab es dazu eine Duftkarte (kräftig/dezent, malzig/fruchtig) und fünf Seiten. Geblieben ist
    die Duftstärke; „malzig oder fruchtig“ sagen die Kacheln genauer.
@@ -97,7 +97,7 @@ function bogenZeigen(opts){
     // die Reihenfolge Riechen → Schmecken → Urteil bleibt.
     if(s.art !== "urteil") h += `${s.frage ? `<p class="seite-frage">${esc(s.frage)}</p>` : ""}<p class="seite-frei">Freiwillig · <button type="button" class="linkbtn zur-note">direkt zur Note →</button></p>`;
     if(s.art === "riechen"){
-      // Kacheln in zwei Spalten (seit 14.11.2026 statt Chips): Emoji, Wort, Beispiele; Haken oben rechts zeigt die Auswahl
+      // Kacheln drei mal drei, „riecht komisch“ als eigene Zeile darunter (seit 23.12.2026): Emoji, Wort, Beispiele; Haken oben rechts zeigt die Auswahl
       h += `${stufenHtml("riechen")}<div class="tagpick" role="group" aria-label="${esc(s.frage)} Mehrere möglich.">${TAGS_GERUCH.map(([t,e,bsp])=>`<button type="button" class="kachel" data-t="${esc(t)}" aria-pressed="${f.tags.has(t)}"><span class="k-emoji" aria-hidden="true">${e}</span><span class="k-wort"><b>${esc(t)}</b><small>${esc(bsp)}</small></span></button>`).join("")}</div>`;
     } else if(k){
       // Ohne Hinweistext und Ecken-Beschriftung (14.11.2026): die Zeile unter der Karte erklärt, was zu tun ist
@@ -132,13 +132,25 @@ function bogenZeigen(opts){
 
   const inhalt = $("#bogenInhalt"), spur = inhalt.querySelector(".bogen-spur");
   // Ändert sich die sichtbare Seite in der Höhe (Fehlermeldung, Textumbruch, Drehen des Handys), zieht die Höhe nach
+  // (auch beim Fenster selbst: Safari blendet seine Leisten ein und aus)
   if(window.ResizeObserver){ const ro = new ResizeObserver(() => { if(spur.isConnected) hoeheSetzen(null); else ro.disconnect(); });
-    [...spur.children].forEach(c => ro.observe(c)); }
+    [$("#sheetBody"), ...spur.children].forEach(c => ro.observe(c)); }
+  // Freier Platz bis zur Fußleiste (seit 23.12.2026): Riechen und Schmecken füllen ihn ganz aus. Gemessen statt per
+  // svh/@media, denn Safari auf dem iPhone rechnet dort immer mit eingeblendeten Leisten – unten blieb viel leer.
+  const platzMessen = () => {
+    const b = $("#sheetBody"), cs = getComputedStyle(b);
+    let h = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    [...b.children].forEach(c => { const st = getComputedStyle(c);   // Zeile „Brauerei · Stil“, Fehlermeldung …
+      if(c !== inhalt && st.display !== "none") h -= c.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom) + (parseFloat(cs.rowGap) || 0); });
+    spur.style.setProperty("--bogen-platz", Math.max(0, Math.floor(h)) + "px");
+    spur.classList.toggle("eng", h < 540); spur.classList.toggle("sehr-eng", h < 440);
+  };
   // Höhe folgt der sichtbaren Seite (seit 19.11.2026): Die Seiten liegen nebeneinander auf einer Spur, sonst wäre der
   // Bogen so hoch wie die höchste Seite – auf kleinen Handys musste man dadurch auf jeder Seite scrollen. Während des
   // Blätterns bleibt kurz die größere der beiden Höhen, damit die hinausgleitende Seite nicht abgeschnitten wird.
   let hoeheZeit = null;
   const hoeheSetzen = (vorher) => {
+    platzMessen();
     const h = spur.children[seite].offsetHeight + 20;   // + padding-top von #bogenInhalt
     clearTimeout(hoeheZeit);
     if(vorher != null && vorher > h){ inhalt.style.height = vorher + "px"; hoeheZeit = setTimeout(() => { inhalt.style.height = h + "px"; }, 300); }
