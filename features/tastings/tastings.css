@@ -191,13 +191,29 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .sl.unset input[type=range]::-webkit-slider-thumb{background:var(--muted)}
 .sl.unset input[type=range]::-moz-range-thumb{background:var(--muted)}
 .sl-ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:-8px}
-/* Riechen/Schmecken: Kacheln in zwei Spalten (seit 14.11.2026 statt Chips) – Emoji, Wort, Beispiele, Haken oben rechts */
-.tagpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kachel{position:relative;display:flex;align-items:center;gap:8px;min-height:66px;padding:8px 6px 8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.kachel .k-emoji{font-size:1.4rem;line-height:1;flex:none}
-.kachel .k-wort{display:flex;flex-direction:column;min-width:0}
+/* Riechen und Schmecken füllen den Platz bis zur Fußleiste (seit 23.12.2026). --bogen-platz, .eng und .sehr-eng setzt
+   platzMessen() in form.js nach der echten Höhe; reicht der Platz nicht, wird wie bisher gescrollt. */
+.bogen-seite:has(.tagpick),.bogen-seite:has(.karte){display:flex;min-height:var(--bogen-platz,0)}
+.bogen-seite:has(.tagpick) fieldset,.bogen-seite:has(.karte) fieldset{flex:1;min-width:0}
+#bogenInhalt + .err:empty{margin-top:-22px}   /* leere Fehlerzeile nimmt keinen Platz weg */
+/* Kacheln drei mal drei, die letzte („riecht komisch“) als eigene Zeile – Emoji, Wort, Beispiele, Haken oben rechts */
+.tagpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(max-content,1fr)) auto;gap:10px;flex:1;max-height:560px}
+.kachel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:6px 4px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kachel .k-emoji{font-size:2.3rem;line-height:1;flex:none}
+.kachel .k-wort{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .kachel b{font-size:1rem;font-weight:600;line-height:1.25}
 .kachel small{font-size:.75rem;line-height:1.25;color:var(--muted)}
+.kachel:last-child{grid-column:1/-1;flex-direction:row;gap:12px;min-height:52px}
+.kachel:last-child .k-emoji{font-size:1.6rem}
+.kachel:last-child .k-wort{align-items:flex-start}
+.eng .tagpick{gap:8px}
+.eng .kachel{gap:3px;padding-block:4px}
+.eng .kachel:not(:last-child) .k-emoji{font-size:1.7rem}
+.eng .kachel:last-child{min-height:46px;gap:12px}
+.sehr-eng .tagpick{gap:6px}
+.sehr-eng .kachel{gap:1px;padding-block:2px}
+.sehr-eng .kachel:not(:last-child) .k-emoji{font-size:1.35rem}
+.sehr-eng .kachel:last-child{min-height:44px;gap:12px}
 .kachel[aria-pressed="true"]::after{content:"✓";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:700;line-height:1;background:var(--amber);color:var(--bg)}
 /* Stufen (Duft, Säure, Körper, Nachgeschmack) und „Und sonst?“ beim Urteil (22.12.2026) */
 .stufen{display:flex;flex-direction:column;gap:8px}
@@ -350,6 +366,8 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .karte{position:relative;width:100%;max-width:max(200px,min(100%,calc(100svh - 540px)));aspect-ratio:1;margin:0 auto;border-radius:var(--radius);overflow:hidden;
   background:var(--surface);border:1px solid var(--line);box-sizing:border-box}
 .karte.eingabe{touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent;overflow:visible}
+/* Im Bogen: volle Breite, Höhe = freier Platz (seit 23.12.2026), höchstens quadratisch */
+.karte.eingabe{flex:1 0 180px;max-width:none;aspect-ratio:auto;max-height:calc(min(100vw,640px) - 40px)}
 .karte.eingabe{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
 .karte.eingabe:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
 .k-achse{position:absolute;pointer-events:none}
@@ -374,23 +392,19 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .ikon-knopf{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font:600 1.05rem/1 var(--font-body);cursor:pointer}
 @media (hover:hover){.ikon-knopf:hover{border-color:var(--muted)}}
 .ikon-knopf[hidden]{display:none}
-/* iPhone in Safari mit Leisten (≈ 660 px sichtbar, 22.12.2026): Riechen und Schmecken ohne Scrollen */
+/* iPhone in Safari (≈ 660 px mit Leisten, 22.12.2026; Safari meldet diese Höhe auch ohne Leisten): Riechen und
+   Schmecken ohne Scrollen */
 @media (max-height:740px){
   .sheet:has(#bogenInhalt) .sheet-head{padding-top:10px;padding-bottom:10px}
   .sheet:has(#bogenInhalt) #sheetBody > .hint{display:none}
   .sheet-foot:has(.bogen-fuss){padding-top:23px;padding-bottom:8px}
-  .kachel{min-height:52px;padding-block:5px}
-  .tagpick{gap:8px}
   .stufen{gap:6px}
   #bogenInhalt fieldset:has(.karte){gap:12px}
-  .karte.eingabe{max-width:max(200px,min(100%,calc(100svh - 450px)))}
 }
 /* Echtes iPhone SE in Safari (≈ 550 px sichtbar, 19.11.2026): Kacheln und Abstände noch kleiner;
    beim Schmecken muss man hier für die unteren Stufen etwas scrollen. */
 @media (max-height:620px){
   .sheet:has(#bogenInhalt) #sheetBody > .hint{display:none}
-  .tagpick{gap:6px}
-  .kachel{min-height:50px}
   .sheet-foot:has(.bogen-fuss){padding-top:23px;padding-bottom:8px}
   #bogenInhalt fieldset:has(.tagpick){gap:8px}
   /* die Frage der Seite fällt hier weg (bleibt im aria-label der Kacheln), sonst müsste man scrollen */

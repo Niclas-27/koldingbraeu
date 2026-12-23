@@ -258,7 +258,23 @@ async def main():
                    and await pg.locator(".bogen-seite[data-i='0'] [data-glossar]").count() == 0)
             await pg.click(".wahl[data-k='duft_staerke'][data-s='1']"); await pg.click(".wahl[data-k='duft_staerke'][data-s='2']")
             pruefe("Duftstärke: genau eine Stufe gewählt", await pg.locator(".wahl[data-k='duft_staerke'][aria-pressed=true]").all_inner_texts() == ["kräftig"])
+            # Seit 23.12.2026 füllen Riechen und Schmecken den Platz bis zur Fußleiste (Rest = Innenabstand des Blatts, 20 px)
+            rest = """i => { const b = document.querySelector('#sheetBody'), f = document.querySelector(`.bogen-seite[data-i='${i}'] fieldset`);
+                return [Math.round(b.getBoundingClientRect().bottom - f.lastElementChild.getBoundingClientRect().bottom), b.scrollHeight - b.clientHeight]; }"""
+            gross = pg.viewport_size
+            for hoehe in (660, 800):
+                await pg.set_viewport_size({"width": 393, "height": hoehe}); await pg.wait_for_timeout(200)
+                r = await pg.evaluate(rest, 0); pruefe(f"Riechen füllt den Platz ohne Scrollen (393×{hoehe})", 0 <= r[0] <= 24 and r[1] <= 1)
+            kachel_oben = await pg.evaluate("[...document.querySelectorAll('.kachel')].map(k => Math.round(k.getBoundingClientRect().top))")
+            pruefe("Kacheln stehen drei mal drei, „riecht komisch“ darunter", len(set(kachel_oben)) == 4 and kachel_oben.count(kachel_oben[0]) == 3 and kachel_oben.count(kachel_oben[9]) == 1)
             await wische(pg, "#bogenInhalt", -200); await pg.wait_for_timeout(350)
+            karten = []
+            for hoehe in (660, 800):
+                await pg.set_viewport_size({"width": 393, "height": hoehe}); await pg.wait_for_timeout(200)
+                r = await pg.evaluate(rest, 1); pruefe(f"Schmecken füllt den Platz ohne Scrollen (393×{hoehe})", 0 <= r[0] <= 24 and r[1] <= 1)
+                karten.append(await pg.evaluate("[document.querySelector('#karteFeld').offsetWidth, document.querySelector('#karteFeld').offsetHeight]"))
+            pruefe("Geschmackskarte nutzt die volle Breite und wächst mit der Höhe", karten[0][0] >= 350 and karten[1][1] > karten[0][1] + 40)
+            await pg.set_viewport_size(gross); await pg.wait_for_timeout(200)
             pruefe("Wischen blättert zur Seite „Schmecken“", "Seite 2 von 3" in await pg.inner_text(".fortschritt .zahl"))
             pruefe("Seite „Schmecken“ passt ohne Scrollen aufs Handy", await pg.evaluate("(() => { const b = document.querySelector('#sheetBody'); return b.scrollHeight <= b.clientHeight + 1; })()"))
             await pg.click(".wahl[data-k='saeure'][data-s='0']"); await pg.click(".wahl[data-k='koerper'][data-s='1']")
