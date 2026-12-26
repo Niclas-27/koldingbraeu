@@ -1,0 +1,56 @@
+# Nasenspiel („Nase des Abends“)
+
+Duftfläschchen gehen herum, alle raten am eigenen Handy. Die Nase im Kronkorken-Gesicht ist der Punktestand: Sie wächst mit
+jedem Treffer. Zum Schluss kommt das Flunker-Finale, in dem alle Düfte erfinden und die anderen damit hereinlegen.
+
+| Adresse | Ansicht |
+|---|---|
+| `nasenspiel.html` | Code eingeben; Braumeister sehen dazu alle Spiele und legen neue an |
+| `nasenspiel.html?s=<code>` | mitspielen (Ziel des QR-Codes), ohne Konto |
+| `nasenspiel.html?id=<id>` | leiten: Fläschchen bekleben, QR-Code, Mitspieler, löschen (Admin) |
+
+## Ablauf
+
+1. **Bekleben:** Die Datenbank lost aus, welcher Duft welchen Buchstaben bekommt. Die Klebe-Hilfe zeigt die Flaschennummer nur,
+   solange man den Knopf hält. Wer selbst mitraten will, lässt jemand anderen kleben.
+2. **Anmelden** per QR-Code: Name und Nase aussuchen. Nachzügler kommen bis zum Schluss dazu.
+3. **Je Runde:** blind raten (Richtung, genauer Duft, „Erinnert mich an …“, ein Nasenjoker) → dieselben Fläschchen mit
+   Aromaliste → Auflösung Fläschchen für Fläschchen, dabei Prosts für den lustigsten Satz → Rangliste.
+4. **Flunker-Finale** mit zwei Fläschchen: Lüge erfinden → echten Duft unter den Bierdeckeln finden → Auflösung.
+5. **Siegerehrung:** Jede Nase bekommt einen Titel (`titelVergeben()` in `common.js`).
+
+Kurz: 6 Fläschchen + 2 im Finale. Lang: zweimal 5 + 2, also das ganze Set.
+
+| Punkte | |
+|---|---|
+| blind genau | 2 |
+| blind richtige Richtung (statt genau) | 1 |
+| mit Aromaliste richtig | 1 |
+| Nasenjoker, einer je Runde | Fläschchen zählt doppelt |
+| Finale: echten Duft gefunden | 2 |
+| Finale: je Nase, die auf die eigene Lüge hereinfällt | 1 |
+| Finale: aus Versehen die Wahrheit geschrieben | 2 |
+
+## Aufbau
+
+- `nasen.js` – gezeichnete Gesichter, Nasen in beliebiger Länge, Fläschchen
+- `common.js` – Aroma-Kacheln, Rangliste, Titel, Helfer
+- `spiel.js` – Ansicht der Spieler, fragt alle drei Sekunden `nase_laden` ab; Eingaben liegen im Speicher, damit das
+  Nachladen nichts überschreibt
+- `leitung.js` – Übersicht, Bekleben, QR-Code, Leiste zum Weiterschalten (auch in der Spieleransicht, wenn ein Braumeister mitspielt)
+- `schema/01_nasenspiel.sql` – Tabellen, Rechte und alle `nase_*`-Funktionen
+
+## Regeln
+
+- **Die Lösung verlässt die Datenbank erst mit der Auflösung.** `nase_laden` liefert `aroma` nur für aufgelöste Fläschchen, und
+  niemand hat Leserechte auf `nase_flaschen`, auch der Admin nicht. Braumeister spielen selbst mit.
+- Die Aroma-Kacheln sind eine bewusste Kopie aus dem Bewertungsbogen (`features/tastings/common.js`). Wird dort ein Wort geändert,
+  hier in `common.js` und im Schema nachziehen.
+- Weiterschalten schickt den gesehenen `stand` mit: Ein doppelter Tipp überspringt keinen Schritt.
+
+## Offene Punkte
+
+- Ob ein blinder Tipp „genau“ ist, entscheiden Wortanfänge aus `private.nase_aromen.synonyme`. Tippfehler zählen nicht, und
+  die Spielleitung kann einen Tipp noch nicht von Hand gelten lassen.
+- Das Aromaset (12 Düfte, 4 Nieten) steht fest in der Datenbank; ein anderes Set braucht eine SQL-Änderung.
+- Einzelne Mitspieler lassen sich nur mit dem ganzen Spiel löschen.

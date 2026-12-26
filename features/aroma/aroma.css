@@ -1,0 +1,140 @@
+/* Koldingbräu – Nasenspiel. Farben kommen aus core/base.css; feste Werte nur in den gezeichneten Gegenständen
+   (Kronkorken, Nasen, Fläschchen) und auf der Würze-Fläche des Flunker-Finales. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ns-kopf h2,.ns-fkopf h2,.ns-loesung h2{font-size:clamp(1.8rem,7vw,2.4rem);font-weight:800;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
+.ns-kopf .hint{margin-top:6px;font-size:.95rem}
+.ns-kopf p{margin:0}
+.ns-kopf .kicker{margin-bottom:4px}
+.ns-kopf .riesig{font-size:clamp(2.6rem,13vw,4rem)}
+main.vk p{margin:0}
+body:has(.ns-leiste:not([hidden])) .wrap{padding-bottom:130px}
+body.ns-gast .wrap{max-width:560px}
+
+/* Spieler ohne Konto: kein Login und kein Menü, damit am Abend niemand versehentlich woanders landet (wie bei Verkostungen) */
+body.ns-gast .account-toggle:not(.is-avatar){display:none}
+body.ns-gast:has(.account-toggle:not(.is-avatar)) .site-header .menu,
+body.ns-gast:has(.account-toggle:not(.is-avatar)) .menu-toggle{display:none!important}
+body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:none}
+
+/* Gegenstände */
+.nase{display:block;height:46px;width:auto;max-width:100%;overflow:visible}
+.duftflasche{display:block;width:52px;height:78px;flex:none}
+.duftflasche text,.korken text{font-family:var(--font-display);font-weight:800;font-size:17px}
+.df-kappe{fill:var(--ink)}
+.korken{display:block;width:40px;height:40px;flex:none}
+.korken text{font-size:25px}
+
+/* Kacheln: alles, was man auswählt */
+.ns-kachel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:8px 6px;border:2px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font-size:.94rem;font-weight:600;line-height:1.2;cursor:pointer;overflow-wrap:anywhere}
+.ns-kachel[aria-pressed="true"],.ns-kachel.getippt{background:var(--amber-soft);border-color:var(--amber)}
+.ns-kachel[disabled]{cursor:default}
+.ns-kachel small{font-weight:400;color:var(--muted)}
+.ns-liste small{white-space:nowrap}
+.ns-kachel .em{font-size:1.5rem;line-height:1.2}
+.ns-nasen,.ns-regal,.ns-richtungen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ns-regal{gap:10px}
+.ns-regal .ns-kachel{position:relative;padding:14px 6px 10px;gap:8px;font-weight:400;font-size:.88rem;justify-content:flex-start}
+.ns-joker-marke{position:absolute;top:4px;right:4px}
+.ns-joker-marke .korken{width:30px;height:30px}
+.ns-richtungen .ns-kachel{min-height:72px}
+.ns-richtungen .quer{grid-column:1/-1;min-height:48px;flex-direction:row;gap:8px}
+.ns-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ns-liste .ns-kachel{border-radius:999px;flex-direction:row}
+.ns-joker{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;text-align:left}
+.ns-joker small{display:block}
+.ns-fkopf,.ns-loesung{display:flex;align-items:center;gap:14px}
+.ns-fkopf .duftflasche{width:38px;height:57px}
+.ns-fkopf .schliessen{margin-left:-10px}
+.ns-fkopf h2{font-size:1.6rem}
+.ns-loesung{gap:20px}
+.ns-loesung .duftflasche{width:76px;height:114px}
+.vk-card>.btn{justify-content:center}
+.ns-breit{width:100%;justify-content:center;min-height:52px;font-size:1rem}
+.ns-mitte{text-align:center;align-self:center}
+.err:empty{display:none}
+
+/* Anmeldung */
+.ns-anmeldung{gap:18px}
+.ns-vorschau{display:flex;justify-content:center;padding-left:24px}
+.ns-vorschau .nase{height:116px}
+.ns-legende{font-size:.88rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+
+/* Listen */
+.ns-leute,.ns-punkte,.ns-titel,.ns-rang,.ns-entlarvt{list-style:none;margin:0;padding:0}
+.ns-leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px}
+.ns-leute li{display:flex;align-items:center;gap:4px;min-width:0}
+.ns-leute b{overflow-wrap:anywhere;min-width:0}
+.ns-leute .nase{flex:none}
+.ns-punkte{border-top:2px solid var(--ink);margin-bottom:12px}
+.ns-punkte li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ns-warten{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--ink);padding-top:14px}
+.ns-koepfe{display:flex;flex-wrap:wrap;gap:4px 0}
+.ns-koepfe>span:not(.an){opacity:.35;filter:grayscale(1)}
+.ns-rang{border-top:2px solid var(--ink)}
+.ns-rang li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ns-rang .nase{height:auto;width:100%;max-width:440px}
+.nr-z{display:flex;justify-content:space-between;gap:12px}
+.nr-z b{overflow-wrap:anywhere}
+.nr-z small{color:var(--hop)}
+.ns-urteil{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--radius)}
+.ns-urteil.gut{background:var(--hop-soft)}
+.ns-urteil.daneben{background:var(--warn-soft)}
+.ns-urteil .num{font-size:1.75rem;font-weight:500}
+.ns-saetze{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ns-saetze .ns-kachel{flex-direction:row;justify-content:space-between;gap:12px;padding:10px 14px;text-align:left;font-weight:400;font-size:1rem;min-height:56px}
+.ns-saetze .num{font-size:.88rem;white-space:nowrap}
+.ns-titel{border-top:2px solid var(--ink)}
+.ns-titel li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ns-titel h3{font-size:1.45rem;font-weight:800;font-stretch:80%;line-height:1.1}
+.ns-titel small{display:block;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
+
+/* Flunker-Finale: eigene Bühne in Würze, hell und dunkel gleich */
+body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--hop:#2f4f1d;color-scheme:light}
+body.ns-flunkern .btn.primary{color:var(--surface)}
+/* Bernsteinfarbene Kronkorken und Fläschchen gingen auf der Würze sonst unter */
+body.ns-flunkern .nase polygon{stroke:#fbfbf8;stroke-width:2;stroke-linejoin:round}
+body.ns-flunkern .duftflasche path{stroke:var(--ink);stroke-width:1.5}
+.ns-buehne{display:flex;align-items:center;gap:24px}
+.ns-buehne .duftflasche{width:80px;height:120px}
+.ns-buehne .nase{height:92px}
+.ns-deckel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.ns-deckel button{min-height:112px;padding:12px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:700;font-size:1.05rem;line-height:1.2;cursor:pointer;overflow-wrap:anywhere;transform:rotate(-1.6deg)}
+.ns-deckel button:nth-child(3n+2){transform:rotate(1.8deg)}
+.ns-deckel button:nth-child(4n+3){transform:rotate(1.1deg)}
+.ns-deckel button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.ns-deckel button[disabled]{cursor:default}
+.ns-deckel small{display:block;font-weight:400;font-size:.85rem}
+.ns-entlarvt{gap:0;padding:4px 16px}
+.ns-entlarvt li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.ns-entlarvt li:first-child{border-top:0}
+.ns-entlarvt small{display:block;color:var(--muted);font-size:.9rem}
+.ns-entlarvt .num{font-size:1.4rem}
+
+/* Spielleitung */
+.ns-leiste{position:fixed;left:0;right:0;bottom:0;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-top:1px solid var(--line);padding:12px max(16px,calc((100vw - 1040px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
+.ns-leiste small{display:block;color:var(--muted);font-size:.85rem}
+.ns-leiste .btn{min-height:44px;white-space:normal;text-align:center}
+body:has(.ns-leiste:not([hidden])) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.ns-spiele{border-top:2px solid var(--ink)}
+.ns-spiele a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ns-spiele a:hover{background:var(--surface)}
+.ns-spiele small{display:block;color:var(--muted)}
+.ns-qr .qr{max-width:260px;width:100%;align-self:center}
+.ns-qr svg{display:block;width:100%;border-radius:8px}
+.ns-kleben{align-items:stretch}
+.vk-card.ns-kleben h3{font-size:1.6rem;font-weight:800;font-stretch:80%;line-height:1.1}
+.ns-klebefeld{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 16px;border-radius:var(--radius);background:var(--amber-soft)}
+.ns-klebefeld .duftflasche{width:96px;height:144px}
+.ns-klebefeld output{font-family:var(--font-data);font-size:2rem;line-height:1}
+#haltBtn{min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ns-schritte{display:flex;gap:5px}
+.ns-schritte i{flex:1;height:8px;border-radius:2px;background:var(--line)}
+.ns-schritte i.an{background:var(--amber)}
+.ns-schritte i.jetzt{background:var(--ink)}
+
+/* Kronkorken-Regen bei der Siegerehrung */
+.ns-konfetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:13}
+.ns-konfetti i{position:absolute;top:-60px;animation:nsFallen 3.2s cubic-bezier(.4,.1,.7,1) both}
+.ns-konfetti .korken{width:100%;height:auto}
+@keyframes nsFallen{to{transform:translateY(calc(100vh + 120px)) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.ns-konfetti{display:none}}

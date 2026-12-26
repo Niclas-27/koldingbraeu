@@ -11,6 +11,7 @@ python3 tests/run_tests.py
 - `brau_test.js` – Rechentests für `lib/brau.js` (`node tests/brau_test.js`)
 - `exif_test.js` – reiner Node-Unit-Test für `Bilder.exifDatum` in `lib/bilder.js` (`node tests/exif_test.js`), baut sich dafür selbst einen minimalen JPEG+Exif-Puffer, da das Playwright-Testfoto in `data/` kein EXIF enthält
 - `_wizard_check.py` – isolierter Playwright-Klicktest nur für den Braugang-Assistenten (`features/brews`, `python3 tests/_wizard_check.py`), bewusst getrennt von `run_tests.py` gehalten (siehe Hinweis unten)
+- `_nasenspiel_check.py` – eigener Klicktest für das Nasenspiel (`features/aroma`, `python3 tests/_nasenspiel_check.py`) mit eigener kleiner Attrappe der `nase_*`-Funktionen, dauert wenige Sekunden
 - `data/` – Beispieldateien (MMuM-Export „Drives Me Hazy“)
 - `run_tests.py` – öffnet die Seiten am Computer und in Handygröße, klickt die Abläufe durch, prüft die Ergebnisse
 - `screenshots/` – Bildschirmfotos des letzten Laufs (nicht im Repo)
