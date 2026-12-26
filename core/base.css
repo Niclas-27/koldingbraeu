@@ -118,7 +118,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .theme-btn svg{width:20px;height:20px;display:block}
 /* --- Konto-Menü: ein Container oben rechts statt eigenem Seitenblatt für Login/Konto --- */
 .account-wrap{position:relative;flex:none}
-@media (max-width:760px){
+@media (max-width:980px){
   .menu-toggle{display:flex}
   .site-header .inner{position:relative;min-height:58px}
   .site-header .brand-mini{position:absolute;left:16px;top:29px;transform:translateY(-50%)}
@@ -178,7 +178,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    filter/backdrop-filter – hier .site-header (backdrop-filter weiter oben),
    dessen Breite zuverlässig der ganzen Kopfzeile entspricht statt dem schmalen
    Login-Knopf, und bindet sich dadurch nicht mehr an eine zu schmale Box. */
-@media (max-width:760px){
+@media (max-width:980px){
   .account-panel{position:fixed;top:calc(68px + env(safe-area-inset-top, 0px));left:16px;right:16px;width:auto;max-height:min(480px,calc(100vh - 100px))}
 }
 .acc-who{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}

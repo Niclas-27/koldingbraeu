@@ -32,7 +32,7 @@ Das Herz ist das Verkostungs-Ritual: Einladung teilen, am Abend per QR-Code mitb
 ## Capabilities and Constraints
 
 - Statische Seiten auf GitHub Pages (kolding.de), Daten und Rechte in Supabase; Rechte setzt die Datenbank durch, nicht die Oberfläche.
-- Gegliedert in Bereiche unter `features/` (brews, tastings, league, recipes, cellar); ein Bereich nutzt nur `core/` und `lib/`.
+- Gegliedert in Bereiche unter `features/` (brews, tastings, league, recipes, cellar, aroma); ein Bereich nutzt nur `core/` und `lib/`.
 - Gäste sehen nur freigegebene Sude ohne Notizen und Bewertung; wer welche Note gab, sehen nur Braumeister.
 - Seitenadressen bleiben stabil.
 - Sprache: Deutsch.
