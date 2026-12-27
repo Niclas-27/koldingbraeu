@@ -7,8 +7,21 @@ ein globales Objekt an. Die Bereiche binden sie per `<script>` ein. `lib/` greif
 |---|---|---|
 | `brau.js` | `Brau` | Brau-Rechnungen: Stammwürze aus Schüttung/Ausbeute, IBU (Tinseth), Farbe, Alkohol (Balling, Refraktometer nach Terrill), Karbonisierung, MMuM-Import/-Export. Tests: `tests/brau_test.js` |
 | `bilder.js` | `Bilder` | Alles rund um Fotos (siehe unten). Tests: `tests/exif_test.js` und die Bildabläufe in `tests/run_tests.py` |
+| `dolden.js`, `dolden-daten.js`, `dolden.css` | `Dolden` | Hopfendolden, die Avatare der Verkoster (siehe unten) |
 | `qr.js` | `QR` | QR-Codes im Browser, ohne fremden Dienst |
 | `bierform.js` | `BierForm` | Biere laden (inkl. wie oft/wann zuletzt verkostet), Suche + Filter-Chips, Formular zum Anlegen/Bearbeiten. Genutzt vom Bierkeller und von „Bier hinzufügen“ in der Verkostung |
+
+## dolden.js
+
+`dolden-daten.js` enthält die Zeichnungen, `dolden.js` setzt sie zusammen. Ein Profil ist ein kleines Objekt
+(`{farbe, gesicht, wimpern, frisur, haar, bart, schleife, korken, brille, krug}`); unbekannte Werte fallen auf den Startwert zurück.
+
+- `Dolden.dolde(profil, geste)` liefert SVG-Text; Gesten: `prosten`, `schaum`, `kuss`, `zwinkern`, `verliebt`, `huepfen`.
+- `Dolden.warten(profil, szene)` liefert eine Warteszene in Schleife: `umschauen`, `denken`, `ruehren`, `einschenken`, `schreiben`, `einnicken`, `fertig`.
+- `Dolden.baukasten({titel, text, profil, knopf, speichern})` öffnet den Baukasten im Seitenblatt.
+- `Dolden.gemerkt()` / `Dolden.merken({token, name, profil})`: die Dolde dieses Geräts (`kb_dolde`).
+
+Schlüssel und die Reihenfolge der Farben nicht ändern, sie stehen in gespeicherten Profilen. Neues hinten anfügen.
 
 ## bilder.js
 
