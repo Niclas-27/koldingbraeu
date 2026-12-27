@@ -1,7 +1,7 @@
 -- Hopfendolden: Avatare der Verkoster, wiederzufinden über den Namen (27.12.2026)
 --
 -- Nur hinzufügend: neue Tabelle, neue Spalte, neue Funktionen. Kann vor dem Veröffentlichen laufen; ohne diese Datei
--- zeigt die Oberfläche einfach keine Dolden. Noch NICHT ausgeführt.
+-- zeigt die Oberfläche einfach keine Dolden. Ausgeführt am 27.12.2026 (Migration „dolden“).
 --
 -- Eine Dolde gehört zu keinem Konto. Wer an einer Verkostung teilnimmt, findet sie über den eigenen Namen wieder
 -- (Entscheidung Niels, 27.12.2026: der Name reicht). Das eigene Handy merkt sich dazu den Schlüssel (token).
