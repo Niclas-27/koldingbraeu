@@ -13,7 +13,8 @@ const db={
  bierstile:stile,
  verkostungen:[{id:"v1",titel:"Herbstrunde",datum:"2026-10-17",ort:"Hamburg",blind:false,status:"laeuft",code:"abc234defg",proben:[{count:3}],teilnehmer:[{count:2}]}],
  proben:[{id:"p1",verkostung_id:"v1",bier_id:"b1",nummer:1},{id:"p2",verkostung_id:"v1",bier_id:"b2",nummer:2},{id:"p3",verkostung_id:"v1",bier_id:"b3",nummer:3}],
- teilnehmer:[{id:"t1",verkostung_id:"v1",name:"Anna"},{id:"t2",verkostung_id:"v1",name:"Ben"}],
+ dolden:[{id:"d1",token:"dtok1",name:"Anna",profil:{farbe:1,frisur:"bob",haar:3,gesicht:"strahlend"}},{id:"d2",token:"dtok2",name:"Pit",profil:{farbe:3,frisur:"wuschel",haar:2,gesicht:"grinsend"}}],
+ teilnehmer:[{id:"t1",verkostung_id:"v1",name:"Anna",dolde_id:"d1"},{id:"t2",verkostung_id:"v1",name:"Ben"}],
  bewertungen:[{id:"w1",probe_id:"p1",teilnehmer_id:"t1",note:8,merkmale:{bitter:4,koerper:6},geruch:["malzig"],fehler:[],nochmal:true,kommentar:"Schön rund",ausgeblendet:false},
               {id:"w2",probe_id:"p1",teilnehmer_id:"t2",note:7,merkmale:{bitter:6},geruch:["malzig","Zitrus"],fehler:[],nochmal:false,kommentar:null,ausgeblendet:false},
               {id:"w3",probe_id:"p2",teilnehmer_id:"t1",note:9,merkmale:{},geruch:[],fehler:["Butter"],nochmal:true,kommentar:"Top",ausgeblendet:false}],
@@ -33,6 +34,7 @@ try{const g=JSON.parse(sessionStorage.getItem("fake_db")||"null");if(g)Object.ke
 const merken=()=>{try{sessionStorage.setItem("fake_db",JSON.stringify(db));}catch(_){}};
 const embed=(t,r)=>{
  if(t==="proben"){const b=biere.find(x=>x.id===r.bier_id);const v=db.verkostungen.find(x=>x.id===r.verkostung_id);return {...r,verkostungen:v?{datum:v.datum}:null,biere:{...b,bierstile:stile.find(s=>s.id===b.stil_id)}};}
+ if(t==="teilnehmer")return {...r,dolden:db.dolden.find(d=>d.id===r.dolde_id)||null};
  if(t==="biere")return {...r,bierstile:stile.find(s=>s.id===r.stil_id),proben:[{count:db.proben.filter(p=>p.bier_id===r.id).length}]};
  return r;
 };
@@ -78,6 +80,16 @@ function vkLaden({p_code,p_token}){
 const rpcs={
  vk_laden:vkLaden,
  vk_beitreten({p_code,p_name}){const t={id:"t"+Math.random(),verkostung_id:"v1",name:p_name,token:"tok"+Math.random()};db.teilnehmer.push(t);return {data:{id:t.id,token:t.token,name:t.name},error:null};},
+ // Hopfendolden: Regeln wie in features/tastings/schema/21_dolden.sql
+ vk_tisch({p_token}){const alle=db.teilnehmer.filter(t=>t.verkostung_id==="v1"),ich=alle.find(t=>t.token&&t.token===p_token);
+   return {data:alle.map(t=>({name:ich?t.name:null,profil:(db.dolden.find(d=>d.id===t.dolde_id)||{}).profil||null,ich:t===ich,fertig:db.bewertungen.filter(w=>w.teilnehmer_id===t.id).length>=db.proben.length})),error:null};},
+ vk_dolde_suchen({p_token}){const t=db.teilnehmer.find(x=>x.token===p_token),ruf=n=>n.trim().split(" ")[0].toLowerCase();
+   return {data:db.dolden.filter(d=>ruf(d.name)===ruf(t.name)).map(d=>({id:d.id,name:d.name,profil:d.profil,besetzt:db.teilnehmer.some(q=>q!==t&&q.dolde_id===d.id)})),error:null};},
+ vk_dolde_setzen({p_token,p_profil,p_dolde,p_schluessel}){const t=db.teilnehmer.find(x=>x.token===p_token);
+   let d=p_schluessel?db.dolden.find(x=>x.token===p_schluessel):p_dolde?db.dolden.find(x=>x.id===p_dolde):db.dolden.find(x=>x.id===t.dolde_id);
+   if(d&&!p_schluessel&&!p_dolde)d.profil=p_profil;
+   if(!d){d={id:"d"+Math.random(),token:"dtok"+Math.random(),name:t.name,profil:p_profil};db.dolden.push(d);}
+   t.dolde_id=d.id;return {data:{token:d.token,name:d.name,profil:d.profil},error:null};},
  vk_bewerten(a){const t=db.teilnehmer.find(x=>x.token===a.p_token);let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===t.id);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:t.id,ausgeblendet:false};db.bewertungen.push(w);}Object.assign(w,{note:a.p_note,merkmale:a.p_merkmale,geruch:a.p_geruch,fehler:a.p_fehler,nochmal:a.p_nochmal,kommentar:a.p_kommentar});window.__letzte=a;return {data:{ok:true},error:null};},
  rezept_sude(a){return {data:db.sude.filter(s=>s.rezept_id===a.p_rezept).map(s=>({id:s.id,nr:s.nr,datum:s.datum,oeffentlich:s.oeffentlich})),error:null};},
  vk_admin_bewerten(a){window.__admin=a;let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===a.p_teilnehmer);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:a.p_teilnehmer,ausgeblendet:false,nachgetragen:true};db.bewertungen.push(w);}else{w.original_note=w.original_note??w.note;}Object.assign(w,{note:a.p_note,kommentar:a.p_kommentar,admin_geaendert:"2026-10-18T11:00:00Z"});return {data:{ok:true},error:null};},

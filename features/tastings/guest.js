@@ -17,7 +17,7 @@ const MAX_FOTOS = 9; // muss zu MAX_BILDER in supabase/functions/galerie-hochlad
 
 async function gastLaden(still){
   const g = gast();
-  const {data, error} = await sb.rpc("vk_laden", {p_code: code, p_token: g ? g.token : null});
+  const [{data, error}] = await Promise.all([sb.rpc("vk_laden", {p_code: code, p_token: g ? g.token : null}), tischLaden()]);
   if(error){ stopTimer(); main().innerHTML = `<div class="vk-head"><h2>Verkostung</h2></div><p class="empty">${esc(fehlertext(error))}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
   if(g && !data.ich){ lsSet(gastKey(), null); eigeneGespeichert.clear(); }   // Schlüssel passt nicht (mehr) – neu beitreten
   gData = data;
@@ -54,15 +54,18 @@ function gastZeigen(){
   if(!ich && v.status === "laeuft"){
     const n = d.proben.length, t = d.teilnehmer || 0;
     const titel = n > 1 ? `${n} Biere warten auf dich` : n === 1 ? "Ein Bier wartet auf dich" : "Mach mit";
+    const bekannt = tisch && Dolden.gemerkt();   // dieses Handy kennt seine Dolde noch
     h += `<form id="joinForm" class="vk-card stack mitmachen" novalidate>
+        ${bekannt ? `<div class="mm-dolde">${Dolden.dolde({...bekannt.profil, gesicht: "zwinkernd"})}<b>Moin ${esc(bekannt.name)}, schön, dass du wieder da bist!</b></div>` : ""}
         <div><h3>${titel}</h3>${t ? `<p class="hint">${t === 1 ? "Eine Person ist" : t + " sind"} schon dabei.</p>` : ""}</div>
         <label class="f" for="j_name">Wie heißt du?<input id="j_name" maxlength="40" autocomplete="given-name" placeholder="Vorname oder Spitzname" required></label>
         <span class="err" id="joinErr"></span>
         <button class="btn primary" type="submit" id="joinBtn">Mitmachen</button>
-        <p class="hint mm-klein">Kein Konto nötig. Dein Name gilt nur für diesen Abend und steht nach dem Abschluss in der Teilnehmerliste; deine Kommentare erscheinen dort ohne Namen.</p>
-      </form>`;
+        <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss in der Teilnehmerliste; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deine Dolde wieder." : ""}</p>
+      </form>${tischHtml()}`;
   } else if(ich){
     h += `<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>. <button class="linkbtn" id="notMe">Nicht du?</button></p>`;
+    if(tisch && v.status !== "abgeschlossen") h += `<section class="sec dolden-sec"><h3>Am Tisch</h3>${tischHtml()}<button type="button" class="btn" id="doldeBtn">${meinPlatz()?.profil ? "Deine Dolde ändern" : "Such dir deine Dolde aus"}</button></section>`;
   }
 
   if(v.status === "vorbereitung"){
@@ -122,12 +125,12 @@ function gastZeigen(){
     if(ggAnfrage && v.status !== "abgeschlossen") galerieAuffrischen(ggAnfrage, false);
     return;
   }
-  main().innerHTML = h; gastZeigen.zuletzt = h;
+  main().innerHTML = h; gastZeigen.zuletzt = h; tischBewegen();
   if(ggAnfrage && v.status !== "abgeschlossen") galerieAuffrischen(ggAnfrage, false);
 
   const jf = $("#joinForm");
   if(jf){
-    const g = lsGet("kb_gastname"); if(tippName) $("#j_name").value = tippName; else if(g) $("#j_name").value = g;
+    const g = (tisch && Dolden.gemerkt()?.name) || lsGet("kb_gastname"); if(tippName) $("#j_name").value = tippName; else if(g) $("#j_name").value = g;
     if(tippFokus) $("#j_name").focus({preventScroll: true});
     jf.onsubmit = async e => { e.preventDefault();
       const name = $("#j_name").value.trim();
@@ -136,15 +139,17 @@ function gastZeigen(){
       const {data, error} = await sb.rpc("vk_beitreten", {p_code: code, p_name: name});
       if(error){ $("#joinBtn").disabled = false; $("#joinErr").textContent = fehlertext(error); return; }
       lsSet(gastKey(), JSON.stringify({token: data.token, name: data.name})); lsSet("kb_gastname", data.name);
-      toast("Willkommen, "+data.name+"!"); gastLaden();
+      toast("Willkommen, "+data.name+"!");
+      await doldeMitbringen(data.name); gastLaden();
     };
   }
+  const db = $("#doldeBtn"); if(db) db.onclick = doldeAendern;
   // Seit 19.11.2026 mit Rückfrage: Austragen nimmt dem Handy den Schlüssel – die eigenen Bewertungen sind hier danach
   // nicht mehr zu sehen, und wer neu beitritt, wird ein zweiter Teilnehmer.
   const nm = $("#notMe");
   if(nm) nm.onclick = () => bestaetigen(`Du bist nicht ${ich.name}?`,
     `Dann trägst du dich auf diesem Handy aus und kannst mit deinem eigenen Namen mitmachen. Die Bewertungen von ${ich.name} bleiben gespeichert, sind hier aber nicht mehr zu sehen.`,
-    "Ja, austragen", () => { entwuerfeLoeschen(); eigeneGespeichert.clear(); lsSet(gastKey(), null); gastLaden(); });
+    "Ja, austragen", () => { entwuerfeLoeschen(); eigeneGespeichert.clear(); lsSet(gastKey(), null); Dolden.merken(null); gastLaden(); });
   const vf = $("#vsForm");
   if(vf) vf.onsubmit = async e => { e.preventDefault();
     const name = $("#vs_name").value.trim();

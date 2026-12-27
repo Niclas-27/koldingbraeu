@@ -1,0 +1,162 @@
+/* Koldingbräu – Hopfendolden: Rand, Baukasten, Bewegungen (lib/dolden.js) */
+:root{--rand:#fff;--kontur:#b9b8a8;--wolke:#dddccd;--zeichen:#6c675c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rand:#eef1ec;--kontur:none;--wolke:#efe8dc;--zeichen:#efe8dc}}
+:root[data-theme="dark"]{--rand:#eef1ec;--kontur:none;--wolke:#efe8dc;--zeichen:#efe8dc}
+.dolde{overflow:visible;display:block}
+.dolde .rand{fill:var(--rand);stroke:var(--rand)}
+.dolde .kontur{fill:var(--kontur);stroke:var(--kontur)}
+.dolde .stiel{fill:none}
+.dolde .wolke{fill:var(--wolke)}
+.dolde .zeichen{stroke:var(--zeichen)}
+.dolde .glas{fill:var(--wolke);fill-opacity:.35;stroke:var(--zeichen);stroke-width:.9;stroke-linejoin:round}
+.dolde .spritz,.dolde .krone{stroke:var(--kontur);stroke-width:.5}
+
+/* Baukasten: Vorschau und Reiter bleiben beim Scrollen oben stehen */
+.db-kopf{position:sticky;top:-1px;z-index:2;background:var(--bg);padding-bottom:12px;display:grid;gap:12px;justify-items:center;text-align:center}
+.db-bild svg{height:150px;width:auto}
+.db-reiter{display:flex;width:100%;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.db button[data-reiter]{flex:1;min-width:0;min-height:40px;padding:6px 2px;border:1px solid transparent;border-radius:999px;background:none;color:var(--muted);font-weight:600;font-size:.86rem;cursor:pointer}
+.db-auswahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.db-auswahl button{display:grid;justify-items:center;align-content:start;gap:8px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);font-size:.84rem;font-weight:600;line-height:1.2;cursor:pointer}
+.db-auswahl svg{height:68px;width:auto;max-width:100%}
+.db-farben{display:flex;flex-wrap:wrap;gap:8px;margin-block:0 12px}
+.db-auswahl + .db-farben{margin-block:12px 0}
+.db-farben button{min-width:46px;height:46px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:600;font-size:.86rem;cursor:pointer}
+.db-farben button:not([aria-label]){padding-inline:18px}
+.db-farben i{display:block;width:100%;height:100%;border-radius:50%}
+.db button[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
+
+/* Bewegungen der Dolden, Namen wie in ZUEGE (dolden.js). Sie spielen zweimal, nacheinander von links nach rechts */
+.spielt{--w:0s}
+.dolde .tun, .dolde .fliegt, .dolde .funkeln, .dolde .happen{opacity:0}
+.spielt *{transform-box:view-box}
+.dolde .leib{transform-origin:18px 31px}
+.dolde .lippen, .dolde .fliegt, .dolde .happen, .dolde .mund{transform-origin:18px 25px}
+.dolde .funkeln{transform-origin:28.5px 14px}
+.dolde .links{transform-origin:15px 19.5px}
+.dolde .rechts{transform-origin:21px 19.5px}
+@media (prefers-reduced-motion:no-preference){
+  .spielt :is(.ruhe,.tun){animation:2.8s step-end var(--w) 2 ruhe}
+  .spielt .tun{animation-name:tun}
+  .spielt :is(.leib,.lippen,.fliegt,.funkeln,.zunge,.links,.rechts,.happen,.mund){animation:2.8s ease-in-out var(--w) 2}
+  .kuss .leib{animation-name:kuss}.spielt .lippen{animation-name:spitzen}.spielt .fliegt{animation-name:fliegen}.spielt .nach{animation-name:nachfliegen}
+  .zwinkern .leib{animation-name:neigen}.spielt .funkeln{animation-name:funkeln}
+  .lecker .leib{animation-name:wiegen}.spielt .zunge{animation-name:lecken}
+  .verliebt .leib{animation-name:schwaermen}.spielt :is(.links,.rechts){animation-name:pochen}
+  .huepfen .leib{animation-name:huepfen}
+}
+@keyframes ruhe{0%{opacity:1}10%{opacity:0}66%{opacity:1}}
+@keyframes tun{0%{opacity:0}10%{opacity:1}66%{opacity:0}}
+@keyframes kuss{0%,8%,68%,100%{transform:none}18%{transform:rotate(-7deg)}30%{transform:rotate(7deg) scale(1.07)}56%{transform:rotate(5deg)}}
+@keyframes spitzen{0%,16%{transform:scale(.75)}29%{transform:scale(1.5)}36%,100%{transform:scale(.95)}}
+@keyframes fliegen{0%,28%{opacity:0;transform:scale(.3)}34%{opacity:1}72%{opacity:1}88%,100%{opacity:0;transform:translate(11px,-21px) scale(1.5) rotate(14deg)}}
+@keyframes nachfliegen{0%,38%{opacity:0;transform:scale(.2)}44%{opacity:1}74%{opacity:1}92%,100%{opacity:0;transform:translate(15px,-10px) scale(.9) rotate(24deg)}}
+@keyframes neigen{0%,8%,70%,100%{transform:none}18%,58%{transform:rotate(9deg)}38%{transform:rotate(6deg)}}
+@keyframes funkeln{0%,14%{opacity:0;transform:scale(0)}26%{opacity:1;transform:scale(1.2) rotate(30deg)}42%{opacity:1;transform:scale(.9) rotate(50deg)}56%,100%{opacity:0;transform:scale(0) rotate(90deg)}}
+@keyframes lecken{0%,14%{transform:none}24%{transform:translate(-3.2px,-1.6px)}36%{transform:translate(0,.8px)}48%{transform:translate(3.2px,-1.6px)}60%,100%{transform:none}}
+@keyframes wiegen{0%,10%,68%,100%{transform:none}24%{transform:rotate(-5deg)}48%{transform:rotate(5deg)}}
+@keyframes pochen{0%,10%{transform:scale(.3)}18%{transform:scale(1.35)}26%{transform:scale(1)}36%{transform:scale(1.35)}44%{transform:scale(1)}54%{transform:scale(1.35)}62%,100%{transform:scale(1)}}
+@keyframes schwaermen{0%,10%,68%,100%{transform:none}18%,36%,54%{transform:scale(1.05)}26%,44%{transform:scale(.99)}}
+@keyframes huepfen{0%,8%,68%,100%{transform:none}14%{transform:scale(1.13,.86)}24%{transform:translateY(-7px) scale(.94,1.07) rotate(-6deg)}34%{transform:scale(1.13,.86)}46%{transform:translateY(-8px) scale(.94,1.07) rotate(7deg)}56%{transform:scale(1.1,.9)}62%{transform:scale(.98,1.03)}}
+/* Wartezeiten: jede Runde beginnt und endet in Ruhe, ohne Bewegung bleibt ein Standbild */
+.wartet{display:block;width:100%;height:auto;overflow:visible}
+.wartet *{transform-box:view-box}
+.wartet .rumpf{transform-origin:18px 31px}
+.wartet .augen{transform-origin:18px 19.4px}
+.wartet.denken .blick{transform:translate(.75px,-.8px)}
+.wartet.ruehren .blick,.wartet.schreiben .blick{transform:translate(0,.9px)}
+.wartet .einfall:not(.n1),.wartet .rein,.wartet .wach,.wartet .vorher,.wartet .zzz.s3{opacity:0}
+.wartet .zzz{transform-origin:29px 13.5px}
+.wartet .rein{transform-origin:6px 23.5px}
+.wartet .p1{transform-origin:28.4px 12.6px}.wartet .p2{transform-origin:30px 9.4px}.wartet .p3{transform-origin:31px 7px}
+.wartet .loeffel{transform-origin:30.5px 16.5px}
+.wartet .atem{transform-origin:18px 24.7px}
+.wartet .zeile{stroke-dasharray:10 20}
+@media (prefers-reduced-motion:no-preference){
+  .wartet.umschauen *{animation:4.4s ease-in-out infinite}
+  .wartet.denken *,.wartet.ruehren *,.wartet.schreiben *{animation:4.8s ease-in-out infinite}
+  .wartet.einnicken *{animation:6s ease-in-out infinite}
+  .wartet.fertig *{animation:2.4s ease-out infinite}
+  .wartet.umschauen .rumpf{animation-name:u-rumpf}.wartet.umschauen .blick{animation-name:u-blick}.wartet.umschauen .augen{animation-name:u-blinzeln}.wartet.umschauen .brauen{animation-name:u-brauen}
+  .wartet.denken .rumpf{animation-name:d-rumpf}.wartet.denken .blick{animation-name:d-blick}.wartet.denken .augen{animation-name:d-blinzeln}.wartet.denken .grummel{animation-name:d-grummel}
+  .wartet.denken .p1{animation-name:d-p1}.wartet.denken .p2{animation-name:d-p2}.wartet.denken .p3{animation-name:d-p3}
+  .wartet.denken .n1{animation-name:d-n1}.wartet.denken .n2{animation-name:d-n2}.wartet.denken .n3{animation-name:d-n3}
+  .wartet.ruehren .rumpf{animation:r-rumpf 1.6s ease-in-out infinite}.wartet.ruehren .blick{animation:r-blick 1.6s ease-in-out infinite}.wartet.ruehren .loeffel{animation:r-loeffel 1.6s ease-in-out infinite}
+  .wartet.ruehren .rein{animation-name:r-rein;animation-timing-function:linear}.wartet.ruehren .n2{animation-delay:1.6s}.wartet.ruehren .n3{animation-delay:3.2s}
+  .wartet.ruehren .dunst{animation:r-dunst 2.4s ease-in-out infinite}.wartet.ruehren .spaet{animation-delay:1.2s}
+  .wartet.schreiben .rumpf{animation-name:s-rumpf}.wartet.schreiben .blick{animation-name:s-blick}.wartet.schreiben .stift{animation:s-stift 4.8s linear infinite}
+  .wartet.schreiben .z1{animation:s-z1 4.8s linear infinite}.wartet.schreiben .z2{animation:s-z2 4.8s linear infinite}.wartet.schreiben .z3{animation:s-z3 4.8s linear infinite}
+  .wartet.einnicken .rumpf{animation-name:e-rumpf}.wartet.einnicken .schlaf{animation-name:e-schlaf;animation-timing-function:step-end}.wartet.einnicken .wach{animation-name:e-wach;animation-timing-function:step-end}
+  .wartet.einnicken .wach .blick{animation-name:e-blick}.wartet.einnicken .atem{animation:e-atem 1.5s ease-in-out infinite}
+  .wartet.einnicken .zzz{animation-name:e-z1}.wartet.einnicken .s2{animation-name:e-z2}.wartet.einnicken .s3{animation-name:e-z3}
+  .wartet.fertig .rumpf{animation-name:i-rumpf}.wartet.fertig .vorher{animation-name:i-vorher;animation-timing-function:step-end}.wartet.fertig .nachher{animation-name:i-nachher;animation-timing-function:step-end}
+}
+@keyframes u-rumpf{0%,6%,94%,100%{transform:none}16%,40%{transform:translateX(-1.4px) rotate(-8deg)}54%,80%{transform:translateX(1.4px) rotate(8deg)}}
+@keyframes u-blick{0%,4%,95%,100%{transform:none}12%,41%{transform:translate(-1px,-.1px)}50%,82%{transform:translate(1px,-.1px)}}
+@keyframes u-blinzeln{0%,26%,31%,64%,69%,100%{transform:none}28.5%,66.5%{transform:scaleY(.08)}}
+@keyframes u-brauen{0%,10%,45%,90%,100%{transform:none}18%,38%,56%,78%{transform:translateY(-.8px)}}
+@keyframes d-rumpf{0%,100%{transform:none}25%,60%{transform:rotate(-6deg)}80%{transform:rotate(-3deg)}}
+@keyframes d-blick{0%,100%{transform:none}8%,38%{transform:translate(.8px,-.85px)}48%,62%{transform:translate(-.75px,-.85px)}72%,92%{transform:translate(.8px,-.85px)}}
+@keyframes d-blinzeln{0%,42%,46%,100%{transform:none}44%{transform:scaleY(.08)}}
+@keyframes d-grummel{0%,30%,66%,100%{transform:none}38%,54%{transform:translateX(-1.6px)}}
+@keyframes d-p1{0%,3%{transform:scale(0)}8%,94%{transform:none}98%,100%{transform:scale(0)}}
+@keyframes d-p2{0%,8%{transform:scale(0)}13%,92%{transform:none}96%,100%{transform:scale(0)}}
+@keyframes d-p3{0%,13%{transform:scale(0)}19%{transform:scale(1.08)}23%,88%{transform:none}94%,100%{transform:scale(0)}}
+@keyframes d-n1{0%,40%{opacity:1}43%,100%{opacity:0}}
+@keyframes d-n2{0%,40%{opacity:0}43%,63%{opacity:1}66%,100%{opacity:0}}
+@keyframes d-n3{0%,63%{opacity:0}66%,100%{opacity:1}}
+@keyframes r-rumpf{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes r-blick{0%,100%{transform:translate(-.7px,.9px)}50%{transform:translate(.8px,.9px)}}
+@keyframes r-loeffel{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-15deg)}}
+@keyframes r-rein{0%{opacity:0;transform:translate(-5px,-14px) rotate(-50deg)}4%{opacity:1}10%{opacity:1;transform:translate(-1px,-19px) rotate(-10deg)}15%{transform:translate(3px,-14px) rotate(20deg)}25%{opacity:1;transform:translate(7px,9px) rotate(60deg)}26%,100%{opacity:0;transform:translate(7px,9px)}}
+@keyframes r-dunst{0%{opacity:0;transform:translateY(3px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes s-rumpf{0%,100%{transform:none}12%,38%{transform:rotate(4deg)}45%,62%{transform:rotate(-1deg)}70%,88%{transform:rotate(4deg)}}
+@keyframes s-blick{0%,100%{transform:translate(-.8px,.8px)}27%{transform:translate(.8px,.8px)}32%{transform:translate(-.8px,.95px)}52%{transform:translate(.4px,.95px)}57%{transform:translate(-.8px,1px)}82%{transform:translate(.6px,1px)}}
+@keyframes s-stift{0%{transform:none}4%{transform:translate(2px,-.4px)}8%{transform:translate(4px,.3px)}12%{transform:translate(6px,-.4px)}16%{transform:translate(8px,.3px)}20%{transform:translate(9.5px,-.4px)}26%{transform:translate(12px,0)}31%{transform:translate(0,2.4px)}38%{transform:translate(3px,2px)}44%{transform:translate(5.5px,2.7px)}51%{transform:translate(8px,2.4px)}56%{transform:translate(0,4.8px)}64%{transform:translate(3.5px,4.4px)}72%{transform:translate(7px,5.1px)}81%{transform:translate(10px,4.8px)}90%{transform:translate(12px,1px)}100%{transform:none}}
+@keyframes s-z1{0%{stroke-dashoffset:10.5;opacity:1}26%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes s-z2{0%,31%{stroke-dashoffset:10.5;opacity:1}51%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes s-z3{0%,56%{stroke-dashoffset:10.5;opacity:1}81%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes e-rumpf{0%{transform:none}22%{transform:rotate(7deg)}28%{transform:rotate(5deg)}60%{transform:rotate(15deg)}72%{transform:rotate(17deg)}75%{transform:translateY(-4px) rotate(-4deg)}79%{transform:scale(1.05,.95)}83%,100%{transform:none}}
+@keyframes e-schlaf{0%{opacity:1}73%,100%{opacity:0}}
+@keyframes e-wach{0%{opacity:0}73%,100%{opacity:1}}
+@keyframes e-blick{0%,81%{transform:none}84%,88%{transform:translateX(-1px)}91%,95%{transform:translateX(1px)}100%{transform:none}}
+@keyframes e-atem{0%,100%{transform:none}50%{transform:scale(1.35)}}
+@keyframes e-z1{0%,10%{opacity:0;transform:scale(.4)}18%{opacity:1}36%,100%{opacity:0;transform:translate(6px,-14px) scale(1.5)}}
+@keyframes e-z2{0%,26%{opacity:0;transform:scale(.4)}34%{opacity:1}52%,100%{opacity:0;transform:translate(6px,-14px) scale(1.5)}}
+@keyframes e-z3{0%,42%{opacity:0;transform:scale(.4)}50%{opacity:1}68%,100%{opacity:0;transform:translate(6px,-14px) scale(1.5)}}
+@keyframes i-rumpf{0%,12%{transform:none}18%{transform:scale(1.1,.88)}30%{transform:translateY(-7px) scale(.95,1.06)}42%{transform:scale(1.08,.92)}50%,100%{transform:none}}
+@keyframes i-vorher{0%{opacity:1}18%,100%{opacity:0}}
+@keyframes i-nachher{0%{opacity:0}18%,100%{opacity:1}}
+
+
+/* Nur bei der Dolde: Zuprosten, Schaum ablecken, Einschenken, Kronkorken springt ab */
+.dolde .schaumweg{opacity:0}
+.dolde .prostkrug{transform-origin:29px 30px}
+.dolde .klirr{opacity:0;transform-origin:33px 17px}
+.wartet .bier{transform-origin:34px 36px}
+.wartet .strahl{transform-origin:34px 12px}
+.wartet .flasche{transform-origin:34px 12px}
+.wartet.einschenken .blick{transform:translate(.9px,.7px)}
+.wartet .korken{transform:translate(3px,-7px) rotate(24deg);transform-origin:33px 13px}
+.wartet .spritz{transform-origin:33px 14px}
+@media (prefers-reduced-motion:no-preference){
+  .spielt :is(.prostkrug,.klirr,.schaumweg){animation:2.8s ease-in-out var(--w) 2}
+  .prosten .leib{animation-name:prosten}.spielt .prostkrug{animation-name:prostkrug}.spielt .klirr{animation-name:klirr}
+  .spielt .schaumweg{animation-name:schaumweg}
+  .wartet.einschenken *{animation:5.2s ease-in-out infinite}
+  .wartet.einschenken .rumpf{animation-name:g-rumpf}.wartet.einschenken .augen{animation-name:u-blinzeln}.wartet.einschenken .blick{animation-name:g-blick}
+  .wartet.einschenken .flasche{animation-name:g-flasche}.wartet.einschenken .strahl{animation-name:g-strahl}.wartet.einschenken .bier{animation-name:g-bier}.wartet.einschenken .krone{animation-name:g-krone}
+  .wartet.fertig .korken{animation-name:f-korken}.wartet.fertig .spritz{animation-name:f-spritz}
+}
+@keyframes prosten{0%,8%,68%,100%{transform:none}20%{transform:rotate(-6deg)}34%{transform:rotate(6deg) scale(1.03)}42%{transform:rotate(3deg)}56%{transform:rotate(5deg)}}
+@keyframes prostkrug{0%,10%{transform:translate(2px,5px)}20%{transform:translate(1px,1px) rotate(-8deg)}34%{transform:translate(2px,-9px) rotate(14deg)}40%{transform:translate(1px,-8px) rotate(6deg)}56%{transform:translate(1px,-8px) rotate(9deg)}66%,100%{transform:translate(0,0)}}
+@keyframes klirr{0%,32%{opacity:0;transform:scale(.3)}38%{opacity:1;transform:scale(1)}50%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes schaumweg{0%,9%{opacity:0}10%,34%{opacity:1}52%{opacity:.5}60%,100%{opacity:0}}
+@keyframes g-rumpf{0%,100%{transform:none}14%,58%{transform:rotate(5deg)}72%{transform:rotate(-2deg)}84%{transform:scale(1.03,.98)}}
+@keyframes g-blick{0%,100%{transform:none}10%{transform:translate(.9px,-.5px)}24%,60%{transform:translate(.9px,.9px)}76%,90%{transform:translate(.9px,.3px)}}
+@keyframes g-flasche{0%{opacity:0;transform:translate(3px,-6px) rotate(60deg)}8%{opacity:1;transform:rotate(30deg)}13%,58%{opacity:1;transform:none}68%{opacity:1;transform:rotate(35deg)}76%,100%{opacity:0;transform:translate(3px,-6px) rotate(60deg)}}
+@keyframes g-strahl{0%,12%{opacity:0;transform:scaleY(0)}13%{opacity:1;transform:scaleY(0)}18%,57%{opacity:1;transform:none}61%,100%{opacity:0;transform:none}}
+@keyframes g-bier{0%,17%{opacity:1;transform:scaleY(.02)}60%,92%{opacity:1;transform:none}98%{opacity:0;transform:none}99%,100%{opacity:0;transform:scaleY(.02)}}
+@keyframes g-krone{0%,17%{opacity:0;transform:translateY(12px)}22%{opacity:1}60%{opacity:1;transform:translateY(.6px)}70%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes f-korken{0%{opacity:0;transform:translateY(-3px)}6%,15%{opacity:1;transform:none}17%{transform:translateY(-1px)}40%{opacity:1;transform:translate(3px,-15px) rotate(300deg)}62%{opacity:1;transform:translate(6px,-4px) rotate(520deg)}72%,100%{opacity:0;transform:translate(7px,8px) rotate(640deg)}}
+@keyframes f-spritz{0%,16%{opacity:0;transform:scale(.2)}24%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:none}82%,100%{opacity:0;transform:scale(.8)}}

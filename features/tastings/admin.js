@@ -30,17 +30,20 @@ let D = null; // {v, proben, teilnehmer, bewertungen, vorschlaege}
 
 async function detailLaden(){
   if(!isBM()){ stopTimer(); main().innerHTML = `<p class="empty">Diese Ansicht ist nur für angemeldete Braumeister.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
-  const [v, pr, tn, vs, gb] = await Promise.all([
+  const [v, pr, tn, vs, gb, dl] = await Promise.all([
     sb.from("verkostungen").select("*").eq("id", detailId).maybeSingle(),
     sb.from("proben").select("id,nummer,bier_id,zusammenfassung,biere(id,name,brauerei,eigen,alkohol,stil_id,sud_id,bild_kronkorken,bild_flasche,bierstile(name))").eq("verkostung_id", detailId).order("nummer"),
     sb.from("teilnehmer").select("id,name,angelegt").eq("verkostung_id", detailId).order("angelegt"),
     sb.from("vorschlaege").select("*").eq("verkostung_id", detailId).order("angelegt"),
     sb.from("verkostung_bilder").select("id,pfad,teilnehmer_id,bildunterschrift,aufgenommen,angelegt").eq("verkostung_id", detailId).order("angelegt"),
+    // Eigene Abfrage: fehlt schema/21 noch, bleibt nur die Dolde weg, nicht die Teilnehmerliste
+    sb.from("teilnehmer").select("id,dolden(id,profil)").eq("verkostung_id", detailId),
   ]);
   if(v.error || !v.data){ stopTimer(); main().innerHTML = `<p class="empty">${v.error?esc(fehlertext(v.error)):"Diese Verkostung gibt es nicht (mehr)."}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
   const ids = (pr.data||[]).map(p=>p.id);
   const bw = ids.length ? await sb.from("bewertungen").select("*").in("probe_id", ids) : {data: []};
-  D = {v: v.data, proben: (pr.data||[]).map(p=>({...p, bier: {...p.biere, stil: p.biere?.bierstile?.name}})), teilnehmer: tn.data||[], bewertungen: bw.data||[], vorschlaege: vs.data||[], galerie: gb.data||[]};
+  D = {v: v.data, proben: (pr.data||[]).map(p=>({...p, bier: {...p.biere, stil: p.biere?.bierstile?.name}})), teilnehmer: tn.data||[], bewertungen: bw.data||[], vorschlaege: vs.data||[], galerie: gb.data||[],
+    dolden: new Map((dl.data||[]).filter(t => t.dolden).map(t => [t.id, t.dolden]))};
   detailZeigen();
   if(D.v.status === "laeuft") { if(!timer) startTimer(() => { if(!(galerieM && galerieM.beschaeftigt())) detailLaden(); }); } else stopTimer();
 }
@@ -176,7 +179,8 @@ function detailZeigen(){
     <h4 class="sub">Galerie (${D.galerie.length})</h4><p class="hint">Nur für Braumeister und Admin sichtbar.</p>
     <div id="galerieBox"></div>`);
   if(teilnehmer.length) h += sec("Teilnehmer", `<div class="tn">${teilnehmer.map(t=>{const n=bewertungen.filter(b=>b.teilnehmer_id===t.id).length;
-    return `<span class="tag tn-tag">${esc(t.name)} · ${n} von ${proben.length} bewertet${isAdmin()?`<button type="button" class="tn-x" data-tn-del="${esc(t.id)}" aria-label="${esc(t.name)} entfernen">✕</button>`:""}</span>`;}).join("")}</div>`);
+    const dolde = D.dolden.get(t.id);
+    return `<span class="tag tn-tag">${dolde?`<button type="button" class="tn-dolde" data-dolde-del="${esc(t.id)}" aria-label="Dolde von ${esc(t.name)} löschen">${Dolden.dolde(dolde.profil)}</button>`:""}${esc(t.name)} · ${n} von ${proben.length} bewertet${isAdmin()?`<button type="button" class="tn-x" data-tn-del="${esc(t.id)}" aria-label="${esc(t.name)} entfernen">✕</button>`:""}</span>`;}).join("")}</div>`);
   main().innerHTML = h;
 
   const setStatus = async s => { const {error} = await sb.from("verkostungen").update({status: s}).eq("id", v.id); if(error){ toast(fehlertext(error)); return; } toast({laeuft:"Verkostung läuft",abgeschlossen:"Abgeschlossen – Ergebnis ist aufgedeckt",vorbereitung:"Zurück in Vorbereitung"}[s]);
@@ -224,6 +228,14 @@ function detailZeigen(){
       if(error){ toast(fehlertext(error)); return; }
       const rest = D.proben.filter(x=>x.id!==p.id);
       await neuNummerieren(rest); toast("Herausgenommen"); detailLaden();
+    }, true);
+  });
+  main().querySelectorAll("[data-dolde-del]").forEach(b => b.onclick = () => {
+    const t = teilnehmer.find(x=>x.id===b.dataset.doldeDel);
+    bestaetigen(`Dolde von ${t.name} löschen?`, `Sie verschwindet auch bei allen anderen Verkostungen. Die Bewertungen bleiben, und ${t.name} kann sich eine neue bauen.`, "Dolde löschen", async () => {
+      const {error} = await sb.from("dolden").delete().eq("id", D.dolden.get(t.id).id);
+      if(error){ toast(fehlertext(error)); return; }
+      toast("Dolde gelöscht"); detailLaden();
     }, true);
   });
   main().querySelectorAll("[data-tn-del]").forEach(b => b.onclick = () => {

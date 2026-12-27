@@ -33,6 +33,7 @@ Die Skripte teilen sich den globalen Gültigkeitsbereich der Seite und werden in
 |-------|--------|
 | `common.js` | Konstanten (Merkmale, Schlagworte), Adress-Parameter, Helfer, Rangliste |
 | `form.js` | Bewertungsbogen (`bogenZeigen`) – von Gästen und vom Admin genutzt |
+| `dolden.js` | Hopfendolden der Gäste: wiederfinden, auswählen, Tisch |
 | `guest.js` | Gäste-Ansicht `?v=` |
 | `overview.js` | Übersicht ohne Parameter |
 | `results.js` | Ergebnisseite `?e=` |
@@ -53,6 +54,22 @@ QR-Codes erzeugt `lib/qr.js` im Browser – ohne fremden Dienst.
 - **Bierbilder**: je Bier optional *Kronkorken* (rund zugeschnitten) und *Flasche* (hochkant). Seit 07.11.2026 teilt ein eigenes Bier mit seinem verknüpften Sud dieselben Kronkorken-/Flaschen-Dateien (Auswahl des Suds übernimmt fehlende Bilder; Speichern zieht den Sud mit). In Listen, Liga und Podest wird nur die Kronkorken-Form gezeigt: ein vorhandenes Kronkorken-Bild, sonst ersatzweise das Flaschenbild, in Kronkorken-Form zugeschnitten (gezackter Kreis); gibt es keins, zeichnet `lib/bilder.js` einen Platzhalter-Kronkorken in der typischen Farbe des Bierstils. In den aufgeklappten Bierdetails (Ergebnisseite, Liga, Admin-Probendetail) zeigt `Bilder.bierFotos` zusätzlich beide hochgeladenen Fotos größer nebeneinander, wenn vorhanden. Öffentlich sichtbar.
 - **Löschen**: Braumeister können jedes Galerie-Foto löschen (✕ in der Galerie). Teilnehmer können, solange die Verkostung nicht abgeschlossen ist, ihr zuletzt hochgeladenes Foto selbst wieder entfernen (Link „Zuletzt hochgeladenes Foto entfernen“) – über die Edge Function `galerie-loeschen` (gleiche Code/Schlüssel-Prüfung wie beim Hochladen, kein Foto-Picker, immer nur das jüngste eigene Foto). Beim Löschen einer Verkostung gehen Titelbild und Galerie mit.
 - Speicher: Titelbild/Bierbilder im öffentlich lesbaren Bucket `bilder` (Pfade `verkostungen/<id>/titel-…jpg`, `biere/<id>/kronkorken-…jpg`); Teilnehmer-Galerie im **privaten** Bucket `verkostung-galerie` (Pfade `verkostungen/<id>/galerie/<uuid>-…jpg`), lesbar nur für Braumeister/Admin per RLS-Policy. Zu jedem Bild gibt es `…_t.jpg` als Vorschau. Schema: `schema/04_images.sql` (öffentlicher Bucket), `schema/09_galerie_privater_bucket.sql` (privater Bucket + `vk_laden`/`vk_ergebnis` ohne Galerie-Pfade).
+
+## Hopfendolden (seit 27.12.2026)
+
+Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `lib/dolden.js`, der Ablauf in `dolden.js`.
+
+- **Wiederfinden ohne Konto:** Dasselbe Handy kennt seine Dolde noch (`kb_dolde` im Browser) und setzt sie beim Beitreten von
+  selbst an den Tisch. Weil Safari den Browser-Speicher nach längerer Pause löschen kann, sucht die Seite sonst nach dem
+  Rufnamen (erstes Wort, „Niels“ findet „Niels F.“) und fragt „Bist du das?“. Der Name genügt bewusst als Ausweis: Es geht
+  nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
+- **Neu dabei:** erst beitreten, dann liegt eine gewürfelte Dolde im Baukasten. Man kann das Blatt auch einfach schließen.
+- **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Wer alle Biere bewertet
+  hat, hält einen Bierkrug.
+- **Grenze:** Fremde Dolden stehen nie an einer Note oder einem Kommentar, denn wer was vergeben hat, sehen nur Braumeister.
+- **Braumeister** sehen die Dolden in der Verwaltung unter „Teilnehmer“ und löschen eine durch Antippen.
+- **Datenbank:** Tabelle `dolden`, Spalte `teilnehmer.dolde_id`, Funktionen `vk_tisch`, `vk_dolde_suchen`, `vk_dolde_setzen`
+  (`schema/21_dolden.sql`). Fehlen sie, läuft die Verkostung ohne Dolden weiter.
 
 ## Datenbank in Kürze
 
