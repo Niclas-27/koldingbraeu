@@ -1,6 +1,7 @@
 -- Gruppenbild auf der Ergebnisseite: wer war dabei, mit welcher Hopfendolde (29.12.2026)
 --
 -- Nur hinzufügend: eine neue Funktion. Kann vor dem Veröffentlichen laufen; ohne sie zeigt die Ergebnisseite nur die Namen.
+-- Ausgeführt am 29.12.2026 (Migration „runde“).
 -- Öffentlich wie vk_ergebnis (die Namen stehen dort schon), nur für abgeschlossene Verkostungen. Bewusst ohne
 -- Verbindung zu Noten oder Kommentaren.
 
