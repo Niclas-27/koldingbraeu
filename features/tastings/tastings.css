@@ -582,6 +582,19 @@ button.dolden-tisch{cursor:pointer}
 .dolden-wahl button:disabled{opacity:.5;cursor:default}
 .dolden-wahl svg{height:100px;width:auto}
 .dolden-wahl small{color:var(--muted)}
+/* Willkommenskarte nach dem Beitreten (willkommen() in dolden.js). Die Dolde ragt oben über die Karte hinaus. */
+.willkommen{position:fixed;z-index:30;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:min(400px,calc(100vw - 32px));display:flex;align-items:center;gap:26px;padding:14px 18px 14px 16px;border:1.5px solid var(--amber);border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
+.willkommen .dolde{--w:.5s;flex:none;height:92px;width:82px;margin-top:-38px}
+.willkommen span{min-width:0}
+.willkommen b{display:block;font-family:var(--font-display);font-size:1.3rem;font-weight:800;font-stretch:80%;line-height:1.15;overflow-wrap:anywhere}
+.willkommen small{display:block;margin-top:3px;color:var(--muted);font-size:.9rem;line-height:1.35}
+.willkommen.geht{opacity:0;transition:opacity .25s}
+body:has(#sheet:not([hidden])) .willkommen{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .willkommen{animation:wk-rein .55s cubic-bezier(.3,1.35,.5,1)}
+  .willkommen.geht{transform:translate(-50%,120%);transition:transform .28s ease-in,opacity .28s}
+  @keyframes wk-rein{0%{transform:translate(-50%,160%)}100%{transform:translateX(-50%)}}
+}
 @media (prefers-reduced-motion:no-preference){
   .dt-platz.neu .dolde{animation:dt-huepf .7s cubic-bezier(.3,1.4,.5,1)}
   @keyframes dt-huepf{0%{transform:translateY(40px)}55%{transform:translateY(-14px)}100%{transform:none}}

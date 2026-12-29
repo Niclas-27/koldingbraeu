@@ -64,6 +64,8 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Rufnamen (erstes Wort, „Niels“ findet „Niels F.“) und fragt „Bist du das?“. Der Name genügt bewusst als Ausweis: Es geht
   nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
 - **Neu dabei:** erst beitreten, dann liegt eine gewürfelte Dolde im Baukasten. Man kann das Blatt auch einfach schließen.
+- **Willkommen:** Nach dem Beitreten kommt unten kurz eine Karte ins Bild, die eigene Dolde macht darin eine zufällige Geste
+  (`willkommen`), und zwar erst, wenn feststeht, welche Dolde es ist. Antippen schließt sie.
 - **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als
   Gruppenbild (`gruppeHtml`): ein Brett, bei 7, 16 und 34 Leuten kommt je eine Reihe dazu, die eigene Dolde steht vorn in der
   Mitte. Bis sechs Leute stehen die Namen darunter und wer alle Biere bewertet hat, hält einen Bierkrug; darüber ein Satz.
