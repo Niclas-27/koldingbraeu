@@ -115,6 +115,7 @@ body.ns-flunkern .duftflasche path{stroke:var(--ink);stroke-width:1.5}
 .ns-leiste small{display:block;color:var(--muted);font-size:.85rem}
 .ns-leiste .btn{min-height:44px;white-space:normal;text-align:center}
 body:has(.ns-leiste:not([hidden])) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.ns-knoepfe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .ns-spiele{border-top:2px solid var(--ink)}
 .ns-spiele a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .ns-spiele a:hover{background:var(--surface)}

@@ -13,15 +13,18 @@ function leisteZeichnen(x, neuLaden){
   const el = $("#leiste"), text = weiterText(x), zaehlt = FERTIG_ZAEHLT.includes(x.spiel.phase), fertig = x.leute.filter(l => l.fertig).length;
   el.hidden = !x.leitung || !text || (x.spiel.phase === "vorbereitung" && ansicht === "spiel");
   if(el.hidden){ leisteHtml = ""; return; }
-  const h = `<span><b>Spielleitung</b><small>${zaehlt ? `${fertig} von ${x.leute.length} fertig` : x.spiel.phase === "offen" ? mehrzahl(x.leute.length, "Nase dabei", "Nasen dabei") : PHASEN[x.spiel.phase]}</small></span><button class="btn primary" id="weiterBtn">${text}</button>`;
+  const letzterRang = x.spiel.phase === "rang" && x.spiel.runde >= x.spiel.runden;   // hier ist das Finale freiwillig
+  const h = `<span><b>Spielleitung</b><small>${zaehlt ? `${fertig} von ${x.leute.length} fertig` : x.spiel.phase === "offen" ? mehrzahl(x.leute.length, "Nase dabei", "Nasen dabei") : PHASEN[x.spiel.phase]}</small></span><span class="ns-knoepfe">${letzterRang ? `<button class="btn" id="schlussBtn">Siegerehrung</button>` : ""}<button class="btn primary" id="weiterBtn">${text}</button></span>`;
   if(h !== leisteHtml) el.innerHTML = leisteHtml = h;
+  const schalten = async funktion => {
+    el.querySelectorAll("button").forEach(b => b.disabled = true);
+    const {error} = await rpc(funktion, {p_code: x.code || code, p_stand: x.spiel.stand});
+    if(error) toast(fehlertext(error));
+    leisteHtml = ""; await neuLaden();
+  };
+  if(letzterRang) $("#schlussBtn").onclick = () => bestaetigen("Ohne Flunker-Finale aufhören?", "Dann kommt gleich die Siegerehrung, und die letzten zwei Fläschchen bleiben ungelöst.", "Ja, Siegerehrung", () => schalten("nase_ohne_finale"), false);
   $("#weiterBtn").onclick = () => {
-    const weiter = async () => {
-      const b = $("#weiterBtn"); if(b) b.disabled = true;
-      const {error} = await rpc("nase_weiter", {p_code: x.code || code, p_stand: x.spiel.stand});
-      if(error) toast(fehlertext(error));
-      leisteHtml = ""; await neuLaden();
-    };
+    const weiter = () => schalten("nase_weiter");
     if(zaehlt && fertig < x.leute.length) bestaetigen("Schon weiter?", `Erst ${fertig} von ${x.leute.length} sind fertig. Was noch fehlt, zählt dann null Punkte.`, "Ja, weiter", weiter, false);
     else weiter();
   };
@@ -47,8 +50,9 @@ function neuesSpiel(){
   sheet("Neues Nasenspiel", `<form id="nsForm" class="stack" novalidate>
       <label class="f" for="ns_titel">Titel<input id="ns_titel" maxlength="100" value="Nase des Abends"></label>
       <fieldset><legend>Wie lang?</legend>
-        <label class="check"><input type="radio" name="lang" value="0" checked><span><b>Kurz: 8 Fläschchen</b><br><span class="hint">Eine Runde mit sechs, dann zwei im Flunker-Finale</span></span></label>
-        <label class="check"><input type="radio" name="lang" value="1"><span><b>Lang: alle 12 Fläschchen</b><br><span class="hint">Zwei Runden mit je fünf, dann zwei im Flunker-Finale</span></span></label></fieldset>
+        <label class="check"><input type="radio" name="lang" value="0" checked><span><b>Kurz: 8 Fläschchen</b><br><span class="hint">Eine Runde mit sechs, zwei fürs Flunker-Finale</span></span></label>
+        <label class="check"><input type="radio" name="lang" value="1"><span><b>Lang: alle 12 Fläschchen</b><br><span class="hint">Zwei Runden mit je fünf, zwei fürs Flunker-Finale</span></span></label></fieldset>
+      <p class="hint">Ob ihr das Flunker-Finale spielt, entscheidest du nach der letzten Rangliste.</p>
       <p class="hint">Welcher Duft welchen Buchstaben bekommt, wird jedes Mal neu ausgelost.</p>
       <span class="err" id="nsErr" role="alert"></span></form>`,
     `<button class="btn" id="nsAb">Abbrechen</button><button class="btn primary" id="nsOk" form="nsForm" type="submit">Anlegen</button>`);
