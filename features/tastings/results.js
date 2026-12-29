@@ -2,7 +2,7 @@
 "use strict";
 async function ergebnisLaden(){
   stopTimer();
-  const [{data, error}] = await Promise.all([sb.rpc("vk_ergebnis", {p_id: ergebnisId}), eigeneNachholen(ergebnisId)]);
+  const [{data, error}] = await Promise.all([sb.rpc("vk_ergebnis", {p_id: ergebnisId}), eigeneNachholen(ergebnisId), rundeLaden(ergebnisId)]);
   if(error){ main().innerHTML = `<p><a class="back" href="verkostung.html">← Alle Verkostungen</a></p><p class="empty">${esc(fehlertext(error))}</p>`; return; }
   const v = data.verkostung, proben = rangfolge(data.proben);
   // Eigene Noten (nur auf dem Gerät des Gastes: eigeneMerken/eigeneNachholen in common.js)
@@ -25,11 +25,13 @@ async function ergebnisLaden(){
   const bild = p => v.blind ? `<span class="bb-nr">${Bilder.bier(p)}<span class="probe-nr" title="Probe ${probeKz(p.nummer)}" aria-label="Probe ${probeKz(p.nummer)}">${probeKz(p.nummer)}</span></span>` : Bilder.bier(p);
 
   // Einzelnoten (seit 22.12.2026): je Gast ein Kronkorken über seiner Note, alle Noten 0–10 beschriftet, eigene markiert.
+  // Kennt dieses Gerät die eigene Dolde, sitzt sie auf dem Stapel der eigenen Note (nur hier zu sehen).
+  const ichDolde = Dolden.gemerkt();
   const noten = p => {
     const zahl = Array.from({length:11}, (_,i) => p.noten.filter(n => n === i).length), max = Math.max(...zahl), du = meine[p.bier_id];
-    return `<div class="stapel" role="img" aria-label="Einzelnoten: ${zahl.map((n,i) => n ? `${n}-mal ${i}` : "").filter(Boolean).join(", ")}">${zahl.map((n,i) =>
-        `<div class="${n?"hat":""}${i===du?" du":""}">${n?notenStapel(n, max):""}<span class="z"><b>${i}</b></span></div>`).join("")}</div>
-      <p class="stapel-legende"><span>Ø <b class="num">${note(p.schnitt)}</b></span>${du!=null?`<span><i></i>deine Note <b class="num">${esc(du)}</b></span>`:""}</p>`;
+    return `<div class="stapel${du!=null&&ichDolde?" mit-dolde":""}" role="img" aria-label="Einzelnoten: ${zahl.map((n,i) => n ? `${n}-mal ${i}` : "").filter(Boolean).join(", ")}">${zahl.map((n,i) =>
+        `<div class="${n?"hat":""}${i===du?" du":""}">${i===du&&ichDolde?Dolden.dolde({...ichDolde.profil, krug: false}):""}${n?notenStapel(n, max):""}<span class="z"><b>${i}</b></span></div>`).join("")}</div>
+      <p class="stapel-legende"><span>Ø <b class="num">${note(p.schnitt)}</b></span>${du!=null?`<span>${ichDolde?"":"<i></i>"}deine Note <b class="num">${esc(du)}</b></span>`:""}</p>`;
   };
   // Geschmackskarte (seit 13.11.2026): je Gast ein Punkt (p.kreis = [[suesse, bitter], …], schema/16), Kreuz = Schnitt.
   // Ohne p.kreis (Datenbank noch nicht erweitert) bleibt nur der Schnitt aus merkmale.
@@ -95,6 +97,7 @@ async function ergebnisLaden(){
   let h = `<p><a class="back" href="verkostung.html">← Alle Verkostungen</a></p>
     <div class="vk-head"><div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort, proben.length+" Biere", v.blind?"blind verkostet":""].filter(Boolean).join(" · "))}</p>
+      ${runde?`<button type="button" class="dolden-tisch" id="rundeBtn" aria-label="Die Runde: ${runde.length} Leute. Alle mit Namen ansehen">${gruppeHtml(runde)}</button>`:""}
       ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div>
       <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${isBM()?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
@@ -117,6 +120,7 @@ async function ergebnisLaden(){
   main().innerHTML = h;
   Bilder.bierFotosVerdrahten(main());
   nurEinsOffen($("#rangliste"));
+  const rb = $("#rundeBtn"); if(rb) rb.onclick = () => gruppeListe("Die Runde", runde);
   const tb = $("#titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
   // Siegerehrung: direkt nach dem Aufdecken von selbst (Gästeseite und Verwaltung hängen „&ehrung=1“ an), sonst über
   // den Knopf. Der Zusatz verschwindet gleich wieder aus der Adresse, damit ein Neuladen sie nicht wiederholt.

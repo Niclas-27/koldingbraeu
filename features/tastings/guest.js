@@ -61,11 +61,13 @@ function gastZeigen(){
         <label class="f" for="j_name">Wie heißt du?<input id="j_name" maxlength="40" autocomplete="given-name" placeholder="Vorname oder Spitzname" required></label>
         <span class="err" id="joinErr"></span>
         <button class="btn primary" type="submit" id="joinBtn">Mitmachen</button>
-        <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss in der Teilnehmerliste; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deine Dolde wieder." : ""}</p>
+        <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss${tisch ? " mit deiner Dolde" : ""} auf der Ergebnisseite; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deine Dolde wieder." : ""}</p>
       </form>${tischHtml()}`;
   } else if(ich){
-    h += `<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>. <button class="linkbtn" id="notMe">Nicht du?</button></p>`;
-    if(tisch && v.status !== "abgeschlossen") h += `<section class="sec dolden-sec"><h3>Am Tisch</h3>${tischHtml()}<button type="button" class="btn" id="doldeBtn">${meinPlatz()?.profil ? "Deine Dolde ändern" : "Such dir deine Dolde aus"}</button></section>`;
+    const mitDolde = tisch && v.status !== "abgeschlossen", platz = meinPlatz();
+    h += `<div class="ich-zeile">${mitDolde && platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>.${
+      mitDolde ? `<br><button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button> · ` : " "}<button type="button" class="linkbtn" id="notMe">Nicht du?</button></p></div>`;
+    if(mitDolde && tisch.length) h += `<section class="sec"><h3>Am Tisch · ${tisch.length}</h3>${tischHtml()}</section>`;
   }
 
   if(v.status === "vorbereitung"){

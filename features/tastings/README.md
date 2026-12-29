@@ -64,18 +64,25 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Rufnamen (erstes Wort, „Niels“ findet „Niels F.“) und fragt „Bist du das?“. Der Name genügt bewusst als Ausweis: Es geht
   nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
 - **Neu dabei:** erst beitreten, dann liegt eine gewürfelte Dolde im Baukasten. Man kann das Blatt auch einfach schließen.
-- **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Wer alle Biere bewertet
-  hat, hält einen Bierkrug.
+- **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als
+  Gruppenbild (`gruppeHtml`): ein Brett, bei 7, 16 und 34 Leuten kommt je eine Reihe dazu, die eigene Dolde steht vorn in der
+  Mitte. Bis sechs Leute stehen die Namen darunter und wer alle Biere bewertet hat, hält einen Bierkrug; darüber ein Satz.
+  Antippen zeigt alle mit Namen.
+- **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
+- **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
+  Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
+- **Fotos vom Abend:** kleine Dolde neben „von <Name>“, wenn der Name in der Runde eindeutig ist.
+- **Zurückhaltung (Wunsch Niels):** Dolden nur dort, wo ohnehin ein Name steht; klein, still, höchstens einmal groß pro Seite.
 - **Grenze:** Fremde Dolden stehen nie an einer Note oder einem Kommentar, denn wer was vergeben hat, sehen nur Braumeister.
 - **Braumeister** sehen die Dolden in der Verwaltung unter „Teilnehmer“ und löschen eine durch Antippen.
 - **Datenbank:** Tabelle `dolden`, Spalte `teilnehmer.dolde_id`, Funktionen `vk_tisch`, `vk_dolde_suchen`, `vk_dolde_setzen`
-  (`schema/21_dolden.sql`). Fehlen sie, läuft die Verkostung ohne Dolden weiter.
+  (`schema/21_dolden.sql`), `vk_runde` (`schema/22_runde.sql`). Fehlen sie, läuft die Verkostung ohne Dolden weiter.
 
 ## Datenbank in Kürze
 
 Tabellen `verkostungen`, `proben`, `biere`, `bierstile`, `teilnehmer`, `bewertungen`, `vorschlaege`.
 Gäste haben **keinen** Tabellenzugriff, sondern nur die Funktionen `vk_beitreten`, `vk_laden`, `vk_bewerten`,
-`vk_vorschlagen` (mit Code + persönlichem Schlüssel). Öffentlich: `vk_archiv`, `vk_ergebnis`, `vk_angekuendigt`, `liga_daten`.
+`vk_vorschlagen` (mit Code + persönlichem Schlüssel). Öffentlich: `vk_archiv`, `vk_ergebnis`, `vk_runde`, `vk_angekuendigt`, `liga_daten`.
 Nur Admin: `vk_admin_bewerten`, `vk_admin_teilnehmer`, `vk_admin_teilnehmer_loeschen`.
 
 `vk_angekuendigt()` zeigt nicht angemeldeten Besuchern auf der Übersichtsseite anstehende Verkostungen
