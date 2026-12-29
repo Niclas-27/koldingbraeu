@@ -68,35 +68,52 @@ function doldeAmFoto(f){
 }
 const meinPlatz = () => (tisch || []).find(l => l.ich);
 
+/* Willkommenskarte am unteren Rand (seit 29.12.2026): die eigene Dolde macht zweimal eine Geste, dann geht die Karte von
+   selbst. Sie kommt erst, wenn feststeht, welche Dolde es ist, also nach „Bist du das?“ oder dem Baukasten. */
+const WILLKOMMEN_ZUEGE = ["prosten", "huepfen", "zwinkern", "schaum"];
+function willkommen(name, wieder){
+  document.querySelector(".willkommen")?.remove();
+  const g = Dolden.gemerkt(), eigene = g && gleicherName(g.name, name);
+  const zug = WILLKOMMEN_ZUEGE[Math.floor(Math.random() * WILLKOMMEN_ZUEGE.length)];
+  const k = document.createElement("div"); k.className = "willkommen"; k.setAttribute("role", "status");
+  document.body.appendChild(k);
+  k.innerHTML = `${Dolden.dolde(eigene ? g.profil : Dolden.ausName(name), zug)}<span><b>Willkommen, ${esc(name)}!</b><small>${
+    !eigene ? "Schön, dass du dabei bist." : wieder ? "Deine Dolde hat dir den Platz freigehalten." : "Du sitzt jetzt mit am Tisch."}</small></span>`;
+  const weg = () => { clearTimeout(uhr); k.classList.add("geht"); setTimeout(() => k.remove(), 300); };
+  const uhr = setTimeout(weg, 6600);
+  k.onclick = weg;
+}
+
 /* Direkt nach dem Beitreten: dasselbe Handy setzt seine Dolde ohne Nachfrage hin, sonst „Bist du das?“ oder gewürfelt */
 async function doldeMitbringen(name){
-  if(!tisch) return;
+  if(!tisch){ toast("Willkommen, " + name + "!"); return; }
   const bekannt = Dolden.gemerkt();
-  if(bekannt && gleicherName(bekannt.name, name)){ await doldeSetzen({p_schluessel: bekannt.token, p_profil: bekannt.profil}); return; }
+  if(bekannt && gleicherName(bekannt.name, name)){ await doldeSetzen({p_schluessel: bekannt.token, p_profil: bekannt.profil}); willkommen(name, true); return; }
   const {data, error} = await doldeRpc("vk_dolde_suchen", {p_token: gast().token});
-  if(error) return;
-  if(data && data.length) doldeAuswahl(data); else doldeNeu();
+  if(error){ willkommen(name); return; }
+  if(data && data.length) doldeAuswahl(data, name); else doldeNeu(() => willkommen(name));
 }
 async function doldeSetzen(werte){
   const {data, error} = await doldeRpc("vk_dolde_setzen", {p_token: gast().token, ...werte});
   if(error) return fehlertext(error);
   Dolden.merken({token: data.token, name: gast().name || data.name, profil: data.profil});
 }
-function doldeAuswahl(liste){
+function doldeAuswahl(liste, name){
+  let gewaehlt = false;
   sheet("Bist du das?", `<p class="hint">Tippe deine Dolde an, dann sitzt sie wieder mit am Tisch.</p><div class="dolden-wahl">${liste.map(d =>
     `<button type="button" data-dolde="${esc(d.id)}"${d.besetzt ? " disabled" : ""}>${Dolden.dolde(d.profil)}<b>${esc(d.name)}</b>${d.besetzt ? "<small>sitzt schon am Tisch</small>" : ""}</button>`).join("")}</div><span class="err" id="dwErr"></span>`,
-    `<button type="button" class="btn" id="dwNeu">Nein, ich bin neu</button>`);
-  $("#dwNeu").onclick = doldeNeu;
+    `<button type="button" class="btn" id="dwNeu">Nein, ich bin neu</button>`, {onClose: () => willkommen(name, gewaehlt)});
+  $("#dwNeu").onclick = () => doldeNeu(() => willkommen(name));
   $("#sheetBody").querySelectorAll("[data-dolde]").forEach(b => b.onclick = async () => {
     b.disabled = true;
     const fehler = await doldeSetzen({p_dolde: b.dataset.dolde});
     if(fehler){ if(b.isConnected) $("#dwErr").textContent = fehler; return; }
-    closeSheet(true); gastLaden();
+    gewaehlt = true; closeSheet(true); gastLaden();
   });
 }
 const doldeSpeichern = async profil => { const fehler = await doldeSetzen({p_profil: profil}); if(!fehler) gastLaden(); return fehler; };
-function doldeNeu(){
-  Dolden.baukasten({titel: "Deine Hopfendolde", text: "Frisch gewürfelt. Nimm sie so oder bau sie um, ändern geht jederzeit.", profil: Dolden.wuerfeln(), knopf: "Passt!", speichern: doldeSpeichern});
+function doldeNeu(zu){
+  Dolden.baukasten({titel: "Deine Hopfendolde", text: "Frisch gewürfelt. Nimm sie so oder bau sie um, ändern geht jederzeit.", profil: Dolden.wuerfeln(), knopf: "Passt!", speichern: doldeSpeichern, zu});
 }
 function doldeAendern(){
   const ich = meinPlatz();
