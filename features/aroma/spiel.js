@@ -44,7 +44,7 @@ const eingabe = (id, label, platzhalter, max) => `<label class="f" for="${id}">$
 /* ---------- Ansichten je Phase ---------- */
 let zuschauen = false;
 function anmeldenHtml(){
-  const n = d.leute.length, duefte = d.flaschen.length;
+  const n = d.leute.length, duefte = d.flaschen.filter(f => f.runde).length;
   return kopf(d.spiel.titel, `${duefte} Düfte warten auf deine Nase`, n ? `${n === 1 ? "Eine Nase ist" : n + " Nasen sind"} schon dabei.` : "") + `
     <form id="anmeldung" class="ns-anmeldung" novalidate>
       <div class="ns-vorschau">${Nasen.gesicht(gewaehlteNase, 30, Nasen.farbe(n + 1))}</div>
@@ -61,7 +61,7 @@ function wartezimmerHtml(){
   return kopf(d.spiel.titel, d.ich ? `Schön, dass du da bist, ${d.ich.name}` : "Wer riecht mit?", "Gleich geht es los. Noch kein Bier trinken, frische Nasen riechen besser.") + `
     <ul class="ns-leute">${d.leute.map(l => `<li>${Nasen.gesicht(l.nase, 26, Nasen.farbe(l.nr))}<b>${esc(l.name)}</b></li>`).join("")}</ul>
     ${sec("So wächst deine Nase", `<ul class="ns-punkte">${[["Blind genau getroffen", "+2"], ["Blind die richtige Richtung", "+1"], ["Danach mit Aromaliste richtig", "+1"], ["Nasenjoker, einmal pro Runde", "×2"]].map(([t, p]) => `<li><span>${t}</span><span class="num">${p}</span></li>`).join("")}</ul>
-      <p class="hint">Zum Schluss kommt das Flunker-Finale: Da erfindest du Düfte und legst die anderen rein.</p>`)}`;
+      <p class="hint">Vielleicht gibt es danach noch ein Flunker-Finale: Da erfindest du Düfte und legst die anderen rein.</p>`)}`;
 }
 function regalHtml(){
   const liste = d.spiel.phase === "liste", fl = rundenFlaschen(), t = fl.map(f => tippZu(f.id));
@@ -144,7 +144,7 @@ function endeHtml(){
     ${kopf("Siegerehrung · " + d.spiel.titel, "Jede Nase kriegt einen Titel")}
     <ul class="ns-titel">${t.map(x => `<li><span class="ns-koepfe an">${x.wer.slice(0, 2).map(l => Nasen.gesicht(l.nase, 30, Nasen.farbe(l.nr))).join("")}</span><span><h3>${esc(x.titel)}</h3><b>${esc(aufzaehlen(x.wer.map(l => l.name)))}</b><small>${esc(x.text)}</small></span></li>`).join("")}</ul>
     ${sec("Endstand", rangHtml(d.leute, false))}
-    ${sec("Das war drin", `<ul class="ns-punkte">${d.flaschen.map(f => `<li><span>Fläschchen ${f.buchstabe}</span><b>${esc(f.aroma)}</b></li>`).join("")}</ul>`)}
+    ${sec("Das war drin", `<ul class="ns-punkte">${d.flaschen.filter(f => f.aroma).map(f => `<li><span>Fläschchen ${f.buchstabe}</span><b>${esc(f.aroma)}</b></li>`).join("")}</ul>`)}
     <p>Und jetzt: endlich Bier.</p>`;
 }
 

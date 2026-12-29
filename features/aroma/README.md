@@ -1,7 +1,7 @@
 # Nasenspiel („Nase des Abends“)
 
 Duftfläschchen gehen herum, alle raten am eigenen Handy. Die Nase im Kronkorken-Gesicht ist der Punktestand: Sie wächst mit
-jedem Treffer. Zum Schluss kommt das Flunker-Finale, in dem alle Düfte erfinden und die anderen damit hereinlegen.
+jedem Treffer. Wer mag, hängt das Flunker-Finale an, in dem alle Düfte erfinden und die anderen damit hereinlegen.
 
 | Adresse | Ansicht |
 |---|---|
@@ -16,7 +16,8 @@ jedem Treffer. Zum Schluss kommt das Flunker-Finale, in dem alle Düfte erfinden
 2. **Anmelden** per QR-Code: Name und Nase aussuchen. Nachzügler kommen bis zum Schluss dazu.
 3. **Je Runde:** blind raten (Richtung, genauer Duft, „Erinnert mich an …“, ein Nasenjoker) → dieselben Fläschchen mit
    Aromaliste → Auflösung Fläschchen für Fläschchen, dabei Prosts für den lustigsten Satz → Rangliste.
-4. **Flunker-Finale** mit zwei Fläschchen: Lüge erfinden → echten Duft unter den Bierdeckeln finden → Auflösung.
+4. **Flunker-Finale** (freiwillig) mit zwei Fläschchen: Die Spielleitung entscheidet nach der letzten Rangliste, ob es gespielt wird
+   oder ob es direkt zur Siegerehrung geht (`nase_ohne_finale`). Ablauf: Lüge erfinden → echten Duft unter den Bierdeckeln finden → Auflösung.
 5. **Siegerehrung:** Jede Nase bekommt einen Titel (`titelVergeben()` in `common.js`).
 
 Kurz: 6 Fläschchen + 2 im Finale. Lang: zweimal 5 + 2, also das ganze Set.
@@ -38,7 +39,7 @@ Kurz: 6 Fläschchen + 2 im Finale. Lang: zweimal 5 + 2, also das ganze Set.
 - `spiel.js` – Ansicht der Spieler, fragt alle drei Sekunden `nase_laden` ab; Eingaben liegen im Speicher, damit das
   Nachladen nichts überschreibt
 - `leitung.js` – Übersicht, Bekleben, QR-Code, Leiste zum Weiterschalten (auch in der Spieleransicht, wenn ein Braumeister mitspielt)
-- `schema/01_nasenspiel.sql` – Tabellen, Rechte und alle `nase_*`-Funktionen
+- `schema/01_nasenspiel.sql` – Tabellen, Rechte und `nase_*`-Funktionen; `02_finale_freiwillig.sql` – Abkürzung zur Siegerehrung
 
 ## Regeln
 

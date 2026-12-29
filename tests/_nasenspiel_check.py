@@ -22,11 +22,12 @@ NASE = r"""
   const da = data => { sessionStorage.setItem("nase", JSON.stringify(z)); return {data, error: null}; };
   const nein = message => ({data: null, error: {code: "P0001", message}});
   const flaschen = () => [["f1","A",1,"Apfel"],["f2","B",1,"Vanille"],["f3","C",0,"Karamell"]].map(([id, buchstabe, runde, aroma], i) =>
-    ({id, position: i + 1, buchstabe, runde, aroma: z.ph >= (runde ? 4 : 8) ? aroma : null}));
+    ({id, position: i + 1, buchstabe, runde, aroma: z.ph >= (runde ? 4 : 8) && (runde || !z.ohne) ? aroma : null}));
   const nase = {
     nase_anlegen: () => da({id: "n1", code: "nase-test234"}),
     nase_kleben: () => z.ph ? nein("schon beklebt") : da({nr: 7}),
     nase_weiter: a => { if(a.p_stand === z.ph) z.ph++; return da({stand: z.ph}); },
+    nase_ohne_finale: a => { if(a.p_stand === z.ph && z.ph === 5){ z.ph = 9; z.ohne = true; } return da({stand: z.ph}); },
     nase_beitreten: a => { if(a.p_name === "Lena") return nein("Den Namen gibt es in dieser Runde schon."); z.ich = {name: a.p_name, nase: a.p_nase}; return da({token: "t1", name: a.p_name}); },
     nase_tippen: a => { if(a.p_joker) Object.values(z.tipps).forEach(t => t.joker = false);
       z.tipps[a.p_flasche] = {flasche: a.p_flasche, richtung: a.p_richtung, genau: a.p_genau, erinnert: a.p_erinnert, joker: a.p_joker, aroma: null}; return da({ok: true}); },
@@ -136,6 +137,17 @@ async def main():
         await weiter(); titel = await bm.inner_text(".ns-titel")
         pruefe("Alle bekommen einen Titel", "Goldene Nase" in titel and "Tom" in titel and "Lena" in titel); await schau(bm, "ende")
         pruefe("Am Ende keine Leiste mehr", await bm.locator("#leiste").is_hidden())
+
+        # Ohne Finale: von der letzten Rangliste direkt zur Siegerehrung
+        kurz = await handy("bm", "?s=nase-test234", "kurz", 5)
+        pruefe("Anmeldung zählt nur die Rundenfläschchen", "2 Düfte" in await kurz.inner_text("#ns"))
+        await kurz.click("text=Nur leiten"); await kurz.wait_for_selector(".ns-rang"); await schau(kurz, "wahl")
+        pruefe("Beide Wege stehen zur Wahl", await kurz.locator("#schlussBtn").is_visible() and "Flunker-Finale" in await kurz.inner_text("#weiterBtn"))
+        await kurz.click("#schlussBtn"); await kurz.click("text=Abbrechen"); await kurz.wait_for_timeout(150)
+        pruefe("Abbrechen bleibt bei der Rangliste", await kurz.locator(".ns-rang").count() == 1 and await kurz.locator(".ns-titel").count() == 0)
+        await kurz.click("#schlussBtn"); await kurz.click("text=Ja, Siegerehrung"); await kurz.wait_for_selector(".ns-titel"); await schau(kurz, "ende")
+        t = await kurz.inner_text("#ns")
+        pruefe("Ohne Finale: Titel da, Finalfläschchen nicht verraten", "Goldene Nase" in t and "Fläschchen B" in t and "Fläschchen C" not in t)
         await br.close()
 
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
