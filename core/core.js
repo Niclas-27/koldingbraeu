@@ -164,10 +164,12 @@ async function avatarSetzen(p){
 function renderChrome(){
   const inn=!!state.session, bm=isBM(), adm=isAdmin();
   $("#adminBtn").hidden=!adm;
-  document.querySelectorAll(".menu .nur-bm").forEach(a=>a.hidden=!bm); // z. B. Bierkeller
+  document.querySelectorAll(".menu .nur-bm,.acc-bereiche .nur-bm").forEach(a=>a.hidden=!bm); // z. B. Bierkeller
   const label=$("#accToggleLabel"),av=$("#accToggleAvatar"),toggle=$("#accountToggle");
   if(inn&&state.profile){
-    if(label)label.hidden=true;
+    const vorname=String(state.profile.name||"").trim().split(/\s+/)[0];
+    if(label){label.hidden=!vorname;label.textContent=vorname;}
+    if(toggle)toggle.setAttribute("aria-label",`Konto-Menü öffnen${vorname?`, angemeldet als ${vorname}`:""}`);
     if(av){av.hidden=false;}
     if(toggle)toggle.classList.add("is-avatar");
     avatarSetzen(state.profile);
@@ -179,6 +181,7 @@ function renderChrome(){
     }
   }else{
     if(label){label.hidden=false;label.textContent="Login";}
+    if(toggle)toggle.setAttribute("aria-label","Login, Konto-Menü öffnen");
     if(av)av.hidden=true;
     if(toggle)toggle.classList.remove("is-avatar");
   }
@@ -204,10 +207,17 @@ function leisteBauen(){
   const nav=document.createElement("nav");nav.className="leiste";nav.setAttribute("aria-label","Bereiche, unten");
   nav.innerHTML=links.map(a=>`<a href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LEISTE_ZEICHEN[a.dataset.seite]}</svg>${esc(a.textContent)}</a>`).join("");
   document.body.append(nav);document.body.classList.add("mit-leiste");
+  /* Am Handy gibt es kein zweites Menü daneben: Was nicht in die Leiste passt (Bierkeller, Nasenspiel), steht im Konto-Menü.
+     Wo die Leiste fehlt (Verkosten, Nasenspiel, Bearbeiten), stehen dort alle Bereiche. Sichtbarkeit in base.css. */
+  const wer=document.querySelector("#loggedInView .acc-who");
+  if(!wer)return;
+  const mehr=document.createElement("nav");mehr.className="acc-bereiche";mehr.setAttribute("aria-label","Bereiche im Konto-Menü");
+  mehr.innerHTML=[...document.querySelectorAll(".menu a[data-seite]")].map(a=>`<a class="btn${a.classList.contains("nur-bm")?" nur-bm":" in-leiste"}" href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}"${a.hidden?" hidden":""}>${esc(a.textContent)}</a>`).join("");
+  wer.after(mehr);
 }
 function markMenu(){
   const s=document.body.dataset.seite;
-  document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite]").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite],.acc-bereiche a").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
 }
 function wireMenu(){
   const btn=$("#menuToggle");
