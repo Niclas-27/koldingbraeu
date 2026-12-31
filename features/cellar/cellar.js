@@ -9,7 +9,7 @@ const {$, esc, isBM, isAdmin, toast, fehlertext, bestaetigen, fmtDateLong} = KB;
 let biere = null;
 
 function zeigen(){
-  $("#kellerAktionen").innerHTML = `<button class="btn primary" id="neuBier">+ Bier</button>`;
+  $("#kellerAktionen").innerHTML = `<button class="btn primary neu-knopf" id="neuBier">+ Bier</button>`;
   $("#neuBier").onclick = () => BierForm.oeffnen(null, {gespeichert: neuLaden});
   $("#keller").innerHTML = `<div class="bf-leiste" id="kFilter"></div><p class="keller-zahl" id="kZahl"></p><div class="keller-liste" id="kListe"></div>`;
   BierForm.filter($("#kFilter"), biere, gef => {

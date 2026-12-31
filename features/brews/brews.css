@@ -41,8 +41,7 @@
 .chart svg{width:100%;max-width:560px;height:auto;display:block;margin:8px auto 0}
 .chart text{font-family:var(--font-data);font-size:11px;fill:var(--muted)}
 /* Suche und Filter */
-#filter .search{min-height:48px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ink) 70%,transparent);padding-inline:16px}
-#filter .sort{min-height:48px;border-radius:14px}
+#filter .sort{min-height:52px;border-radius:14px}
 #filter .chips{width:100%}
 #filter .chip{min-height:36px;border-radius:12px;background:var(--surface);padding:5px 14px;font-size:.88rem}
 #filter .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}

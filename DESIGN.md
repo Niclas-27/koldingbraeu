@@ -193,7 +193,7 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 
 ## Elevation & Depth
 
-Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster.
+Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf am Handy. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster.
 
 ### Shadow Vocabulary
 - **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Konto-Panel oben rechts.
@@ -207,7 +207,7 @@ Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel �
 
 ## Shapes
 
-Zwei Formfamilien. Die Bedienung ist rund: Knöpfe, Chips, Suche, Menü und Status sind Pillen (999px), Kreisknöpfe fürs Schließen. Die Inhalte sind weich-eckig: Karten, Hinweise und Dialoge 10px, Felder und Fotos 8px, das Konto-Panel 16px. Dazu kommen die Bier-Formen: der gezackte Kronkorken als Clip-Pfad für Fotos (`.kb-zack`), die Flasche im Hochformat 3:4, die eckigen Bierdeckel und die Logo-Flasche.
+Zwei Formfamilien. Die Bedienung ist rund: Knöpfe, Chips, Menü und Status sind Pillen (999px), die Suche hat 14px Ecken, Kreisknöpfe fürs Schließen. Die Inhalte sind weich-eckig: Karten, Hinweise und Dialoge 10px, Felder und Fotos 8px, das Konto-Panel 16px. Dazu kommen die Bier-Formen: der gezackte Kronkorken als Clip-Pfad für Fotos (`.kb-zack`), die Flasche im Hochformat 3:4, die eckigen Bierdeckel und die Logo-Flasche.
 
 ## Components
 
@@ -216,10 +216,14 @@ Handfest, knapp, pillenförmig.
 - **Shape:** Pille (999px), 600er Gewicht, 0.9rem, Abstand 9px 16px.
 - **Standard:** Papier mit Fuge-Rahmen; Hover zieht den Rahmen auf Treber.
 - **Primary:** Schaum-Fläche mit dunkler Schrift; Hover 90 % Deckkraft. Eine pro Ansicht.
+- **Neu (`.neu-knopf`):** „+ Neuer Sud“, „+ Neue Verkostung“ und die übrigen Anlegen-Knöpfe der Übersichten. Am Rechner ein Primärknopf mit Text, am Handy ein runder Plus-Knopf (58px) in Würze unten rechts über der Leiste. Der Text bleibt im Knopf für Vorleseprogramme.
 - **Danger:** Sudrot-Schrift und -Rahmen; als Ghost ohne Rahmen.
 - **Ghost:** ohne Rahmen und Fläche, für Nebenaktionen.
 - **Fokus:** 2px Würze-Ring mit 2px Abstand (global).
 - **Disabled:** 50 % Deckkraft.
+
+### Suche
+`.search`, überall gleich: Schaum-Fläche mit dunkler Schrift und Lupe links, 52px hoch, 14px Ecken, ohne Rahmen.
 
 ### Chips
 - **Style:** Pille auf Papier, Fuge-Rahmen, 0.84rem.

@@ -132,7 +132,7 @@ function renderList(){
   const q=state.q.trim().toLowerCase();if(q)b=b.filter(x=>haystack(x).includes(q));
   if(state.sort==="note")b.sort((a,c)=>(c.bewertung??-1)-(a.bewertung??-1)||(c.datum||"").localeCompare(a.datum||""));
   else b.sort((a,c)=>state.sort==="alt"?(a.datum||"").localeCompare(c.datum||""):(c.datum||"").localeCompare(a.datum||""));
-  if(!state.brews.length){$("#list").innerHTML=`<p class="empty">${isBM()?"Noch keine Sude eingetragen. Leg mit „Neuer Sud“ den ersten Braugang an.":"Hier sind noch keine Sude freigegeben."}</p>`;return;}
+  if(!state.brews.length){$("#list").innerHTML=`<p class="empty">${isBM()?"Noch keine Sude eingetragen. Leg über das Plus den ersten Braugang an.":"Hier sind noch keine Sude freigegeben."}</p>`;return;}
   if(!b.length){$("#list").innerHTML=`<p class="empty">Kein Sud passt zu dieser Suche.</p>`;return;}
   const groups=[];if(state.sort==="note"){groups.push({k:"Nach Note",items:b});}
   else b.forEach(x=>{const k=x.datum?x.datum.slice(0,4):"Ohne Datum";let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g);}g.items.push(x);});
