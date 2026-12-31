@@ -169,6 +169,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .account-toggle.is-avatar:hover{border-color:transparent}
 .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--amber-soft);color:var(--ink);font-family:var(--font-data);font-weight:600;font-size:.8rem;flex:none;width:36px;height:36px;line-height:1}
 .avatar-lg{width:44px;height:44px;font-size:.9rem}
+/* Eigene Hopfendolde statt der Initialen (avatarSetzen() in core.js) */
+.avatar.mit-dolde{width:38px;height:42px;border-radius:0;background:none}
+.avatar-lg.mit-dolde{width:64px;height:72px}
+.avatar.mit-dolde svg{height:100%;width:auto}
 .account-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:16px;z-index:40;display:flex;flex-direction:column;gap:20px}
 /* Auf dem Handy ist der nächste positionierte Vorfahre von .account-panel
    .header-actions (siehe .account-wrap{position:static} oben) – die selbst nur
@@ -307,8 +311,9 @@ a{color:var(--amber-text)}
 .menu a{flex:none;padding:8px 18px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.88rem;white-space:nowrap}
 .menu a:hover{color:var(--ink)}
 .menu a[aria-current="page"]{background:var(--amber-soft);color:var(--ink)}
-/* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Weicht, sobald unten eine andere feste
-   Leiste steht (Sud bearbeiten, Assistent, Nasenspiel) und bei Gästen einer Verkostung oder eines Nasenspiels. */
+/* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Beim Verkosten, im laufenden Nasenspiel
+   (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
+   (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
 .leiste{display:none}
 @media (max-width:760px){
   .leiste{position:fixed;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);
@@ -318,8 +323,9 @@ a{color:var(--amber-text)}
   .leiste a[aria-current="page"]{color:var(--amber-text)}
   .leiste a[aria-current="page"]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--amber)}
   .leiste a:focus-visible{outline-offset:-3px}
-  body:has(.edit-fuss) .leiste,body:has(#wzFuss) .leiste,body:has(.ns-leiste:not([hidden])) .leiste,body.gast-ansicht .leiste,body.ns-gast .leiste{display:none}
   body.mit-leiste{--leiste:62px}
+  body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)){--leiste:0px}
+  body:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .leiste{display:none}
   body.mit-leiste .wrap{padding-bottom:calc(var(--leiste) + 40px + env(safe-area-inset-bottom,0px))}
   body.mit-leiste .toast{bottom:calc(var(--leiste) + 14px + env(safe-area-inset-bottom,0px))}
   /* Gäste erreichen unten schon alles; der Menü-Knopf bleibt für Bierkeller und Nasenspiel der Braumeister */

@@ -74,6 +74,8 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
 - **Fotos vom Abend:** kleine Dolde neben „von <Name>“, wenn der Name in der Runde eindeutig ist.
+- **Konto oben rechts (seit 31.12.2026):** Angemeldete sehen auf allen Seiten ihre Dolde statt der Initialen (`avatarSetzen` in
+  `core/core.js`), gefunden über den Rufnamen; ohne eigene die schlichte aus dem Namen. Geändert wird sie weiter am Tisch.
 - **Zurückhaltung (Wunsch Niels):** Dolden nur dort, wo ohnehin ein Name steht; klein, still, höchstens einmal groß pro Seite.
 - **Grenze:** Fremde Dolden stehen nie an einer Note oder einem Kommentar, denn wer was vergeben hat, sehen nur Braumeister.
 - **Braumeister** sehen die Dolden in der Verwaltung unter „Teilnehmer“ und löschen eine durch Antippen.

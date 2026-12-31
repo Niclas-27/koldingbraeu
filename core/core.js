@@ -123,6 +123,43 @@ function backToMain(){
   if(state.session){$("#loggedInView").hidden=false;}else{$("#loggedOutView").hidden=false;}
 }
 
+/* --- Avatar im Konto: die eigene Hopfendolde aus der Verkostung --- */
+/* Zugeordnet wie am Tisch über den Rufnamen („Niels“ passt zu „Niels F.“): zuerst die Dolde dieses Geräts, dann die zuletzt
+   geänderte aus der Datenbank, sonst die schlichte aus dem Namen. Die Zeichnungen (rund 60 KB) lädt nur, wer angemeldet ist.
+   Klappt etwas nicht, stehen die Initialen da. */
+const VERSION=(document.currentScript&&new URL(document.currentScript.src).search)||""; // ?v=… vom Veröffentlichen
+const rufname=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
+let doldenLib=null,kontoDolde=null; // kontoDolde: {id, svg} zum angemeldeten Konto
+function doldenLaden(){
+  if(typeof Dolden!=="undefined")return Promise.resolve();
+  return doldenLib=doldenLib||new Promise((ok,fehler)=>{
+    const css=document.createElement("link");css.rel="stylesheet";css.href="lib/dolden.css"+VERSION;document.head.append(css);
+    const skript=(datei,dann)=>{const s=document.createElement("script");s.src=datei+VERSION;s.onload=dann;s.onerror=()=>fehler(new Error(datei));document.head.append(s);};
+    skript("lib/dolden-daten.js",()=>skript("lib/dolden.js",ok));
+  });
+}
+function avatarZeichnen(html,dolde){
+  [$("#accToggleAvatar"),$("#accAvatarBig")].forEach(e=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=html;}});
+}
+async function avatarSetzen(p){
+  if(kontoDolde&&kontoDolde.id===p.id){avatarZeichnen(kontoDolde.svg,true);return;}
+  avatarZeichnen("",true); // kurz leer statt erst Initialen, dann Dolde
+  try{
+    const ruf=rufname(p.name);if(!ruf)throw new Error("ohne Name");
+    await doldenLaden();
+    const g=Dolden.gemerkt();let profil=g&&rufname(g.name)===ruf?g.profil:null;
+    if(!profil&&p.rolle){
+      const {data}=await sb.from("dolden").select("name, profil, geaendert").order("geaendert",{ascending:false});
+      const meine=(data||[]).filter(d=>rufname(d.name)===ruf),ganz=p.name.trim().toLowerCase();
+      const treffer=meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0];
+      if(treffer)profil=treffer.profil;
+    }
+    if(!state.profile||state.profile.id!==p.id)return; // inzwischen abgemeldet
+    kontoDolde={id:p.id,svg:Dolden.dolde({...(profil||Dolden.ausName(ruf)),krug:false})};
+    avatarZeichnen(kontoDolde.svg,true);
+  }catch(_){if(state.profile&&state.profile.id===p.id)avatarZeichnen(esc(accInitials(p)),false);}
+}
+
 /* --- Kopfzeile je nach Rolle --- */
 function renderChrome(){
   const inn=!!state.session, bm=isBM(), adm=isAdmin();
@@ -130,11 +167,10 @@ function renderChrome(){
   document.querySelectorAll(".menu .nur-bm").forEach(a=>a.hidden=!bm); // z. B. Bierkeller
   const label=$("#accToggleLabel"),av=$("#accToggleAvatar"),toggle=$("#accountToggle");
   if(inn&&state.profile){
-    const initials=accInitials(state.profile);
     if(label)label.hidden=true;
-    if(av){av.hidden=false;av.textContent=initials;}
+    if(av){av.hidden=false;}
     if(toggle)toggle.classList.add("is-avatar");
-    const big=$("#accAvatarBig");if(big)big.textContent=initials;
+    avatarSetzen(state.profile);
     const nm=$("#accNameTxt");if(nm)nm.textContent=state.profile.name||state.profile.email||"Mein Konto";
     const role=$("#accRoleTxt");
     if(role){
