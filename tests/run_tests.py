@@ -106,6 +106,9 @@ async def main():
             pruefe("Gute Note ist grün", await pg.evaluate("getComputedStyle(document.querySelector('.brew .grade.g1')).color") == "rgb(148, 194, 111)")
             pruefe("Untere Leiste nur am Handy", not await pg.locator(".leiste").is_visible())
             await pg.set_viewport_size({"width": 390, "height": 844}); pruefe("Handy: untere Leiste mit vier Bereichen, Sude ist markiert", await pg.locator(".leiste a:visible").count() == 4 and "Sude" in await pg.inner_text(".leiste a[aria-current=page]"))
+            knopf = await pg.locator("#newBtn").bounding_box(); leiste = await pg.locator(".leiste").bounding_box()
+            pruefe("Handy: „Neuer Sud“ ist ein runder Knopf rechts über der Leiste und behält seinen Namen", knopf["width"] == knopf["height"] == 58 and knopf["y"] + 58 < leiste["y"] and knopf["x"] > 195
+                   and await pg.get_by_role("button", name="Neuer Sud").count() == 1)
             pruefe("Handy: kein Hamburger neben der Leiste", not await pg.locator("#menuToggle").is_visible())
             await pg.click("#accountToggle"); pruefe("Handy: Bierkeller und Nasenspiel stehen im Konto-Menü, die vier Bereiche nicht doppelt", (await pg.inner_text(".acc-bereiche")).split() == ["Bierkeller", "Nasenspiel"])
             await pg.evaluate("document.body.classList.add('ohne-leiste')"); pruefe("Handy ohne Leiste: Konto-Menü zeigt alle sechs Bereiche", await pg.locator(".acc-bereiche a:visible").count() == 6)

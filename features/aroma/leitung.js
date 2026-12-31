@@ -34,13 +34,13 @@ function leisteZeichnen(x, neuLaden){
 async function listeLaden(){
   stopTimer();
   let h = `<div class="vk-head"><div><h2>Nase des Abends</h2><p class="hint">Fläschchen herumgeben, schnuppern, tippen. Wer gut riecht, bekommt eine lange Nase.</p></div>
-      ${isBM() ? `<div class="top-actions"><button class="btn primary" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
+      ${isBM() ? `<div class="top-actions"><button class="btn primary neu-knopf" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
     <form id="codeForm" class="vk-card" novalidate><label class="f" for="c_code">Code vom Spiel<input id="c_code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="z. B. nase-q7x2pmz"></label><button class="btn" type="submit">Mitriechen</button></form>`;
   if(isBM()){
     const {data, error} = await KB.sb.from("nase_spiele").select("id,titel,phase,angelegt").order("angelegt", {ascending: false});
     h += error ? `<p class="empty">${esc(fehlertext(error))}</p>` : data.length
       ? sec("Spiele", `<div class="ns-spiele">${data.map(s => `<a href="nasenspiel.html?id=${esc(s.id)}"><span><b>${esc(s.titel)}</b><small>${esc(new Date(s.angelegt).toLocaleDateString("de-DE"))}</small></span><span class="vk-status ${s.phase === "ende" ? "abgeschlossen" : s.phase === "vorbereitung" ? "vorbereitung" : "laeuft"}">${PHASEN[s.phase]}</span></a>`).join("")}</div>`)
-      : `<p class="empty">Noch kein Spiel. Leg mit „+ Neues Spiel“ eins an.</p>`;
+      : `<p class="empty">Noch kein Spiel. Leg über das Plus eins an.</p>`;
   }
   main().innerHTML = h;
   $("#codeForm").onsubmit = e => { e.preventDefault(); const c = $("#c_code").value.trim().toLowerCase(); if(c) location.href = "nasenspiel.html?s=" + encodeURIComponent(c); };
