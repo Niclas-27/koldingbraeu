@@ -1,5 +1,5 @@
 /* Koldingbräu – gezeichnete Symbole der Kennzahlen im Braubuch: Kessel, Malz, Flasche, Hopfen (in Malztönen, siehe
-   DESIGN.md: kein Grün) und Kronkorken. Gebraucht in renderStats() in brews.js. */
+   DESIGN.md: Grün nur für Noten) und Kronkorken. Gebraucht in renderStats() in brews.js. */
 (()=>{
 const svg=i=>`<svg class="zeichen" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${i}</svg>`;
 const ZEICHEN={

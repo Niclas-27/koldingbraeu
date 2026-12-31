@@ -10,12 +10,12 @@ colors:
   fuge: "#3b3127"
   wuerze: "#e59a3a"
   wuerze-soft: "#3a2a15"
-  helles-malz: "#d3c09b"
-  helles-malz-soft: "#352c20"
+  dolde: "#94c26f"
+  dolde-soft: "#22301a"
   korkenblau: "#8fb6d3"
   korkenblau-soft: "#1c2933"
-  sudrot: "#ea7460"
-  sudrot-soft: "#3b1b16"
+  sudrot: "#e2826b"
+  sudrot-soft: "#3a1d16"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, Arial Narrow, system-ui, sans-serif"
@@ -113,7 +113,7 @@ components:
 
 **Creative North Star: "Kellerbuch mit Stammtisch"**
 
-Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Schaum-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, helles Malz, Korkenblau und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist ein tiefes Röstmalzbraun mit einem leisen Muster aus Brauzutaten.
+Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Schaum-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, Dolden-Grün, Korkenblau und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist ein tiefes Röstmalzbraun mit einem leisen Muster aus Brauzutaten.
 
 Der Stammtisch zeigt sich in den Gegenständen, nicht in der Bedienung. Kronkorken (gezackter Clip), Flaschen, Bierdeckel auf Holztisch, die Logo-Flasche, deren Korken beim Laden herausschießt, und das Konfetti bei der Siegerehrung dürfen verspielt sein. Knöpfe, Felder und Karten bleiben handfest und knapp, wie Werkzeug am Braukessel. Am meisten Verspieltes trägt das Verkostungs-Ritual. Braubuch, Rezepte und Verwaltung bleiben ruhig.
 
@@ -129,14 +129,14 @@ Die Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (
 
 ## Colors
 
-Seit 31.12.2026 gibt es nur noch die dunkle Fassung und kein Grün mehr: Braun, Bernstein und wenige Nebenfarben.
+Seit 31.12.2026 gibt es nur noch die dunkle Fassung: Braun, Bernstein und wenige Nebenfarben. Grün trägt nur noch die gute Note.
 
 ### Primary
-- **Würze** (`wuerze`, `--amber`): der einzige Akzent. Links, Fokusring, Abschnittsüberschriften, Kronkorken im Logo, Bierpegel der Ladeflasche und die gute Note (g1, als gefülltes Feld mit dunkler Zahl).
+- **Würze** (`wuerze`, `--amber`): der einzige Akzent. Links, Fokusring, Abschnittsüberschriften, Kronkorken im Logo, Bierpegel der Ladeflasche und die mittlere Note (g2).
 - **Dunkle Würze** (`wuerze-soft`, `--amber-soft`): Fläche für Auswahl und Hervorhebung (aktiver Menüpunkt, „Zuletzt gebraut“, Avatar, Hinweise).
 
 ### Secondary
-- **Helles Malz** (`helles-malz`, `--malz`): mittlere Note (g2).
+- **Dolde** (`dolde`, `--gut`): gute Note (g1), sonst nichts.
 - **Korkenblau** (`korkenblau`, `--blau`): Zustände, die weder gut noch schlecht sind: „läuft“, „Gärung läuft“, „öffentlich“, „bereit zum Abfüllen“, Erfolgsmeldungen.
 - **Sudrot** (`sudrot`, `--warn`): schwache Note (g3), Fehler, Löschen, „intern“.
 
@@ -153,9 +153,9 @@ Seit 31.12.2026 gibt es nur noch die dunkle Fassung und kein Grün mehr: Braun, 
 ### Named Rules
 **Die Eine-Würze-Regel.** Bernstein ist der einzige Akzent. Neue Bedeutungen bekommen keine neue Farbe, sondern eine der Nebenfarben in ihrer festen Rolle.
 
-**Die Notenampel-Regel.** Bernstein heißt „gute Note“, helles Malz „mittel“, Sudrot „schwach“ (g1/g2/g3, `gradeCls` in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.
+**Die Notenampel-Regel.** Grün heißt „gute Note“, Bernstein „mittel“, Sudrot „schwach“ (g1/g2/g3, `gradeCls` in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.
 
-**Die Kein-Grün-Regel.** Grün gehört nicht zur Farbwelt der Oberfläche. Ausnahmen sind Dinge, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.
+**Die Grün-nur-für-Noten-Regel.** Grün steht in der Oberfläche nur für die gute Note, nie für Zustände, Knöpfe oder Flächen. Sonst sind nur Dinge grün, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.
 
 **Die Würze-Schrift-Regel.** Würze als Textfarbe heißt immer `--amber-text`, nie `--amber`: im Druck ist sie dunkler.
 
@@ -255,14 +255,14 @@ Die Flasche aus dem Logo staucht sich, der Korken schießt heraus, das Bier läu
 ### Do:
 - **Do** Farben nur über die `:root`-Tokens aus `core/base.css` setzen.
 - **Do** Messwerte und Noten in IBM Plex Mono mit Tabellenziffern setzen.
-- **Do** Noten immer mit der Notenampel färben: Würze gut, helles Malz mittel, Sudrot schwach.
+- **Do** Noten immer mit der Notenampel färben: Dolde gut, Würze mittel, Sudrot schwach.
 - **Do** Abschnitte mit Haarlinien (1px Fuge) und Ranglisten/Kennzahlen mit 2px Schaum-Linie oben gliedern.
 - **Do** Verspieltes in Bier-Objekte legen: Kronkorken, Flasche, Bierdeckel, Konfetti bei der Siegerehrung.
 - **Do** jede Animation unter `prefers-reduced-motion: reduce` abschalten.
 - **Do** Tippflächen am Handy mindestens 40px groß und Eingabefelder mit mindestens 16px Schrift bauen.
 
 ### Don't:
-- **Don't** einen zweiten Akzent neben Würze einführen oder Grün in die Oberfläche zurückholen.
+- **Don't** einen zweiten Akzent neben Würze einführen oder Grün für etwas anderes als gute Noten verwenden.
 - **Don't** Karten, Knöpfe oder Listen mit Schatten versehen; Schatten gehören nur schwebenden Ebenen.
 - **Don't** Bedienelemente verspielt machen (wackelnde Knöpfe, bunte Verläufe); das Spiel gehört den Objekten.
 - **Don't** Bricolage Grotesque in voller Breite oder dünn setzen.

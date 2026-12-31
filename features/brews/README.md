@@ -58,7 +58,7 @@ Kennzahlen und Bewertungsverlauf, rechts Suche und Liste. Am Handy untereinander
 
 ## Bewertung: Farbe und Verkostungen (seit 31.10.2026)
 
-Die Bewertung (0–10) ist überall, wo sie angezeigt wird, farbcodiert: Bernstein ab 7,0, helles Malz 4,0–6,9, Rot darunter
+Die Bewertung (0–10) ist überall, wo sie angezeigt wird, farbcodiert: Grün ab 7,0, Bernstein 4,0–6,9, Rot darunter
 (`gradeCls()` in `core/core.js`, gemeinsam genutzt von Suden, Liga und Verkostungen; Farben/Grenzen siehe
 `.grade`/`.kw b` in `core/base.css`).
 

@@ -101,6 +101,7 @@ async def main():
             await pg.select_option("#sort", "alt"); await pg.select_option("#sort", "neu")
             pruefe("Kronkorken-Logo wird gezeigt, Flasche oder Foto ersetzen den Kronkorken nicht", "/k" in (await pg.get_attribute(".brew >> nth=0 >> img.sud-bild", "src")) and await pg.locator(".brew >> nth=1 >> .sud-bild svg.ph-kronkorken").count() == 1)
             pruefe("Nur dunkel: kein Hell/Dunkel-Knopf, dunkler Grund auch bei hellem Gerät", await pg.locator(".theme-btn").count() == 0 and await pg.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(22, 18, 14)")
+            pruefe("Gute Note ist grün", await pg.evaluate("getComputedStyle(document.querySelector('.brew .grade.g1')).color") == "rgb(148, 194, 111)")
             pruefe("Untere Leiste nur am Handy", not await pg.locator(".leiste").is_visible())
             await pg.set_viewport_size({"width": 390, "height": 844}); pruefe("Handy: untere Leiste mit vier Bereichen, Sude ist markiert", await pg.locator(".leiste a:visible").count() == 4 and "Sude" in await pg.inner_text(".leiste a[aria-current=page]"))
             pruefe("Handy: Seite ragt nicht seitlich hinaus", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth")); await pg.set_viewport_size({"width": 1100, "height": 900})

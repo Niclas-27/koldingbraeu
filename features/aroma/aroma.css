@@ -89,7 +89,7 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 .ns-titel small{display:block;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
 
 /* Flunker-Finale: eigene Bühne in Würze */
-body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--malz:#5b4a2a;--blau:#234a66;--warn:#8f2f1c;color-scheme:light}
+body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--gut:#2f4f1d;--blau:#234a66;--warn:#8f2f1c;color-scheme:light}
 body.ns-flunkern::before{background:var(--bg)}
 body.ns-flunkern .btn.primary{color:var(--surface)}
 /* Bernsteinfarbene Kronkorken und Fläschchen gingen auf der Würze sonst unter */

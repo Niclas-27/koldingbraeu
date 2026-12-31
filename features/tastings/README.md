@@ -94,7 +94,7 @@ Code und keine Teilnehmernamen; bei blinden Verkostungen bleiben auch die Bierna
 ## Farbcodierung der Noten (seit 31.10.2026)
 
 Jede angezeigte Note/Schnitt (0–10) – in der Übersicht, der Gäste-Ansicht, der Verwaltung, der Ergebnisseite und
-in der Liga – ist farbcodiert: Bernstein ab 7,0, helles Malz 4,0–6,9, Rot darunter. Gemeinsame Funktion `gradeCls()` in
+in der Liga – ist farbcodiert: Grün ab 7,0, Bernstein 4,0–6,9, Rot darunter. Gemeinsame Funktion `gradeCls()` in
 `core/core.js`, Farben in `core/base.css` (`.grade`, `.kw b`, generische `.g1`/`.g2`/`.g3`); dieselben Grenzen
 wie bei den Suden.
 
@@ -343,9 +343,9 @@ rollt es ins Bild, ohne die Tastatur zu öffnen. (Kurz probiert: Logo-Flasche al
 
 **Punktwolke auf der Ergebnisseite (seit 13.11.2026):** Im aufgeklappten Bier zeigt „Geschmacksbild · n Stimmen“ die
 Karte mit einem Punkt je Bewertung, einem Kreuz für den Schnitt und – nur auf dem Gerät des Gastes – seinem eigenen
-Punkt in Schriftfarbe (`--ink`; nicht Bernstein, das steht auf der Seite für gute Noten) (`localStorage` `kb_meine_k_<id>`, `[suesse, bitter]` je Bier, legt `guest.js` beim Aufdecken mit ab).
+Punkt in Schriftfarbe (`--ink`; nicht Grün, das steht auf der Seite für gute Noten) (`localStorage` `kb_meine_k_<id>`, `[suesse, bitter]` je Bier, legt `guest.js` beim Aufdecken mit ab).
 Bittere/Süße erscheinen dann nicht noch einmal als Balken im Geschmacksprofil. Unter der Rangliste zeigt „Alle Biere
-auf einer Karte“ jedes Bier als Kronkorken mit Probenbuchstabe (wie in der Rangliste) an seinem Schnittpunkt – bewusst ohne Notenfarbe, Farbe sah nach Rangfolge aus; die Liste darunter ist nach Probe (A, B, C …) sortiert und nennt den Platz mit Namensliste darunter. Dafür
+auf einer Karte“ jedes Bier als Kronkorken mit Probenbuchstabe (wie in der Rangliste) an seinem Schnittpunkt – bewusst ohne Notenfarbe, Grün sah nach Rangfolge aus; die Liste darunter ist nach Probe (A, B, C …) sortiert und nennt den Platz mit Namensliste darunter. Dafür
 liefert `vk_ergebnis` je Probe zusätzlich `kreis` = Liste `[suesse, bitter]` der sichtbaren Bewertungen, ohne Namen,
 zufällig sortiert (`schema/16_ergebnis_geschmackskarte.sql`, additiv). Ohne dieses Feld (Datenbank noch nicht
 erweitert) zeigt die Seite nur den Schnitt aus `merkmale`.

@@ -36,13 +36,13 @@
         "role": "primary",
         "displayName": "Dunkle Würze"
       },
-      "helles-malz": {
+      "dolde": {
         "role": "secondary",
-        "displayName": "Helles Malz"
+        "displayName": "Dolde"
       },
-      "helles-malz-soft": {
+      "dolde-soft": {
         "role": "secondary",
-        "displayName": "Dunkles Malz"
+        "displayName": "Dunkle Dolde"
       },
       "korkenblau": {
         "role": "secondary",
@@ -173,7 +173,7 @@
       "refersTo": "button-danger",
       "description": "Zerstörende Aktion.",
       "html": "<button class=\"ds-btn-danger\">Löschen</button>",
-      "css": ".ds-btn-danger{display:inline-flex;align-items:center;border:1px solid var(--warn,#ea7460);background:var(--surface,#201a14);color:var(--warn,#ea7460);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.9rem;font-family:Figtree,system-ui,sans-serif}.ds-btn-danger:focus-visible{outline:2px solid var(--amber,#e59a3a);outline-offset:2px}"
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;border:1px solid var(--warn,#e2826b);background:var(--surface,#201a14);color:var(--warn,#e2826b);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.9rem;font-family:Figtree,system-ui,sans-serif}.ds-btn-danger:focus-visible{outline:2px solid var(--amber,#e59a3a);outline-offset:2px}"
     },
     {
       "name": "Chip",
@@ -217,7 +217,7 @@
   ],
   "narrative": {
     "northStar": "Kellerbuch mit Stammtisch",
-    "overview": "Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Schaum-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, helles Malz, Korkenblau und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist ein tiefes Röstmalzbraun mit einem leisen Muster aus Brauzutaten.\n\nDer Stammtisch zeigt sich in den Gegenständen, nicht in der Bedienung. Kronkorken (gezackter Clip), Flaschen, Bierdeckel auf Holztisch, die Logo-Flasche, deren Korken beim Laden herausschießt, und das Konfetti bei der Siegerehrung dürfen verspielt sein. Knöpfe, Felder und Karten bleiben handfest und knapp, wie Werkzeug am Braukessel. Am meisten Verspieltes trägt das Verkostungs-Ritual. Braubuch, Rezepte und Verwaltung bleiben ruhig.\n\nDie Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (Ausschlagwürze, Hauptguss), und die Seiten werden überwiegend am Handy benutzt, am Verkostungsabend mit einer Hand.",
+    "overview": "Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Schaum-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, Dolden-Grün, Korkenblau und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist ein tiefes Röstmalzbraun mit einem leisen Muster aus Brauzutaten.\n\nDer Stammtisch zeigt sich in den Gegenständen, nicht in der Bedienung. Kronkorken (gezackter Clip), Flaschen, Bierdeckel auf Holztisch, die Logo-Flasche, deren Korken beim Laden herausschießt, und das Konfetti bei der Siegerehrung dürfen verspielt sein. Knöpfe, Felder und Karten bleiben handfest und knapp, wie Werkzeug am Braukessel. Am meisten Verspieltes trägt das Verkostungs-Ritual. Braubuch, Rezepte und Verwaltung bleiben ruhig.\n\nDie Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (Ausschlagwürze, Hauptguss), und die Seiten werden überwiegend am Handy benutzt, am Verkostungsabend mit einer Hand.",
     "keyCharacteristics": [
       "Röstmalzbraun mit leisem Zutatenmuster als Grund, ein einziger Bernstein-Akzent, nur dunkel",
       "Schmal gesetzte, schwere Grotesk-Überschriften (Bricolage Grotesque, 80 % Breite)",
@@ -234,7 +234,7 @@
       },
       {
         "name": "Die Notenampel-Regel",
-        "body": "Bernstein heißt „gute Note“, helles Malz „mittel“, Sudrot „schwach“ (g1/g2/g3, gradeCls in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.",
+        "body": "Grün heißt „gute Note“, Bernstein „mittel“, Sudrot „schwach“ (g1/g2/g3, gradeCls in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.",
         "section": "colors"
       },
       {
@@ -243,8 +243,8 @@
         "section": "colors"
       },
       {
-        "name": "Die Kein-Grün-Regel",
-        "body": "Grün gehört nicht zur Farbwelt der Oberfläche. Ausnahmen sind Dinge, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.",
+        "name": "Die Grün-nur-für-Noten-Regel",
+        "body": "Grün steht in der Oberfläche nur für die gute Note, nie für Zustände, Knöpfe oder Flächen. Sonst sind nur Dinge grün, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.",
         "section": "colors"
       },
       {
@@ -276,14 +276,14 @@
     "dos": [
       "Do Farben nur über die :root-Tokens aus core/base.css setzen.",
       "Do Messwerte und Noten in IBM Plex Mono mit Tabellenziffern setzen.",
-      "Do Noten immer mit der Notenampel färben: Würze gut, helles Malz mittel, Sudrot schwach.",
+      "Do Noten immer mit der Notenampel färben: Dolde gut, Würze mittel, Sudrot schwach.",
       "Do Abschnitte mit Haarlinien (1px Fuge) und Ranglisten/Kennzahlen mit 2px Schaum-Linie oben gliedern.",
       "Do Verspieltes in Bier-Objekte legen: Kronkorken, Flasche, Bierdeckel, Konfetti bei der Siegerehrung.",
       "Do jede Animation unter prefers-reduced-motion: reduce abschalten.",
       "Do Tippflächen am Handy mindestens 40px groß und Eingabefelder mit mindestens 16px Schrift bauen."
     ],
     "donts": [
-      "Don't einen zweiten Akzent neben Würze einführen oder Grün in die Oberfläche zurückholen.",
+      "Don't einen zweiten Akzent neben Würze einführen oder Grün für etwas anderes als gute Noten verwenden.",
       "Don't Karten, Knöpfe oder Listen mit Schatten versehen; Schatten gehören nur schwebenden Ebenen.",
       "Don't Bedienelemente verspielt machen (wackelnde Knöpfe, bunte Verläufe); das Spiel gehört den Objekten.",
       "Don't Bricolage Grotesque in voller Breite oder dünn setzen.",
