@@ -166,7 +166,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .account-toggle{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}
 .account-toggle:hover{border-color:var(--muted)}
 .account-toggle[aria-expanded="true"]{border-color:var(--amber)}
-.account-toggle.is-avatar{border-color:transparent;background:transparent;padding:0;height:auto}
+.account-toggle.is-avatar{border-color:transparent;background:transparent;padding:0;height:auto;min-height:42px;gap:6px}
+.account-toggle.is-avatar #accToggleLabel{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-toggle.is-avatar:hover{border-color:transparent}
 .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--amber-soft);color:var(--ink);font-family:var(--font-data);font-weight:600;font-size:.8rem;flex:none;width:36px;height:36px;line-height:1}
 .avatar-lg{width:44px;height:44px;font-size:.9rem}
@@ -315,7 +316,7 @@ a{color:var(--amber-text)}
 /* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Beim Verkosten, im laufenden Nasenspiel
    (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
    (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
-.leiste{display:none}
+.leiste,.acc-bereiche{display:none}
 @media (max-width:760px){
   .leiste{position:fixed;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);
     border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
@@ -329,8 +330,13 @@ a{color:var(--amber-text)}
   body:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .leiste{display:none}
   body.mit-leiste .wrap{padding-bottom:calc(var(--leiste) + 40px + env(safe-area-inset-bottom,0px))}
   body.mit-leiste .toast{bottom:calc(var(--leiste) + 14px + env(safe-area-inset-bottom,0px))}
-  /* Gäste erreichen unten schon alles; der Menü-Knopf bleibt für Bierkeller und Nasenspiel der Braumeister */
-  body.mit-leiste:not(:has(.menu .nur-bm:not([hidden]))) .menu-toggle{display:none}
+  /* Kein Menü-Knopf neben der Leiste: Bierkeller und Nasenspiel stehen im Konto-Menü, ohne Leiste auch die vier Bereiche */
+  body.mit-leiste .menu-toggle{display:none}
+  .acc-bereiche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+  .acc-bereiche .btn{justify-content:center}
+  .acc-bereiche .btn[aria-current="page"]{border-color:var(--amber);background:var(--amber-soft)}
+  .acc-bereiche:not(:has(a:not([hidden]))){display:none}
+  body.mit-leiste:not(:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung))) .acc-bereiche .in-leiste{display:none}
 }
 /* --- Verkostungen und Liga --- */
 .vk{display:flex;flex-direction:column;gap:22px;min-width:0}

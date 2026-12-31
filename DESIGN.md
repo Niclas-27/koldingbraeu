@@ -239,7 +239,7 @@ Handfest, knapp, pillenförmig.
 
 ### Navigation
 - **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
-- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Das Hamburger-Menü bleibt für Braumeister (Bierkeller, Nasenspiel) und für Breiten bis 980px.
+- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es am Handy kein Hamburger-Menü: Bierkeller und Nasenspiel stehen für Braumeister im Konto-Menü (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`.acc-bereiche`). Das Hamburger-Menü gibt es nur zwischen 761 und 980px.
 
 ### Rangliste
 Das Herz der Ergebnisse. Liegt auf Papier und beginnt mit 2px Schaum-Linie, Zeilen mit Fuge-Haarlinie. Platz in Treber links, Name fett, Note rechts in Mono, darunter ein 4px-Balken in der Notenfarbe. Die Zeilen klappen auf zu Geschmacksprofil, Zitaten (kursiv, Würze-Linie links) und Einzelnoten.
