@@ -220,7 +220,7 @@ function kronkorkenKanone(el, verzoegerung = 0){
   const dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
   const css = getComputedStyle(document.documentElement), v = (n, f) => (css.getPropertyValue(n) || "").trim() || f;
-  const farben = [v("--amber", "#b8690f"), "#e8a93a", "#f3cb72", v("--amber", "#b8690f"), "#d98a2b", v("--ink", "#1f1a14")];
+  const farben = [v("--amber", "#e59a3a"), "#e8a93a", "#f3cb72", v("--amber", "#e59a3a"), "#d98a2b", v("--ink", "#efe8dc")];
   const z = (a, b) => a + Math.random() * (b - a);
   const r = Math.max(9, Math.min(15, W / 34));          // Deckelgröße passt sich dem Bildschirm an
   const fuss = el.querySelector(".eh-fuss"), boden = Math.min(H, fuss ? fuss.getBoundingClientRect().top - 4 : H);   // Haufen liegt über den Knöpfen

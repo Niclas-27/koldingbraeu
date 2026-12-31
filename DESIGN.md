@@ -2,30 +2,20 @@
 name: Koldingbräu
 description: Braubuch, Verkostungen und Bierliga einer Hobbybrauerei – nüchternes Kellerbuch mit geselligem Stammtisch.
 colors:
-  roestmalz: "#1f1a14"
-  kellerputz: "#f3f4ef"
-  papier: "#fbfbf8"
-  treber: "#6c675c"
-  fuge: "#dcdcd2"
-  wuerze: "#b8690f"
-  wuerze-hell: "#f4e3c7"
-  wuerze-text: "#97550a"
-  dolde: "#4e7a34"
-  dolde-hell: "#e1ecd5"
-  sudrot: "#a3402a"
-  sudrot-hell: "#f5ddd5"
-  dunkel-kellerputz: "#16120e"
-  dunkel-papier: "#201a14"
-  dunkel-schrift: "#efe8dc"
-  dunkel-treber: "#a59c8c"
-  dunkel-fuge: "#382f25"
-  dunkel-wuerze: "#e59a3a"
-  dunkel-wuerze-hell: "#3a2a15"
-  dunkel-wuerze-text: "#e59a3a"
-  dunkel-dolde: "#94c26f"
-  dunkel-dolde-hell: "#22301a"
-  dunkel-sudrot: "#e2826b"
-  dunkel-sudrot-hell: "#3a1d16"
+  kellerdunkel: "#16120e"
+  kellerlicht: "#2a1e12"
+  papier: "#201a14"
+  schaum: "#efe8dc"
+  treber: "#ada393"
+  fuge: "#3b3127"
+  wuerze: "#e59a3a"
+  wuerze-soft: "#3a2a15"
+  helles-malz: "#d3c09b"
+  helles-malz-soft: "#352c20"
+  korkenblau: "#8fb6d3"
+  korkenblau-soft: "#1c2933"
+  sudrot: "#ea7460"
+  sudrot-soft: "#3b1b16"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, Arial Narrow, system-ui, sans-serif"
@@ -73,12 +63,12 @@ spacing:
 components:
   button:
     backgroundColor: "{colors.papier}"
-    textColor: "{colors.roestmalz}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.pille}"
     padding: "9px 16px"
   button-primary:
-    backgroundColor: "{colors.roestmalz}"
-    textColor: "{colors.kellerputz}"
+    backgroundColor: "{colors.schaum}"
+    textColor: "{colors.kellerdunkel}"
     rounded: "{rounded.pille}"
     padding: "9px 16px"
   button-danger:
@@ -87,32 +77,32 @@ components:
     rounded: "{rounded.pille}"
     padding: "9px 16px"
   chip:
-    textColor: "{colors.roestmalz}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.pille}"
     padding: "5px 12px"
   chip-selected:
-    backgroundColor: "{colors.wuerze-hell}"
-    textColor: "{colors.roestmalz}"
+    backgroundColor: "{colors.wuerze-soft}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.pille}"
     padding: "5px 12px"
   input:
     backgroundColor: "{colors.papier}"
-    textColor: "{colors.roestmalz}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.feld}"
     padding: "8px 10px"
   card:
     backgroundColor: "{colors.papier}"
-    textColor: "{colors.roestmalz}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.karte}"
     padding: "16px 18px"
   menu-item-active:
-    backgroundColor: "{colors.wuerze-hell}"
-    textColor: "{colors.roestmalz}"
+    backgroundColor: "{colors.wuerze-soft}"
+    textColor: "{colors.schaum}"
     rounded: "{rounded.pille}"
     padding: "8px 18px"
   status-laeuft:
-    backgroundColor: "{colors.dolde-hell}"
-    textColor: "{colors.dolde}"
+    backgroundColor: "{colors.korkenblau-soft}"
+    textColor: "{colors.korkenblau}"
     rounded: "{rounded.pille}"
     padding: "3px 10px"
 ---
@@ -123,14 +113,14 @@ components:
 
 **Creative North Star: "Kellerbuch mit Stammtisch"**
 
-Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Röstmalz-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, Dolden-Grün und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist Kellerputz, ein warmes, leicht hopfengrünes Off-White, und im Dunkelmodus ein tiefes Röstmalzbraun.
+Der Grundton ist ein sauber geführtes Kellerbuch. Kennzahlen stehen in Monospace, Abschnitte trennen Haarlinien statt Kästen, Ranglisten beginnen mit einer kräftigen Schaum-Linie. Farbe kommt aus der Brauerei selbst: Würze-Bernstein als einziger Akzent, helles Malz, Korkenblau und Sudrot nur dort, wo sie eine Bewertung oder einen Zustand tragen. Die Fläche ist ein tiefes Röstmalzbraun mit einem leisen Muster aus Brauzutaten.
 
 Der Stammtisch zeigt sich in den Gegenständen, nicht in der Bedienung. Kronkorken (gezackter Clip), Flaschen, Bierdeckel auf Holztisch, die Logo-Flasche, deren Korken beim Laden herausschießt, und das Konfetti bei der Siegerehrung dürfen verspielt sein. Knöpfe, Felder und Karten bleiben handfest und knapp, wie Werkzeug am Braukessel. Am meisten Verspieltes trägt das Verkostungs-Ritual. Braubuch, Rezepte und Verwaltung bleiben ruhig.
 
 Die Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (Ausschlagwürze, Hauptguss), und die Seiten werden überwiegend am Handy benutzt, am Verkostungsabend mit einer Hand.
 
 **Key Characteristics:**
-- Warmes Off-White bzw. Röstmalzbraun als Grund, ein einziger Bernstein-Akzent
+- Röstmalzbraun mit leisem Zutatenmuster als Grund, ein einziger Bernstein-Akzent, nur dunkel
 - Schmal gesetzte, schwere Grotesk-Überschriften (Bricolage Grotesque, 80 % Breite)
 - Messwerte und Zahlen immer in IBM Plex Mono mit Tabellenziffern
 - Linien und Tonflächen statt Schatten; Schatten nur für schwebende Ebenen
@@ -139,34 +129,37 @@ Die Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (
 
 ## Colors
 
-Eine Brauerei-Palette: Röstmalz, Kellerputz, Würze und Dolde. Jede Farbe hat ein helles Begleit-Tonfeld und eine eigene Dunkelmodus-Fassung.
+Seit 31.12.2026 gibt es nur noch die dunkle Fassung und kein Grün mehr: Braun, Bernstein und wenige Nebenfarben.
 
 ### Primary
-- **Würze** (`wuerze`): der einzige Akzent. Links, Fokusring, Abschnittsüberschriften (Labels in Großbuchstaben), Kronkorken im Logo, Bierpegel der Ladeflasche, mittlere Note (g2). Im Dunkelmodus `dunkel-wuerze`.
-- **Helle Würze** (`wuerze-hell`): Hintergrund für Auswahlzustände (aktiver Menüpunkt, gewählter Chip, Avatar, Hinweise).
-- **Würze als Schrift** (`wuerze-text`, CSS `--amber-text`): jede Schrift in Würze (Links, Labels, Abschnittsüberschriften, „bewerten“, mittlere Note) und Würze-Flächen mit Schrift darauf (gewählte Note). Im Hellmodus dunkler als Würze (5,6:1 auf Papier statt 4:1), im Dunkelmodus gleich Würze.
+- **Würze** (`wuerze`, `--amber`): der einzige Akzent. Links, Fokusring, Abschnittsüberschriften, Kronkorken im Logo, Bierpegel der Ladeflasche und die gute Note (g1, als gefülltes Feld mit dunkler Zahl).
+- **Dunkle Würze** (`wuerze-soft`, `--amber-soft`): Fläche für Auswahl und Hervorhebung (aktiver Menüpunkt, „Zuletzt gebraut“, Avatar, Hinweise).
 
 ### Secondary
-- **Dolde** (`dolde`): gute Note (g1), „läuft“, „öffentlich“, Erfolgsmeldungen, Häkchen. `dolde-hell` als Tonfläche dazu.
-
-### Tertiary
-- **Sudrot** (`sudrot`): schwache Note (g3), Fehler, Löschen, „intern“. `sudrot-hell` als Tonfläche dazu.
+- **Helles Malz** (`helles-malz`, `--malz`): mittlere Note (g2).
+- **Korkenblau** (`korkenblau`, `--blau`): Zustände, die weder gut noch schlecht sind: „läuft“, „Gärung läuft“, „öffentlich“, „bereit zum Abfüllen“, Erfolgsmeldungen.
+- **Sudrot** (`sudrot`, `--warn`): schwache Note (g3), Fehler, Löschen, „intern“.
 
 ### Neutral
-- **Röstmalz** (`roestmalz`): Schrift, Primärknopf, kräftige Trennlinie über Ranglisten und Kennzahlen.
-- **Kellerputz** (`kellerputz`): Seitenhintergrund, Seitenblätter, Dialoge.
-- **Papier** (`papier`): Karten, Felder, Menüleiste, Kopfzeile (mit 86 % Deckkraft und Unschärfe dahinter).
-- **Treber** (`treber`): Nebentext, Beschriftungen, inaktive Menüpunkte.
-- **Fuge** (`fuge`): Haarlinien, Rahmen, leere Balken.
+- **Kellerdunkel** (`--bg`): Seitengrund, Seitenblätter, Dialoge. **Kellerlicht** (`--bg-licht`): der wärmere Schein oben im Verlauf.
+- **Papier** (`--surface`): Karten, Listen, Felder, Leisten.
+- **Schaum** (`--ink`): Schrift, Primärknopf, gewählter Filter, kräftige Linie über Ranglisten.
+- **Treber** (`--muted`): Nebentext, Beschriftungen, inaktive Menüpunkte.
+- **Fuge** (`--line`): Haarlinien, Rahmen, leere Balken.
+
+### Hintergrundmuster
+**„Leise“** (`assets/muster.svg`): eine nahtlose Kachel mit Linienzeichnungen von Flaschen-Ä, Hopfendolde, Gerstenähre, Malzkörnern, Verkostungsglas, Braurührlöffel, Wasser und Hefe, einfarbig in Creme bei 8,5 % Deckkraft über dem braunen Verlauf. Gezeichnet von `scripts/muster.mjs`, eingebunden in `body::before`. Das Muster bleibt hinter allem: Listen und Karten liegen auf Papier, nie direkt darauf.
 
 ### Named Rules
-**Die Eine-Würze-Regel.** Bernstein ist der einzige Akzent. Neue Bedeutungen bekommen keine neue Farbe, sondern Würze, Dolde oder Sudrot in ihrer festen Rolle.
+**Die Eine-Würze-Regel.** Bernstein ist der einzige Akzent. Neue Bedeutungen bekommen keine neue Farbe, sondern eine der Nebenfarben in ihrer festen Rolle.
 
-**Die Notenampel-Regel.** Grün heißt auf dieser Seite immer „gute Note“, Bernstein „mittel“, Sudrot „schwach“ (g1/g2/g3, `gradeCls` in core.js). Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Röstmalz, nicht Grün.
+**Die Notenampel-Regel.** Bernstein heißt „gute Note“, helles Malz „mittel“, Sudrot „schwach“ (g1/g2/g3, `gradeCls` in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.
 
-**Die Würze-Schrift-Regel.** Würze als Textfarbe heißt immer `--amber-text`, nie `--amber`. `--amber` bleibt für Flächen, Linien, Fokusringe und Bier-Objekte.
+**Die Kein-Grün-Regel.** Grün gehört nicht zur Farbwelt der Oberfläche. Ausnahmen sind Dinge, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.
 
-**Die Zwei-Modi-Regel.** Jede Farbe kommt als Token aus `:root` und hat eine Dunkelfassung. Feste Hexwerte im Feature-CSS gibt es nur auf Fotos, Lightbox und Holztisch.
+**Die Würze-Schrift-Regel.** Würze als Textfarbe heißt immer `--amber-text`, nie `--amber`: im Druck ist sie dunkler.
+
+**Die Nur-dunkel-Regel.** Jede Farbe kommt als Token aus `:root`. Helle Werte gibt es nur unter `@media print`. Feste Hexwerte im Feature-CSS gibt es nur auf Fotos, Lightbox und Holztisch.
 
 ## Typography
 
@@ -192,7 +185,7 @@ Eine Brauerei-Palette: Röstmalz, Kellerputz, Würze und Dolde. Jede Farbe hat e
 
 ## Layout
 
-Eine Spalte, max. 1040px breit, mittig, mit 28px Abstand zwischen Abschnitten und mindestens 16px Seitenrand (plus Safe-Area). Am Handy (bis 760px) wird das Menü zum Hamburger, Zweispalten-Raster (`.vk-grid`) fallen auf eine Spalte, Formularpaare (`.grid2`) ab 480px. Kennzahlen-Leisten mit vier Werten gehen am Handy auf 2 × 2.
+Eine Spalte, max. 1040px breit, mittig, mit 28px Abstand zwischen Abschnitten und mindestens 16px Seitenrand (plus Safe-Area). Die Seite „Sude“ hat ab 900px zwei Spalten: links Titel, „Zuletzt gebraut“ und Kennzahlen, rechts Suche und Liste. Am Handy (bis 760px) stehen die vier Bereiche in einer Leiste unten, Zweispalten-Raster (`.vk-grid`) fallen auf eine Spalte, Formularpaare (`.grid2`) ab 480px. Kennzahlen-Leisten mit vier Werten gehen am Handy auf 2 × 2.
 
 Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit Haarlinie, Körper scrollt). Bearbeiten-Ansichten und der Bewertungsbogen haben eine feste Knopfleiste unten; Meldungen (Toast) rücken dann darüber. Abstände folgen grob 6 / 10 / 16 / 22 / 28px.
 
@@ -200,7 +193,7 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 
 ## Elevation & Depth
 
-Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerputz → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast. Dazu kommt die Kopfzeile mit 86 % Deckkraft und 10px Unschärfe.
+Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast. Dazu kommt die Kopfzeile mit 86 % Deckkraft und 10px Unschärfe.
 
 ### Shadow Vocabulary
 - **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Konto-Panel oben rechts.
@@ -222,19 +215,19 @@ Zwei Formfamilien. Die Bedienung ist rund: Knöpfe, Chips, Suche, Menü und Stat
 Handfest, knapp, pillenförmig.
 - **Shape:** Pille (999px), 600er Gewicht, 0.9rem, Abstand 9px 16px.
 - **Standard:** Papier mit Fuge-Rahmen; Hover zieht den Rahmen auf Treber.
-- **Primary:** Röstmalz-Fläche mit Kellerputz-Schrift; Hover 90 % Deckkraft. Eine pro Ansicht.
+- **Primary:** Schaum-Fläche mit dunkler Schrift; Hover 90 % Deckkraft. Eine pro Ansicht.
 - **Danger:** Sudrot-Schrift und -Rahmen; als Ghost ohne Rahmen.
 - **Ghost:** ohne Rahmen und Fläche, für Nebenaktionen.
 - **Fokus:** 2px Würze-Ring mit 2px Abstand (global).
 - **Disabled:** 50 % Deckkraft.
 
 ### Chips
-- **Style:** Pille, transparenter Grund, Fuge-Rahmen, 0.84rem.
-- **State:** gewählt (`aria-pressed`) = helle Würze mit Würze-Rahmen.
+- **Style:** Pille auf Papier, Fuge-Rahmen, 0.84rem.
+- **State:** gewählt (`aria-pressed`) = dunkle Würze mit Würze-Rahmen; auf der Seite „Sude“ Schaum-Fläche mit dunkler Schrift, 12px Ecken.
 
 ### Cards / Containers
 - **Corner Style:** 10px.
-- **Background:** Papier auf Kellerputz.
+- **Background:** Papier auf Kellerdunkel.
 - **Shadow Strategy:** keiner (siehe Elevation).
 - **Border:** 1px Fuge.
 - **Internal Padding:** 16px 18px, 12px Abstand innen.
@@ -245,14 +238,14 @@ Handfest, knapp, pillenförmig.
 - **Error:** Sudrot-Text darunter (`.err`).
 
 ### Navigation
-- **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = helle Würze mit Röstmalz-Schrift.
-- **Handy (bis 760px):** Hamburger mit drei Strichen, die zum X werden; Menü klappt als Spalte auf. Logo links, Theme- und Konto-Knopf rechts.
+- **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
+- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Sie weicht anderen festen Leisten (Bearbeiten, Assistent, Nasenspiel) und fehlt Gästen einer Verkostung. Das Hamburger-Menü bleibt für Braumeister (Bierkeller, Nasenspiel) und für Breiten bis 980px.
 
 ### Rangliste
-Das Herz der Ergebnisse. Beginnt mit 2px Röstmalz-Linie, Zeilen mit Fuge-Haarlinie. Platz in Treber links, Name fett, Note rechts in Mono, darunter ein 4px-Balken in der Notenfarbe. Die Zeilen klappen auf zu Geschmacksprofil, Zitaten (kursiv, Würze-Linie links) und Einzelnoten.
+Das Herz der Ergebnisse. Liegt auf Papier und beginnt mit 2px Schaum-Linie, Zeilen mit Fuge-Haarlinie. Platz in Treber links, Name fett, Note rechts in Mono, darunter ein 4px-Balken in der Notenfarbe. Die Zeilen klappen auf zu Geschmacksprofil, Zitaten (kursiv, Würze-Linie links) und Einzelnoten.
 
 ### Kronkorken, Flasche, Bierdeckel
-Bierbilder werden nie rechteckig gezeigt. Kronkorken-Fotos laufen durch den gezackten Clip, Flaschen im Hochformat; ohne Foto gibt es einen gezeichneten Platzhalter. Die Vorschau einer Verkostung ist eine Reihe eckiger Bierdeckel auf Holztisch, leicht gedreht.
+Bierbilder werden nie rechteckig gezeigt. Kronkorken-Fotos laufen durch den gezackten Clip, Flaschen im Hochformat; ohne Foto gibt es einen gezeichneten Kronkorken in Korkenfarbe mit Kürzel. In der Sude-Liste steht immer der Kronkorken, nie Flasche oder Glas. Die Vorschau einer Verkostung ist eine Reihe eckiger Bierdeckel auf Holztisch, leicht gedreht.
 
 ### Logo- und Ladeflasche
 Die Flasche aus dem Logo staucht sich, der Korken schießt heraus, das Bier läuft aus und wird nachgefüllt. Beim Laden der Seite und beim Hover einmal, als Ladeanzeige in Schleife (erst nach 0,3 s). Bei reduzierter Bewegung steht alles still.
@@ -260,16 +253,16 @@ Die Flasche aus dem Logo staucht sich, der Korken schießt heraus, das Bier läu
 ## Do's and Don'ts
 
 ### Do:
-- **Do** Farben nur über die `:root`-Tokens aus `core/base.css` setzen, damit der Dunkelmodus mitzieht.
+- **Do** Farben nur über die `:root`-Tokens aus `core/base.css` setzen.
 - **Do** Messwerte und Noten in IBM Plex Mono mit Tabellenziffern setzen.
-- **Do** Noten immer mit der Notenampel färben: Dolde gut, Würze mittel, Sudrot schwach.
-- **Do** Abschnitte mit Haarlinien (1px Fuge) und Ranglisten/Kennzahlen mit 2px Röstmalz-Linie oben gliedern.
+- **Do** Noten immer mit der Notenampel färben: Würze gut, helles Malz mittel, Sudrot schwach.
+- **Do** Abschnitte mit Haarlinien (1px Fuge) und Ranglisten/Kennzahlen mit 2px Schaum-Linie oben gliedern.
 - **Do** Verspieltes in Bier-Objekte legen: Kronkorken, Flasche, Bierdeckel, Konfetti bei der Siegerehrung.
 - **Do** jede Animation unter `prefers-reduced-motion: reduce` abschalten.
 - **Do** Tippflächen am Handy mindestens 40px groß und Eingabefelder mit mindestens 16px Schrift bauen.
 
 ### Don't:
-- **Don't** einen zweiten Akzent neben Würze einführen oder Grün für etwas anderes als „gut“ verwenden.
+- **Don't** einen zweiten Akzent neben Würze einführen oder Grün in die Oberfläche zurückholen.
 - **Don't** Karten, Knöpfe oder Listen mit Schatten versehen; Schatten gehören nur schwebenden Ebenen.
 - **Don't** Bedienelemente verspielt machen (wackelnde Knöpfe, bunte Verläufe); das Spiel gehört den Objekten.
 - **Don't** Bricolage Grotesque in voller Breite oder dünn setzen.

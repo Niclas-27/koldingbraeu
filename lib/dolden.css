@@ -1,7 +1,5 @@
 /* Koldingbräu – Hopfendolden: Rand, Baukasten, Bewegungen (lib/dolden.js) */
-:root{--rand:#fff;--kontur:#b9b8a8;--wolke:#dddccd;--zeichen:#6c675c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rand:#eef1ec;--kontur:none;--wolke:#efe8dc;--zeichen:#efe8dc}}
-:root[data-theme="dark"]{--rand:#eef1ec;--kontur:none;--wolke:#efe8dc;--zeichen:#efe8dc}
+:root{--rand:#f1ece2;--kontur:none;--wolke:#efe8dc;--zeichen:#efe8dc}
 .dolde{overflow:visible;display:block}
 .dolde .rand{fill:var(--rand);stroke:var(--rand)}
 .dolde .kontur{fill:var(--kontur);stroke:var(--kontur)}

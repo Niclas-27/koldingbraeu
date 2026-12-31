@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Koldingbräu – Braubuch der Hobbybrauerei</title>
 <meta name="description" content="Koldingbräu braut eigenes Bier: das Braubuch mit allen Suden – Schüttung, Hopfen, Hefe, Maischplan und Messwerte – dazu Rezepte, Verkostungen und die Bierliga.">
-<meta name="theme-color" content="#1f1a14">
+<meta name="theme-color" content="#16120e">
 <!-- Canonical: ohne Parameter immer die Startseite. Zeigt die App per ?sud=… usw. anderen Inhalt, setzt das Skript
      das Canonical auf genau diese Adresse (ohne #), damit Google diese Varianten nicht zur Kopie der Startseite macht. -->
 <link rel="canonical" id="canonical" href="https://kolding.de/">
@@ -32,6 +32,7 @@
 <script src="core/core.js" defer></script>
 <script src="lib/brau.js" defer></script>
 <script src="lib/bilder.js" defer></script>
+<script src="features/brews/zeichen.js" defer></script>
 <script src="features/brews/brews.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Brewery", "@id": "https://kolding.de/#brauerei", "name": "Koldingbräu", "url": "https://kolding.de/", "logo": "https://kolding.de/assets/og-default.png", "image": "https://kolding.de/assets/og-default.png", "description": "Hobbybrauerei mit Braubuch, Rezepten, Verkostungen und Bierliga."}, {"@type": "WebSite", "@id": "https://kolding.de/#website", "name": "Koldingbräu", "url": "https://kolding.de/", "inLanguage": "de", "publisher": {"@id": "https://kolding.de/#brauerei"}}]}</script>
 </head>
@@ -52,7 +53,6 @@
         <a href="nasenspiel.html" data-seite="nasenspiel" class="nur-bm" hidden>Nasenspiel</a>
       </nav>
       <div class="header-actions" id="headerActions">
-        <button type="button" class="theme-btn" id="themeBtn" aria-label="Dunkelmodus aktivieren"></button>
         <div class="account-wrap" id="accountWrap">
           <button type="button" class="account-toggle" id="accountToggle" aria-haspopup="true" aria-expanded="false" aria-label="Konto-Menü öffnen">
             <span id="accToggleLabel">Login</span>
@@ -92,36 +92,35 @@
     <div class="accent"></div>
   </div>
 
-  <div class="vk-head" id="sudeActions">
-    <div><h2>Sude</h2><p class="hint">Alle Sude seit 2018 – mit Schüttung, Hopfen, Hefe und Messwerten.</p></div>
-    <div class="top-actions"><button class="btn primary" id="newBtn" hidden>+ Neuer Sud</button></div>
+  <div class="braubuch">
+    <div class="bb-links">
+      <div class="vk-head" id="sudeActions">
+        <div><h2>Sude</h2><p class="hint">Alles, was seit 2018 im Kessel war.</p></div>
+        <div class="top-actions"><button class="btn primary" id="newBtn" hidden>+ Neuer Sud</button></div>
+      </div>
+      <section class="overview" id="overview" aria-label="Überblick">
+        <div id="zuletzt"></div>
+        <div class="stats" id="stats"></div>
+        <div class="chart" id="chartBox" hidden>
+          <div class="chart-head"><h2>Bewertungsverlauf</h2></div>
+          <div id="chart"></div>
+        </div>
+      </section>
+    </div>
+    <div class="bb-rechts">
+      <section class="controls" id="filter" aria-label="Filter">
+        <input class="search" id="q" type="search" autocomplete="off" placeholder="Suchen: Malz, Hopfen, Hefe …" aria-label="Sude durchsuchen">
+        <select class="sort" id="sort" aria-label="Sortierung">
+          <option value="neu">Neueste zuerst</option>
+          <option value="alt">Älteste zuerst</option>
+          <option value="note">Beste Note zuerst</option>
+        </select>
+        <div class="chips" id="chips"></div>
+      </section>
+      <div id="notice" class="notice" hidden></div>
+      <main id="list"><div class="kb-lade" role="status"><span>Die Sude werden geladen …</span></div></main>
+    </div>
   </div>
-
-  <section class="overview" id="overview" aria-label="Überblick">
-    <div class="stats" id="stats">
-      <div class="stat"><b>–</b><span>Sude</span></div>
-      <div class="stat"><b>–</b><span>kg Malz verbraut</span></div>
-      <div class="stat"><b>–</b><span>Flaschen abgefüllt</span></div>
-      <div class="stat"><b>–</b><span>g Hopfen verbraut</span></div>
-    </div>
-    <div class="chart" id="chartBox" hidden>
-      <div class="chart-head"><h2>Bewertungsverlauf</h2></div>
-      <div id="chart"></div>
-    </div>
-  </section>
-
-  <section class="controls" id="filter" aria-label="Filter">
-    <input class="search" id="q" type="search" autocomplete="off" placeholder="Suchen: Malz, Hopfen, Hefe …" aria-label="Sude durchsuchen">
-    <select class="sort" id="sort" aria-label="Sortierung">
-      <option value="neu">Neueste zuerst</option>
-      <option value="alt">Älteste zuerst</option>
-      <option value="note">Beste Note zuerst</option>
-    </select>
-    <div class="chips" id="chips"></div>
-  </section>
-
-  <div id="notice" class="notice" hidden></div>
-  <main id="list"><div class="kb-lade" role="status"><span>Die Sude werden geladen …</span></div></main>
 
   <footer class="foot">
     <span>Koldingbräu · JFNLNF · Eimsbüttel · Sereetz</span>

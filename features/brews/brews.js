@@ -2,7 +2,7 @@
    Übersicht, Liste, Details, Editor und CSV-Export. Anmeldung und Menü kommen aus kern.js. */
 (function () {
 "use strict";
-const {$, esc, state, isBM, isAdmin, fmtDate, fmtDateTime, personName, todayIso, toast, sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext} = KB;
+const {$, esc, state, isBM, isAdmin, fmtDate, fmtDateLong, fmtDateTime, personName, todayIso, toast, sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext} = KB;
 const sb = new Proxy({}, {get: (_, k) => { const v = KB.sb[k]; return typeof v === "function" ? v.bind(KB.sb) : v; }});  // Client entsteht erst beim Start
 // Spalten, die Gäste lesen dürfen (ohne notizen, bewertung); Messwerte seit 25.10.2026 Zahl+Einheit statt Freitext
 const PUBLIC_COLS = "id,nr,datum,datum_geschaetzt,stil,etikett,hauptguss,nachguss,wasser,malz,einmaischtemperatur,abmaischtemperatur,rasten,laeutern,kochzeit,wuerze,stammwuerze,hopfensorten,hopfen,hefe,hefemenge,messungen,restextrakt,ausschlag,biermenge,zucker,speise_art,speise_menge,flaschen,alkohol,alkohol_geschaetzt,abgefuellt,oeffentlich,rezept_id,bild_foto,bild_etikett,bild_kronkorken,bild_flasche";
@@ -37,11 +37,11 @@ function speiseText(b){
   const neu=b.speise_art?`${SPEISE_ART[b.speise_art]||b.speise_art}${b.speise_menge!=null?", "+fmtNum(b.speise_menge,b.speise_art==="speise"?"l":"g",b.speise_art==="speise"?1:0):""}`:null;
   return [neu,b.zucker].filter(Boolean).join(" · ")||null;
 }
-/* Bild-Vorschau eines Suds: Kronkorken, sonst Flasche, sonst Foto (alle in Kronkorken-Form), sonst gezeichneter
-   Kronkorken in der gewählten Kronkorken-Farbe (sonst Bierfarbe). bild_etikett nur noch als Rückfall für Altdaten. */
+/* Bild eines Suds in Liste und „Zuletzt gebraut“: immer ein Kronkorken – das hochgeladene Kronkorken-Logo, sonst
+   gezeichnet in der gewählten Korkenfarbe (sonst Bierfarbe) mit dem Kürzel des Biers. Flasche und Foto stehen nur auf der Sud-Seite. */
 function sudFarbe(b){const v=b.ausschlag??b.wuerze??b.biermenge??null;return Bz.ebc({ausschlag:v,malze:(b.malz||[]).map(m=>({name:m.sorte,gramm:m.gramm,ebc:m.ebc}))});}
-function sudBild(b){const p=b.bild_kronkorken||b.bild_flasche||b.bild_etikett||b.bild_foto;
-  if(p)return`<img class="sud-bild kb-zack" src="${esc(Bilder.url(p,true))}" alt="" loading="lazy">`;
+function sudBild(b){
+  if(b.bild_kronkorken)return`<img class="sud-bild kb-zack" src="${esc(Bilder.url(b.bild_kronkorken,true))}" alt="" loading="lazy">`;
   return`<span class="sud-bild ph">${Bilder.platzhalter({name:title(b),stil:b.stil,ebc:sudFarbe(b),farbe:CAPS[b.etikett]})}</span>`;}
 function haystack(b){return JSON.stringify(b).toLowerCase();}
 const Bz=window.Brau;
@@ -76,7 +76,6 @@ function chrome(){
   $("#newBtn").hidden=!bm||istDetail;
   $("#exportBtn").hidden=!bm;
   $("#chartBox").hidden=!bm;
-  $("#overview").classList.toggle("solo",!bm);
   $("#sort").querySelector('option[value="note"]').hidden=!bm;
   if(!bm&&state.sort==="note"){state.sort="neu";$("#sort").value="neu";}
   $("#q").placeholder=bm?"Suchen: Malz, Hopfen, Hefe, Notiz …":"Suchen: Malz, Hopfen, Hefe …";
@@ -88,29 +87,36 @@ function renderStats(){
   const malz=b.reduce((a,x)=>a+malzSum(x),0);
   const fl=b.reduce((a,x)=>a+(+x.flaschen||0),0);
   $("#subtitle").textContent=years.length?`Das Braubuch · ${years[0]}–${years[years.length-1]}`:"Das Braubuch";
+  const zahl=(zeichen,wert,wort,rest="")=>`<div class="stat">${SudZeichen[zeichen]()}<span>${wort}<i>${rest}</i></span><b class="num">${wert}</b></div>`;
   let last;
   if(isBM()){const gv=b.map(x=>x.bewertung).filter(v=>v!=null).map(Number);const avg=gv.length?gv.reduce((a,v)=>a+v,0)/gv.length:null;
-    last=`<div class="stat"><b class="num">${avg==null?"–":avg.toFixed(1).replace(".",",")}</b><span>Ø Note</span></div>`;}
-  else{const hopfen=b.reduce((a,x)=>a+hopfenSum(x),0);
-    last=`<div class="stat"><b class="num">${Math.round(hopfen).toLocaleString("de-DE")}</b><span>g Hopfen verbraut</span></div>`;}
-  $("#stats").innerHTML=`
-    <div class="stat"><b class="num">${b.length}</b><span>Sude</span></div>
-    <div class="stat"><b class="num">${Math.round(malz/1000)}</b><span>kg Malz verbraut</span></div>
-    <div class="stat"><b class="num">${fl.toLocaleString("de-DE")}</b><span>Flaschen notiert</span></div>${last}`;
+    last=zahl("kronkorken",avg==null?"–":esc(Bz.fmtZahl(avg,1)),"Ø Note");}
+  else{const hopfen=b.reduce((a,x)=>a+hopfenSum(x),0);last=zahl("hopfen",Math.round(hopfen).toLocaleString("de-DE"),"g Hopfen"," verbraut");}
+  $("#stats").innerHTML=zahl("kessel",b.length,"Sude")+zahl("malz",Math.round(malz/1000),"kg Malz"," verbraut")+zahl("flasche",fl.toLocaleString("de-DE"),"Flaschen"," notiert")+last;
+  renderZuletzt();
   if(isBM())renderChart();
+}
+/* Große Karte über den Kennzahlen: was gerade gärt (nur Braumeister sehen das), sonst der jüngste fertige Sud */
+function renderZuletzt(){
+  const nachDatum=state.brews.filter(b=>b.datum&&b.status!=="entwurf").sort((a,c)=>c.datum.localeCompare(a.datum));
+  const gaert=nachDatum.find(b=>b.status==="gaerung"),b=gaert||nachDatum[0];
+  $("#zuletzt").innerHTML=!b?"":`<a class="zuletzt" href="index.html?sud=${esc(b.id)}">
+    <span class="zl-text"><span class="kicker">${gaert?"Gärt gerade":"Zuletzt gebraut"}</span><b>${esc(title(b))}</b><span class="hint">${esc(fmtDateLong(b.datum))}</span>
+    <span class="num">${esc([fmtNum(b.stammwuerze,"°P"),b.flaschen?b.flaschen+" Fl.":null].filter(Boolean).join(" · "))}</span></span>${sudBild(b)}</a>`;
 }
 function renderChart(){
   const pts=state.brews.filter(b=>b.datum&&b.bewertung!=null).map(b=>({b,t:new Date(b.datum+"T12:00:00").getTime(),v:+b.bewertung})).sort((a,c)=>a.t-c.t);
   if(pts.length<2){$("#chart").innerHTML=`<p class="empty">Ab zwei bewerteten Suden erscheint hier der Verlauf.</p>`;return;}
-  const W=600,H=170,L=26,R=12,T=12,B=26;const t0=pts[0].t,t1=pts[pts.length-1].t;
+  const W=320,H=180,L=24,R=8,T=10,B=24;const t0=pts[0].t,t1=pts[pts.length-1].t;
   // 0 unten, 10 (beste Note) oben – wie bei den Verkostungs-Gesamtnoten
   const x=t=>L+(t-t0)/(t1-t0||1)*(W-L-R);const y=v=>T+(10-Math.min(Math.max(v,0),10))/10*(H-T-B);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Noten aller Sude im Zeitverlauf">`;
   [0,2,4,6,8,10].forEach(g=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g}</text>`;});
   const y0=new Date(t0).getFullYear(),y1=new Date(t1).getFullYear();
-  for(let yr=y0+1;yr<=y1;yr++){const tx=x(new Date(yr,0,1).getTime());s+=`<text x="${tx}" y="${H-6}" text-anchor="middle">${yr}</text><line x1="${tx}" x2="${tx}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/>`;}
+  const jeder=Math.ceil((y1-y0)/5); // nicht jedes Jahr beschriften, sonst laufen die Zahlen ineinander
+  for(let yr=y1;yr>y0;yr-=jeder){const tx=x(new Date(yr,0,1).getTime());s+=`<text x="${tx}" y="${H-6}" text-anchor="middle">${yr}</text><line x1="${tx}" x2="${tx}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/>`;}
   s+=`<polyline fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-opacity=".5" points="${pts.map(p=>x(p.t)+","+y(p.v)).join(" ")}"/>`;
-  pts.forEach((p,i)=>{const last=i===pts.length-1;s+=`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="${last?6:4.5}" fill="${p.v>=7?"var(--hop)":p.v>=4?"var(--amber)":"var(--warn)"}" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer" data-id="${esc(p.b.id)}"><title>${esc(title(p.b))} · ${esc(fmtDate(p.b.datum))}${esc(p.b.datum.slice(0,4))} · Note ${esc(Bz.fmtZahl(p.b.bewertung,1))}</title></circle>`;});
+  pts.forEach((p,i)=>{const last=i===pts.length-1;s+=`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="${last?5.5:4}" fill="${p.v>=7?"var(--amber)":p.v>=4?"var(--malz)":"var(--warn)"}" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer" data-id="${esc(p.b.id)}"><title>${esc(title(p.b))} · ${esc(fmtDate(p.b.datum))}${esc(p.b.datum.slice(0,4))} · Note ${esc(Bz.fmtZahl(p.b.bewertung,1))}</title></circle>`;});
   s+=`</svg>`;$("#chart").innerHTML=s;
   $("#chart").querySelectorAll("circle[data-id]").forEach(c=>c.addEventListener("click",()=>{location.href="index.html?sud="+encodeURIComponent(c.dataset.id);}));
 }
@@ -130,7 +136,7 @@ function renderList(){
   if(!b.length){$("#list").innerHTML=`<p class="empty">Kein Sud passt zu dieser Suche.</p>`;return;}
   const groups=[];if(state.sort==="note"){groups.push({k:"Nach Note",items:b});}
   else b.forEach(x=>{const k=x.datum?x.datum.slice(0,4):"Ohne Datum";let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g);}g.items.push(x);});
-  $("#list").innerHTML=groups.map(g=>`<section class="year"><div class="year-head"><h2>${esc(g.k)}</h2><span>${g.items.length} Sud${g.items.length===1?"":"e"}</span></div>${g.items.map(rowHTML).join("")}</section>`).join("");
+  $("#list").innerHTML=groups.map(g=>`<section class="year"><div class="year-head"><h2>${esc(g.k)}</h2><span>${g.items.length} Sud${g.items.length===1?"":"e"}</span></div><div class="year-liste">${g.items.map(rowHTML).join("")}</div></section>`).join("");
 }
 function rowHTML(b){
   const bm=isBM();const malz=(b.malz||[]).map(m=>m.sorte).filter(Boolean).join(", ");
@@ -138,10 +144,14 @@ function rowHTML(b){
   const lock=bm&&!b.oeffentlich?`<span class="lock" title="Nur für angemeldete Braumeister sichtbar">intern</span>`:"";
   const statusBadge=bm&&b.status!=="dokumentiert"?`<span class="tag ${b.status}">${b.status==="entwurf"?"Entwurf":"Gärung läuft"}</span>`:"";
   const sub=[malz,b.hopfensorten,b.hefe].filter(Boolean).join(" · ");
-  return `<a class="brew" href="index.html?sud=${esc(b.id)}">
-    ${sudBild(b)}<div class="date"><b>${esc(fmtDate(b.datum))}</b>${esc(b.datum?b.datum.slice(0,4):"")}</div>
-    <div class="main"><div class="title"><h3>${esc(title(b))}</h3>${cap}<span class="nr">Nr. ${esc(b.nr)}</span>${lock}${statusBadge}</div><div class="meta">${esc(sub||"Keine Angaben")}</div></div>
-    <div class="facts"><div class="num">${b.stammwuerze!=null?esc(fmtNum(b.stammwuerze,"°P"))+"<br>":""}${b.flaschen?esc(b.flaschen)+" Fl.":esc(ageText(b.datum))}</div>${bm?`<span class="grade ${gradeCls(b.bewertung)}" title="Bewertung">${esc(Bz.fmtZahl(b.bewertung,1))}</span>`:""}</div>
+  // Das Jahr steht als Überschrift über den Suden. Nur „Beste Note zuerst“ hat keine Jahrgänge, dort steht es in der Zeile.
+  const jahr=state.sort==="note"&&b.datum?`<span>${esc(b.datum.slice(0,4))}</span>`:"";
+  return `<a class="brew${bm?" mit-note":""}" href="index.html?sud=${esc(b.id)}">
+    ${sudBild(b)}<div class="date"><b>${esc(fmtDate(b.datum))}</b>${jahr}</div>
+    <div class="title"><h3>${esc(title(b))}</h3>${cap}<span class="nr">Nr. ${esc(b.nr)}</span>${lock}${statusBadge}</div>
+    <div class="meta">${esc(sub||"Keine Angaben")}</div>
+    <div class="num werte">${b.stammwuerze!=null?`<span>${esc(fmtNum(b.stammwuerze,"°P"))}</span>`:""}<span>${b.flaschen?esc(b.flaschen)+" Fl.":esc(ageText(b.datum))}</span></div>
+    ${bm?`<span class="grade ${gradeCls(b.bewertung)}" title="Bewertung">${esc(Bz.fmtZahl(b.bewertung,1))}</span>`:""}
   </a>`;
 }
 /* Kopfzeile (Logo/Menü/Konto) nur im Braugang-Assistenten ausblenden, um auf dem Handy Höhe zu gewinnen –

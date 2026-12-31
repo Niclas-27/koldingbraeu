@@ -118,7 +118,7 @@ const rangSeite = () => kopf("Rangliste nach Nasenlänge", rangTitel(d.leute)) +
 function flunkernHtml(){
   const f = aktuelle(), meine = d.ich?.luege;
   return kopf("Flunker-Finale · Fläschchen " + f.buchstabe, "Erfinde einen Duft, der echt klingt") + `
-    <div class="ns-buehne">${Nasen.flasche(f.buchstabe)}${Nasen.gesicht(d.ich?.nase || "stups", 60, "#f3f4ef")}</div>
+    <div class="ns-buehne">${Nasen.flasche(f.buchstabe)}${Nasen.gesicht(d.ich?.nase || "stups", 60, "#efe8dc")}</div>
     ${!d.ich ? "" : meine && luege === null ? `<div class="vk-card"><p>Deine Lüge: <b>${esc(meine)}</b></p><button class="linkbtn" data-a="umluegen">Mir fällt was Besseres ein</button></div>` + wartenHtml()
       : `<form id="luegenform" class="vk-card" novalidate>${eingabe("l_text", "Deine Flunkerei", "klingt am besten kurz, wie Bohnerwachs", 40)}<span class="err" id="luegErr" role="alert"></span><button class="btn primary ns-breit" type="submit">Lüge abgeben</button></form>`}
     <p>Schnuppert reihum. Gleich mischt die App den echten Duft unter eure Lügen. Jede Nase, die auf deine Lüge reinfällt, bringt dir einen Punkt, den echten Duft zu finden zwei.</p>`;
