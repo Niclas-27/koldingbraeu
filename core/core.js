@@ -123,6 +123,43 @@ function backToMain(){
   if(state.session){$("#loggedInView").hidden=false;}else{$("#loggedOutView").hidden=false;}
 }
 
+/* --- Avatar im Konto: die eigene Hopfendolde aus der Verkostung --- */
+/* Zugeordnet wie am Tisch über den Rufnamen („Niels“ passt zu „Niels F.“): zuerst die Dolde dieses Geräts, dann die zuletzt
+   geänderte aus der Datenbank, sonst die schlichte aus dem Namen. Die Zeichnungen (rund 60 KB) lädt nur, wer angemeldet ist.
+   Klappt etwas nicht, stehen die Initialen da. */
+const VERSION=(document.currentScript&&new URL(document.currentScript.src).search)||""; // ?v=… vom Veröffentlichen
+const rufname=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
+let doldenLib=null,kontoDolde=null; // kontoDolde: {id, svg} zum angemeldeten Konto
+function doldenLaden(){
+  if(typeof Dolden!=="undefined")return Promise.resolve();
+  return doldenLib=doldenLib||new Promise((ok,fehler)=>{
+    const css=document.createElement("link");css.rel="stylesheet";css.href="lib/dolden.css"+VERSION;document.head.append(css);
+    const skript=(datei,dann)=>{const s=document.createElement("script");s.src=datei+VERSION;s.onload=dann;s.onerror=()=>fehler(new Error(datei));document.head.append(s);};
+    skript("lib/dolden-daten.js",()=>skript("lib/dolden.js",ok));
+  });
+}
+function avatarZeichnen(html,dolde){
+  [$("#accToggleAvatar"),$("#accAvatarBig")].forEach(e=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=html;}});
+}
+async function avatarSetzen(p){
+  if(kontoDolde&&kontoDolde.id===p.id){avatarZeichnen(kontoDolde.svg,true);return;}
+  avatarZeichnen("",true); // kurz leer statt erst Initialen, dann Dolde
+  try{
+    const ruf=rufname(p.name);if(!ruf)throw new Error("ohne Name");
+    await doldenLaden();
+    const g=Dolden.gemerkt();let profil=g&&rufname(g.name)===ruf?g.profil:null;
+    if(!profil&&p.rolle){
+      const {data}=await sb.from("dolden").select("name, profil, geaendert").order("geaendert",{ascending:false});
+      const meine=(data||[]).filter(d=>rufname(d.name)===ruf),ganz=p.name.trim().toLowerCase();
+      const treffer=meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0];
+      if(treffer)profil=treffer.profil;
+    }
+    if(!state.profile||state.profile.id!==p.id)return; // inzwischen abgemeldet
+    kontoDolde={id:p.id,svg:Dolden.dolde({...(profil||Dolden.ausName(ruf)),krug:false})};
+    avatarZeichnen(kontoDolde.svg,true);
+  }catch(_){if(state.profile&&state.profile.id===p.id)avatarZeichnen(esc(accInitials(p)),false);}
+}
+
 /* --- Kopfzeile je nach Rolle --- */
 function renderChrome(){
   const inn=!!state.session, bm=isBM(), adm=isAdmin();
@@ -130,11 +167,10 @@ function renderChrome(){
   document.querySelectorAll(".menu .nur-bm").forEach(a=>a.hidden=!bm); // z. B. Bierkeller
   const label=$("#accToggleLabel"),av=$("#accToggleAvatar"),toggle=$("#accountToggle");
   if(inn&&state.profile){
-    const initials=accInitials(state.profile);
     if(label)label.hidden=true;
-    if(av){av.hidden=false;av.textContent=initials;}
+    if(av){av.hidden=false;}
     if(toggle)toggle.classList.add("is-avatar");
-    const big=$("#accAvatarBig");if(big)big.textContent=initials;
+    avatarSetzen(state.profile);
     const nm=$("#accNameTxt");if(nm)nm.textContent=state.profile.name||state.profile.email||"Mein Konto";
     const role=$("#accRoleTxt");
     if(role){
@@ -155,9 +191,23 @@ function renderChrome(){
   if(inn&&state.profile&&!bm)notice("Dein Konto hat noch keine Freigabe als Braumeister. Bitte wende dich an den Admin.");
   if(KB.seite&&KB.seite.chrome)KB.seite.chrome();
 }
+/* Untere Leiste am Handy (Aussehen und Ausnahmen in base.css bei .leiste): dieselben vier Bereiche wie im Menü oben */
+const LEISTE_ZEICHEN={
+  sude:'<path d="M4.500 10h15v7.500a2.500 2.500 0 0 1-2.500 2.500H7a2.500 2.500 0 0 1-2.500-2.500zM3 10h18M7 10c0-3 2.200-4 5-4s5 1 5 4M12 6V3.500M8.500 13.500v3"/>',
+  rezepte:'<path d="M5 4.500h11.500A2.500 2.500 0 0 1 19 7v13H7.500A2.500 2.500 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H19M9 8.500h6M9 11.500h4"/>',
+  verkostung:'<path d="M5 8h10v9.500a2.500 2.500 0 0 1-2.500 2.500h-5A2.500 2.500 0 0 1 5 17.500zM15 10.500h2.200A2.300 2.300 0 0 1 19.500 12.800v1.400a2.300 2.300 0 0 1-2.300 2.300H15M5 8c-1.500-3 1.500-4.500 3-3.300C9 3 12 3 12.700 4.900 15 4.500 16 6.500 15 8M8.500 11.500v5M11.500 11.500v5"/>',
+  liga:'<path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500h-3c0 3 1 4.500 3.200 4.800M16.500 5.500h3c0 3-1 4.500-3.200 4.800M12 14v3.500M8.500 20.500h7M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',
+};
+function leisteBauen(){
+  const links=[...document.querySelectorAll(".menu a[data-seite]")].filter(a=>LEISTE_ZEICHEN[a.dataset.seite]);
+  if(!links.length)return;
+  const nav=document.createElement("nav");nav.className="leiste";nav.setAttribute("aria-label","Bereiche, unten");
+  nav.innerHTML=links.map(a=>`<a href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LEISTE_ZEICHEN[a.dataset.seite]}</svg>${esc(a.textContent)}</a>`).join("");
+  document.body.append(nav);document.body.classList.add("mit-leiste");
+}
 function markMenu(){
   const s=document.body.dataset.seite;
-  document.querySelectorAll(".menu a[data-seite]").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite]").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
 }
 function wireMenu(){
   const btn=$("#menuToggle");
@@ -212,28 +262,6 @@ function wireAccountPanel(){
     if(e.target.closest("#accountBtn")||e.target.closest("#logoutQuickBtn"))return;
     if(e.target.closest(".btn"))closePanel();
   });
-}
-
-/* --- Hell/Dunkel --- */
-const ICON_MOND=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>`;
-const ICON_SONNE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`;
-function aktuellesTheme(){
-  const t=lsGet("kb_theme");
-  if(t==="light"||t==="dark")return t;
-  return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-}
-function themeAnwenden(t){document.documentElement.setAttribute("data-theme",t);}
-function themeKnopfZeichnen(){
-  const btn=$("#themeBtn");if(!btn)return;
-  const t=aktuellesTheme();
-  btn.innerHTML=t==="dark"?ICON_SONNE:ICON_MOND;
-  btn.setAttribute("aria-label",t==="dark"?"Hellmodus aktivieren":"Dunkelmodus aktivieren");
-}
-function themeUmschalten(){
-  const neu=aktuellesTheme()==="dark"?"light":"dark";
-  lsSet("kb_theme",neu);
-  themeAnwenden(neu);
-  themeKnopfZeichnen();
 }
 
 /* --- Passwort vergessen, Passwort festlegen: als Unteransicht im Konto-Menü --- */
@@ -377,12 +405,10 @@ async function refresh(){
 /* --- Start --- */
 async function boot(){
   ladeFuellen();
+  leisteBauen();
   markMenu();
   wireMenu();
   wireAccountPanel();
-  themeAnwenden(aktuellesTheme());
-  themeKnopfZeichnen();
-  const themeBtn=$("#themeBtn");if(themeBtn)themeBtn.onclick=themeUmschalten;
   if(!window.supabase||!window.supabase.createClient){notice("Die Seite konnte nicht geladen werden. Bitte neu laden.");return;}
   sb=window.supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
   KB.sb=sb;

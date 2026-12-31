@@ -36,7 +36,7 @@ lib/         eigene Hilfsbausteine ohne Bereichsbezug (qr.js, brau.js = Brau-Rec
              bilder.js = Fotos wählen, zuschneiden, verkleinern, hochladen, Großansicht, gezeichnete Platzhalter)
 supabase/    bereichsübergreifende Datenbank (Profile, Rollen) und Edge Functions „einladen“, „galerie-hochladen“,
              „galerie-loeschen“
-scripts/     assets.sh = Bibliothek und Schriften holen, build-previews.mjs = Vorschauseiten für geteilte Links
+scripts/     assets.sh = Bibliothek und Schriften holen, build-previews.mjs = Vorschauseiten für geteilte Links, muster.mjs = zeichnet assets/muster.svg
 tests/       Klicktests mit Test-Attrappe statt echter Datenbank
 fonts/, vendor/   Schriften und Supabase-Bibliothek – beim Veröffentlichen geholt
 sude.json    Altbestand: die 22 Sude von 2018 bis 2025 als Rohdaten, aus denen die Datenbank einmalig befüllt

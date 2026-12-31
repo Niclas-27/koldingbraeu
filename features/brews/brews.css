@@ -1,30 +1,81 @@
 /* Koldingbräu – Bereich Sude (Braubuch): Kennzahlen, Notenverlauf, Liste nach Jahrgang, Schüttung, Hopfen */
-/* Kennzahlen */
-.overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:stretch}
-@media (max-width:760px){.overview{grid-template-columns:1fr}}
-.chart{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0 8px;min-width:0}
-.chart-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+/* Übersicht „Braubuch“: links Titel, „Zuletzt gebraut“ und Kennzahlen, rechts Suche und Liste; am Handy untereinander.
+   Auf Sud-Seite und Assistent ist #overview ausgeblendet, dann bleibt eine Spalte. */
+.braubuch{display:flex;flex-direction:column;gap:20px;min-width:0}
+.bb-links,.bb-rechts,.overview{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bb-rechts{gap:20px}
+@media (min-width:900px){
+  .braubuch:has(#overview:not([hidden])){display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:start}
+  .braubuch:has(#overview:not([hidden])) .vk-head h2{font-size:3rem}
+}
+/* Zuletzt gebraut */
+#zuletzt:empty{display:none}
+.zuletzt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--amber) 34%,var(--line));background:var(--amber-soft);color:inherit;text-decoration:none}
+.zuletzt:hover{border-color:var(--amber)}
+.zl-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.zl-text b{font-family:var(--font-display);font-size:1.8rem;font-weight:800;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
+.zl-text .hint{color:var(--ink);opacity:.8}
+.zl-text .num{font-size:.85rem;color:var(--muted)}
+.zuletzt .sud-bild{width:104px;height:104px}
+/* Kennzahlen: Karte mit Zeilen, am Handy vier nebeneinander */
+.overview .stats{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.overview .stat{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 16px 6px 12px}
+.overview .stat+.stat{border-top:1px solid var(--line)}
+.overview .stat .zeichen{width:32px;height:32px;flex:none}
+.overview .stat span{margin:0;font-size:.95rem;color:var(--ink);text-transform:none;letter-spacing:0}
+.overview .stat i{font-style:normal}
+.overview .stat b{margin-left:auto;font-family:var(--font-data);font-size:1.15rem;font-weight:500;font-stretch:100%}
+@media (max-width:899px){
+  /* Bewertungsverlauf erst unter der Liste, sonst beginnen die Sude am Handy zwei Bildschirme tiefer */
+  .bb-links,.overview{display:contents}
+  .chart{order:1}
+  .overview .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .overview .stat{flex-direction:column-reverse;justify-content:center;gap:2px;padding:10px 4px;text-align:center}
+  .overview .stat+.stat{border-top:0;border-left:1px solid var(--line)}
+  .overview .stat .zeichen,.overview .stat i{display:none}
+  .overview .stat span{font-size:.78rem;color:var(--muted)}
+  .overview .stat b{margin:0;font-size:1.1rem}
+}
+.chart{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 14px 10px;min-width:0}
 .chart-head h2{font-size:1rem;font-weight:700}
-.chart-head small{color:var(--muted);font-size:.78rem}
-.chart svg{width:100%;height:auto;display:block;margin-top:8px}
+.chart svg{width:100%;max-width:560px;height:auto;display:block;margin:8px auto 0}
 .chart text{font-family:var(--font-data);font-size:11px;fill:var(--muted)}
-/* Liste */
-.year{display:flex;flex-direction:column;gap:0}
-.year-head{display:flex;align-items:baseline;gap:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.year-head h2{font-size:1.6rem;font-weight:800;font-stretch:80%}
-.year-head span{color:var(--muted);font-size:.85rem}
-.brew{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;text-decoration:none;color:inherit}
-.brew:hover{background:var(--surface)}
-.brew .date{font-family:var(--font-data);font-size:.8rem;color:var(--muted);line-height:1.25}
-.brew .date b{display:block;font-size:1.05rem;color:var(--ink);font-weight:500}
-.brew .main{min-width:0;display:flex;flex-direction:column;gap:3px}
-.brew .title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.brew .title h3{font-size:1.15rem;font-weight:700}
-.brew .nr{font-family:var(--font-data);font-size:.75rem;color:var(--muted)}
-.brew .meta{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brew .facts{display:flex;align-items:center;gap:14px}
-.brew .facts .num{font-size:.82rem;color:var(--muted);text-align:right;line-height:1.3}
-@media (max-width:560px){.brew{grid-template-columns:48px minmax(0,1fr) auto;gap:10px}.brew .facts .num{display:none}}
+/* Suche und Filter */
+#filter .search{min-height:48px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ink) 70%,transparent);padding-inline:16px}
+#filter .sort{min-height:48px;border-radius:14px}
+#filter .chips{width:100%}
+#filter .chip{min-height:36px;border-radius:12px;background:var(--surface);padding:5px 14px;font-size:.88rem}
+#filter .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+/* Liste: je Jahr eine Karte, das Jahr steht nur darüber */
+#list{display:flex;flex-direction:column;gap:24px;min-width:0}
+.year-head{display:flex;align-items:baseline;gap:12px;padding-bottom:8px}
+.year-head h2{font-size:1.7rem;font-weight:800;font-stretch:80%;line-height:1.1}
+.year-head span{color:var(--muted);font-size:.9rem}
+.year-liste{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.brew{display:grid;grid-template-columns:56px 62px minmax(0,1fr) auto;grid-template-areas:"bild datum titel werte" "bild datum meta werte";column-gap:14px;row-gap:3px;align-items:center;padding:12px 16px;text-decoration:none;color:inherit}
+.brew.mit-note{grid-template-columns:56px 62px minmax(0,1fr) auto 52px;grid-template-areas:"bild datum titel werte note" "bild datum meta werte note"}
+.brew+.brew{border-top:1px solid var(--line)}
+.brew:hover{background:color-mix(in srgb,var(--amber) 7%,var(--surface))}
+.brew:focus-visible{outline-offset:-2px}
+.brew .sud-bild{grid-area:bild;width:56px;height:56px}
+.brew .date{grid-area:datum;font-family:var(--font-data);font-size:.8rem;color:var(--muted);line-height:1.25}
+.brew .date b{display:block;font-size:1rem;color:var(--ink);font-weight:500}
+.brew .title{grid-area:titel;align-self:end;min-width:0;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.brew .title h3{font-size:1.2rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.brew .nr{font-family:var(--font-data);font-size:.8rem;color:var(--muted)}
+.brew .meta{grid-area:meta;align-self:start;min-width:0;color:var(--muted);font-size:.88rem;line-height:1.4;overflow-wrap:anywhere}
+.brew .werte{grid-area:werte;display:flex;flex-direction:column;align-items:flex-end;font-size:.85rem;color:var(--muted);line-height:1.4;white-space:nowrap}
+.brew .grade{grid-area:note;justify-self:end}
+@media (max-width:620px){
+  .brew,.brew.mit-note{grid-template-columns:52px auto minmax(0,1fr);grid-template-areas:"bild titel titel" "bild datum werte" "bild meta meta";column-gap:12px;align-items:start;padding:12px}
+  .brew.mit-note{grid-template-columns:52px auto minmax(0,1fr) auto;grid-template-areas:"bild titel titel note" "bild datum werte werte" "bild meta meta meta"}
+  .brew .sud-bild{width:52px;height:52px}
+  .brew .title{align-self:center}
+  .brew .date{display:flex;gap:6px}
+  .brew .date b{font-size:.85rem;line-height:1.4}
+  .brew .date,.brew .werte{line-height:1.4}
+  .brew .werte{flex-direction:row;justify-content:flex-start;flex-wrap:wrap;gap:0 12px;font-size:.85rem}
+}
 .cap{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .grist{display:flex;flex-direction:column;gap:6px}
 .grist-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:.92rem}
@@ -38,10 +89,6 @@
 .hops div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:.92rem;padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .hops span{color:var(--muted);font-family:var(--font-data);font-size:.82rem}
 .lock{font-size:.7rem;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 6px;line-height:1.5}
-/* --- Gästeansicht ohne Notenverlauf --- */
-.overview.solo{grid-template-columns:1fr}
-.overview.solo .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:560px){.overview.solo .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Strukturierte Eingabe: Malz (Sorte, Gramm, EBC), Hopfen (Sorte, Gramm, Alpha, Minuten, Art) */
 .rowlist.m3 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.7fr) 36px}
 .rowlist.h5 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) 36px}
@@ -76,15 +123,12 @@ button.wahl-k:hover{border-color:var(--muted)}
 .wahl-k.aus{opacity:.7}
 
 /* Bilder */
-.brew{grid-template-columns:44px 56px minmax(0,1fr) auto;gap:12px}
 .sud-bild{width:44px;height:44px;border-radius:8px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface);overflow:hidden}
 .sud-bild.ph{background:transparent}
 .sud-bild.ph svg{height:100%;width:auto}
 .sud-bild.gross{width:120px;height:120px;border-radius:10px}
 .sud-bild.gross.ph{width:120px;height:120px}
 .sud-etikett{padding:0;border:0;background:transparent;cursor:zoom-in;border-radius:10px}
-@media (max-width:560px){.brew{grid-template-columns:40px 48px minmax(0,1fr) auto;gap:10px}.sud-bild{width:40px;height:40px}}
-@media (max-width:380px){.brew{grid-template-columns:36px 44px minmax(0,1fr) auto;gap:8px}.sud-bild{width:36px;height:36px}}
 
 /* Sud-Seite (index.html?sud=<id>, eigene Seite statt Seitenblatt – wie bei den Rezepten) */
 .sud-blatt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:22px;max-width:760px;width:100%;margin:0 auto}
@@ -128,7 +172,7 @@ button.wahl-k:hover{border-color:var(--muted)}
 .sud-blatt.wz #wzFuss .bogen-fuss{max-width:760px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 /* Status-Badge für laufende Braugänge (Liste + Detailseite), analog zu .tag.intern/.tag.pub */
 .tag.entwurf{border-color:var(--amber);color:var(--amber-text)}
-.tag.gaerung{border-color:var(--hop);color:var(--hop)}
+.tag.gaerung{border-color:var(--blau);color:var(--blau)}
 
 /* Zwischentitel innerhalb eines Editor-Abschnitts (z. B. „Zwischenmessungen“ unter Gärung) */
 .f-titel{font-size:.85rem;font-weight:600;margin:14px 0 6px}
@@ -231,7 +275,7 @@ button.wahl-k:hover{border-color:var(--muted)}
   --evg-farbe:var(--muted);--evg-soft:var(--bg)}
 .evg-gaert{--evg-farbe:var(--warn);--evg-soft:var(--warn-soft)}
 .evg-fast{--evg-farbe:var(--amber);--evg-soft:var(--amber-soft)}
-.evg-bereit,.evg-stabil{--evg-farbe:var(--hop);--evg-soft:var(--hop-soft)}
+.evg-bereit,.evg-stabil{--evg-farbe:var(--blau);--evg-soft:var(--blau-soft)}
 .evg-steckt{--evg-farbe:var(--warn);--evg-soft:var(--warn-soft)}
 .evg-titel{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--amber-text);margin:0 0 10px}
 .evg-ampel{display:flex;gap:12px;align-items:flex-start;background:var(--evg-soft);border-radius:8px;padding:10px 12px}
@@ -242,15 +286,15 @@ button.wahl-k:hover{border-color:var(--muted)}
 .evg-bereit .evg-punkt::after{content:"";display:block;width:5px;height:9px;margin:2px auto 0;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .evg-balken{display:block;margin:14px 0 4px}
 .evg-spur{position:relative;display:block;height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
-.evg-zone{position:absolute;top:0;bottom:0;background:var(--hop-soft);border-left:1px solid var(--hop);border-right:1px solid var(--hop)}
+.evg-zone{position:absolute;top:0;bottom:0;background:var(--blau-soft);border-left:1px solid var(--blau);border-right:1px solid var(--blau)}
 .evg-fuell{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--evg-farbe);opacity:.9}
 .evg-marke{position:absolute;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:var(--ink)}
 .evg-skala{display:flex;justify-content:space-between;font-family:var(--font-data);font-size:.72rem;color:var(--muted);margin-top:4px}
 .evg-skala span:nth-child(2){color:var(--ink);font-weight:600}
 .evg-kurve{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
 .evg-k-achse{stroke:var(--line);stroke-width:1}
-.evg-k-zone{fill:var(--hop-soft)}
-.evg-k-ziel{stroke:var(--hop);stroke-width:1.2;stroke-dasharray:4 3}
+.evg-k-zone{fill:var(--blau-soft)}
+.evg-k-ziel{stroke:var(--blau);stroke-width:1.2;stroke-dasharray:4 3}
 .evg-k-linie{fill:none;stroke:var(--amber);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .evg-k-pkt{fill:var(--amber);stroke:var(--surface);stroke-width:1.5}
 .evg-k-pkt.hohl{fill:var(--surface);stroke:var(--amber)}

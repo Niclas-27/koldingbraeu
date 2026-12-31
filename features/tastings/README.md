@@ -74,6 +74,8 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
 - **Fotos vom Abend:** kleine Dolde neben „von <Name>“, wenn der Name in der Runde eindeutig ist.
+- **Konto oben rechts (seit 31.12.2026):** Angemeldete sehen auf allen Seiten ihre Dolde statt der Initialen (`avatarSetzen` in
+  `core/core.js`), gefunden über den Rufnamen; ohne eigene die schlichte aus dem Namen. Geändert wird sie weiter am Tisch.
 - **Zurückhaltung (Wunsch Niels):** Dolden nur dort, wo ohnehin ein Name steht; klein, still, höchstens einmal groß pro Seite.
 - **Grenze:** Fremde Dolden stehen nie an einer Note oder einem Kommentar, denn wer was vergeben hat, sehen nur Braumeister.
 - **Braumeister** sehen die Dolden in der Verwaltung unter „Teilnehmer“ und löschen eine durch Antippen.
@@ -94,7 +96,7 @@ Code und keine Teilnehmernamen; bei blinden Verkostungen bleiben auch die Bierna
 ## Farbcodierung der Noten (seit 31.10.2026)
 
 Jede angezeigte Note/Schnitt (0–10) – in der Übersicht, der Gäste-Ansicht, der Verwaltung, der Ergebnisseite und
-in der Liga – ist farbcodiert: Grün ab 7,0, Gelb 4,0–6,9, Rot darunter. Gemeinsame Funktion `gradeCls()` in
+in der Liga – ist farbcodiert: Grün ab 7,0, Bernstein 4,0–6,9, Rot darunter. Gemeinsame Funktion `gradeCls()` in
 `core/core.js`, Farben in `core/base.css` (`.grade`, `.kw b`, generische `.g1`/`.g2`/`.g3`); dieselben Grenzen
 wie bei den Suden.
 
@@ -220,7 +222,7 @@ Avatar wie überall; abgemeldet melden sie sich auf jeder anderen Seite an.
 
 **Geschlossener Raum (seit 19.11.2026):** Gäste ohne Anmeldung sehen in der Gästeansicht auch kein Menü (kein
 Hamburger), und das Logo führt nicht von der Verkostung weg, damit ein versehentlicher Tipp am Abend nicht auf den
-Sud-Seiten landet. Es bleiben Logo, Hell/Dunkel-Schalter und Impressum/Datenschutz im Fuß. Angemeldete Braumeister
+Sud-Seiten landet. Es bleiben Logo und Impressum/Datenschutz im Fuß. Angemeldete Braumeister
 behalten Menü und Logo-Link. Nach dem Aufdecken landen alle auf der Ergebnisseite mit normaler Navigation.
 
 **Abschluss nach dem letzten Bier (seit 19.11.2026, nur Gäste):** Statt eines Toasts zeigt das Blatt eine eigene
@@ -247,7 +249,7 @@ entfernt auch seine Entwürfe. Die Tippfläche ist auf gut 44 px vergrößert.
 **Ruhige Seite beim Nachfragen (20.11.2026):** Die Gästeseite fragt alle 5–15 s nach (`gastLaden`). Hat sich nichts
 geändert, wird weder die Seite noch die Galerie neu gezeichnet (vorher flackerten Kronkorken und Fotos). Ändert sich
 etwas, bleibt ein gerade getippter Name samt Cursor erhalten. Galerie-Fotos heißen für Screenreader „Foto von Anna“
-bzw. „Dein Foto“; die Rahmen der Notenknöpfe sind im Dunkelmodus kräftiger.
+bzw. „Dein Foto“; die Rahmen der Notenknöpfe sind kräftiger.
 
 **Zwischenstand und Abschluss mit Gewicht (20.11.2026):** Beide Ansichten stehen senkrecht mittig im Blatt, mit
 Kronkorken in 64 px (ab 7 Bieren 48 px, auf niedrigen Bildschirmen 48 px) und dem Namen der Runde als Titel. Wer nur
@@ -343,7 +345,7 @@ rollt es ins Bild, ohne die Tastatur zu öffnen. (Kurz probiert: Logo-Flasche al
 
 **Punktwolke auf der Ergebnisseite (seit 13.11.2026):** Im aufgeklappten Bier zeigt „Geschmacksbild · n Stimmen“ die
 Karte mit einem Punkt je Bewertung, einem Kreuz für den Schnitt und – nur auf dem Gerät des Gastes – seinem eigenen
-Punkt in Röstmalz-Dunkel (`--ink`; nicht Grün, das steht auf der Seite für gute Noten) (`localStorage` `kb_meine_k_<id>`, `[suesse, bitter]` je Bier, legt `guest.js` beim Aufdecken mit ab).
+Punkt in Schriftfarbe (`--ink`; nicht Grün, das steht auf der Seite für gute Noten) (`localStorage` `kb_meine_k_<id>`, `[suesse, bitter]` je Bier, legt `guest.js` beim Aufdecken mit ab).
 Bittere/Süße erscheinen dann nicht noch einmal als Balken im Geschmacksprofil. Unter der Rangliste zeigt „Alle Biere
 auf einer Karte“ jedes Bier als Kronkorken mit Probenbuchstabe (wie in der Rangliste) an seinem Schnittpunkt – bewusst ohne Notenfarbe, Grün sah nach Rangfolge aus; die Liste darunter ist nach Probe (A, B, C …) sortiert und nennt den Platz mit Namensliste darunter. Dafür
 liefert `vk_ergebnis` je Probe zusätzlich `kreis` = Liste `[suesse, bitter]` der sichtbaren Bewertungen, ohne Namen,

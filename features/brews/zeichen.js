@@ -1,0 +1,15 @@
+/* Koldingbräu – gezeichnete Symbole der Kennzahlen im Braubuch: Kessel, Malz, Flasche, Hopfen (in Malztönen, siehe
+   DESIGN.md: Grün nur für Noten) und Kronkorken. Gebraucht in renderStats() in brews.js. */
+(()=>{
+const svg=i=>`<svg class="zeichen" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${i}</svg>`;
+const ZEICHEN={
+ kessel:()=>svg(`<path d="M10 24H54V50Q54 58 46 58H18Q10 58 10 50Z" fill="#c4742a"/><path d="M44 24H54V50Q54 58 46 58H38Q44 56 44 48Z" fill="#94501a"/><path d="M15 30V46" stroke="#f2b877" stroke-width="3" stroke-linecap="round"/><path d="M7 20H57V26H7Z" fill="#e59a3a"/><path d="M46 20H57V26H46Z" fill="#b8690f"/><path d="M16 20C16 10 26 9 32 9S48 10 48 20Z" fill="#d98a3c"/><path d="M36 9Q48 10 48 20H40Q41 12 36 9Z" fill="#a85e1e"/><path d="M29 3H35V9H29Z" fill="#8d8371"/><path d="M3 32H10V37H3ZM54 32H61V37H54Z" fill="#8d8371"/>`),
+ malz:()=>svg(`<path d="M32 60C32 44 32 34 32 14" stroke="#b8862f" stroke-width="3" stroke-linecap="round"/>${[[14],[25],[36]].map(([y])=>`<path d="M31 ${y+14}C18 ${y+13} 17 ${y+4} 18 ${y-1}C28 ${y} 32 ${y+6} 31 ${y+14}Z" fill="#f0be5a"/><path d="M33 ${y+14}C46 ${y+13} 47 ${y+4} 46 ${y-1}C36 ${y} 32 ${y+6} 33 ${y+14}Z" fill="#d1952f"/>`).join('')}<path d="M32 3C38 9 37 16 32 21C27 16 26 9 32 3Z" fill="#e5a93f"/>`),
+ flasche:()=>svg(`<path d="M27 11H37V22C37 27 44 29 44 37V56Q44 60 40 60H24Q20 60 20 56V37C20 29 27 27 27 22Z" fill="#8a4a16"/><path d="M34 11H37V22C37 27 44 29 44 37V56Q44 60 40 60H35Q38 59 38 54V38C38 30 34 28 34 22Z" fill="#5f300c"/><path d="M20 39H44V52H20Z" fill="#fff4d9"/><path d="M38 39H44V52H38Z" fill="#ecd7a8"/><circle cx="31" cy="45.500" r="3.600" fill="#c23b2b"/><path d="M25 5Q25 3 27 3H37Q39 3 39 5L40 12H24Z" fill="#e59a3a"/><path d="M35 3H37Q39 3 39 5L40 12H35.500Z" fill="#b8690f"/>`),
+ hopfen:()=>{const sch=(x,y,w,l,f,g)=>`<path d="M${x-w} ${y}C${x-w} ${y+l*.6} ${x-w*.4} ${y+l*.85} ${x} ${y+l}C${x+w*.4} ${y+l*.85} ${x+w} ${y+l*.6} ${x+w} ${y}Z" fill="${f}"/><path d="M${x+w*.35} ${y}H${x+w}C${x+w} ${y+l*.6} ${x+w*.4} ${y+l*.85} ${x} ${y+l}C${x+w*.3} ${y+l*.6} ${x+w*.45} ${y+l*.3} ${x+w*.35} ${y}Z" fill="${g}"/>`;
+  const A=['#a8752c','#87591c'],B=['#cf9a45','#ac7a30'],C=['#ecc373','#cd9c4b'];
+  return svg(`<path d="M32 14C32 8 35 5 40 4" stroke="#87591c" stroke-width="3" fill="none" stroke-linecap="round"/>`+sch(32,44,8,17,...A)+sch(23,35,8.500,17,...B)+sch(41,35,8.500,17,...B)+sch(32,32,8.500,18,...C)+sch(18,24,8,17,...A)+sch(46,24,8,17,...A)+sch(32,21,9,18,...B)+sch(24,14,9,17,...C)+sch(40,14,9,17,...C)+`<path d="M15 18C17 12 24 10 32 10S47 12 49 18C44 21 38 20 32 17C26 20 20 21 15 18Z" fill="#c48c38"/>`)}};
+ZEICHEN.kronkorken=()=>{let d="";for(let i=0;i<42;i++){const r=i%2?25:29,w=Math.PI*i/21;d+=(i?"L":"M")+(32+r*Math.cos(w)).toFixed(1)+" "+(32+r*Math.sin(w)).toFixed(1);}
+  return svg(`<path d="${d}Z" fill="#c4742a"/><circle cx="32" cy="32" r="20" fill="#e59a3a"/><path d="M32 20L35.500 28L44 28.600L37.500 34.200L39.500 42.500L32 38L24.500 42.500L26.500 34.200L20 28.600L28.500 28Z" fill="#fff4d9"/>`);};
+window.SudZeichen=ZEICHEN;
+})();

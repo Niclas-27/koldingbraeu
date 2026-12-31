@@ -9,6 +9,7 @@ const params = new URLSearchParams(location.search);
 const code = (params.get("s") || "").trim().toLowerCase();
 const spielId = params.get("id") || "";
 const ansicht = code ? "spiel" : spielId ? "leitung" : "liste";
+if(ansicht !== "liste") document.body.classList.add("ohne-leiste");   // im Spiel gehört der Platz bis unten dem Spiel
 if(ansicht === "spiel") document.body.classList.add("ns-gast");   // Spieler: Kopf ohne Login und Menü, siehe aroma.css
 
 /* Dieselben Aroma-Kacheln wie auf der Seite „Riechen“ im Bewertungsbogen (TAGS_GERUCH in features/tastings/common.js).

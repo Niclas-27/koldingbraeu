@@ -1,42 +1,47 @@
 /* Koldingbräu – Grundgestaltung für alle Seiten: Farben, Schriften, Kopf, Menü, Knöpfe, Formulare, Seitenblatt,
    Ranglisten und aufklappbare Details. Bereiche ergänzen ihr eigenes CSS in features/<bereich>/. */
+/* Nur dunkel (seit 31.12.2026, kein Hellmodus mehr): Röstmalzbraun, Bernstein und wenige Nebenfarben. Grün nur für gute Noten.
+   Regeln dazu in DESIGN.md. */
 :root{
-  --bg:#f3f4ef;          /* Kellerputz, leicht hopfengrün */
-  --surface:#fbfbf8;
-  --surface-a:rgba(251,251,248,.86);
-  --ink:#1f1a14;         /* Röstmalz */
-  --muted:#6c675c;
-  --line:#dcdcd2;
-  --amber:#b8690f;       /* Würze */
-  --amber-soft:#f4e3c7;
-  --amber-text:#97550a;  /* Würze als Schrift (seit 19.11.2026): #b8690f erreicht als Text nur 4:1, dieses 5,6:1 auf Papier */
-  --hop:#4e7a34;         /* Dolde */
-  --hop-soft:#e1ecd5;
-  --warn:#a3402a;
-  --warn-soft:#f5ddd5;
+  color-scheme:dark;
+  --bg:#16120e;          /* Kellerdunkel */
+  --bg-licht:#2a1e12;    /* Schein oben im Verlauf hinter dem Muster (body::before) */
+  --surface:#201a14;
+  --surface-a:rgba(32,26,20,.86);
+  --ink:#efe8dc;         /* Schaum: Schrift */
+  --muted:#ada393;       /* Treber */
+  --line:#3b3127;        /* Fuge */
+  --amber:#e59a3a;       /* Würze: Akzent und mittlere Note */
+  --amber-soft:#3a2a15;
+  --amber-text:#e59a3a;  /* Würze als Schrift, im Druck dunkler */
+  --gut:#94c26f;         /* Dolde: nur die gute Note */
+  --gut-soft:#22301a;
+  --blau:#8fb6d3;        /* Kronkorkenblau: Zustände (läuft, öffentlich, bereit) */
+  --blau-soft:#1c2933;
+  --warn:#e2826b;        /* Sudrot: schwache Note, Fehler, intern */
+  --warn-soft:#3a1d16;
   --font-display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
   --font-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius:10px;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#16120e; --surface:#201a14; --surface-a:rgba(32,26,20,.86); --ink:#efe8dc; --muted:#a59c8c; --line:#382f25;
-    --amber:#e59a3a; --amber-soft:#3a2a15; --amber-text:#e59a3a; --hop:#94c26f; --hop-soft:#22301a;
-    --warn:#e2826b; --warn-soft:#3a1d16; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#16120e; --surface:#201a14; --surface-a:rgba(32,26,20,.86); --ink:#efe8dc; --muted:#a59c8c; --line:#382f25;
-  --amber:#e59a3a; --amber-soft:#3a2a15; --amber-text:#e59a3a; --hop:#94c26f; --hop-soft:#22301a;
-  --warn:#e2826b; --warn-soft:#3a1d16; color-scheme:dark;
+/* Auf Papier dunkle Schrift auf Weiß, sonst druckt jede Seite einen braunen Kasten */
+@media print{
+  :root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-a:#fff;--ink:#1f1a14;--muted:#6c675c;--line:#d8d2c6;
+    --amber:#b8690f;--amber-soft:#f4e3c7;--amber-text:#97550a;--gut:#4e7a34;--gut-soft:#e1ecd5;--blau:#2f5f82;--blau-soft:#e1ebf2;
+    --warn:#a3402a;--warn-soft:#f5ddd5}
+  body::before,.leiste{display:none!important}
 }
 *{box-sizing:border-box}
 /* Verhindert seitliches Wackeln/Scrollen am Handy (z. B. durch die Slide-in-Animation der
    Sheets, die kurz über den rechten Rand hinausragt) – auf html, weil der Viewport-Scroll im
    Standardmodus vom Wurzelelement gesteuert wird, nicht vom body. */
-html{overflow-x:hidden}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;
+html{overflow-x:hidden;background:var(--bg)}
+/* Hintergrund: Verlauf und das Muster „Leise“ (assets/muster.svg, gezeichnet von scripts/muster.mjs). Als feste Ebene
+   statt background-attachment:fixed, das iOS Safari nicht kann. */
+body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;pointer-events:none;
+  background:url("../assets/muster.svg") 50% 0/300px 300px,linear-gradient(165deg,var(--bg-licht),var(--bg) 46%,#1d150d)}
+body{color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;
   overflow-x:hidden;width:100%;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
 .wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;display:flex;flex-direction:column;gap:28px}
@@ -47,8 +52,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
 /* Kopf */
-.site-header{position:sticky;top:0;z-index:15;background:var(--surface-a);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.site-header .inner{max-width:1040px;margin:0 auto;padding:9px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+/* Volle Fensterbreite, obwohl der Kopf in .wrap steht: sonst schwebt er als Kasten auf dem Muster */
+.site-header{position:sticky;top:0;z-index:15;margin:-28px calc(50% - 50vw) 0;border-bottom:1px solid var(--line);background:var(--surface-a);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.site-header .inner{padding:9px max(16px,calc(50vw - 520px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .site-header .accent{display:none}
 .brand-mini{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1 1 0%;min-width:0}
 .brand-logo{height:35px;width:auto;display:block;flex:none;overflow:visible}
@@ -114,8 +120,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .site-header.open .menu-toggle span:nth-child(2){opacity:0}
 .site-header.open .menu-toggle span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
 .menu-toggle:focus-visible{outline-offset:-2px}
-.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;flex:none}
-.theme-btn svg{width:20px;height:20px;display:block}
 /* --- Konto-Menü: ein Container oben rechts statt eigenem Seitenblatt für Login/Konto --- */
 .account-wrap{position:relative;flex:none}
 @media (max-width:980px){
@@ -165,10 +169,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .account-toggle.is-avatar:hover{border-color:transparent}
 .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--amber-soft);color:var(--ink);font-family:var(--font-data);font-weight:600;font-size:.8rem;flex:none;width:36px;height:36px;line-height:1}
 .avatar-lg{width:44px;height:44px;font-size:.9rem}
+/* Eigene Hopfendolde statt der Initialen (avatarSetzen() in core.js) */
+.avatar.mit-dolde{width:38px;height:42px;border-radius:0;background:none}
+.avatar-lg.mit-dolde{width:64px;height:72px}
+.avatar.mit-dolde svg{height:100%;width:auto}
 .account-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:16px;z-index:40;display:flex;flex-direction:column;gap:20px}
 /* Auf dem Handy ist der nächste positionierte Vorfahre von .account-panel
    .header-actions (siehe .account-wrap{position:static} oben) – die selbst nur
-   so breit wie ihr Inhalt ist (Theme-Knopf + Login-Knopf), also viel schmaler
+   so breit wie ihr Inhalt ist (Login-Knopf + Menü-Knopf), also viel schmaler
    als der Bildschirm. Die obige, auf 100vw basierende Breite kann dadurch (und
    durch bekannte Abweichungen von 100vw zur tatsächlich sichtbaren Breite auf
    iOS Safari) über den linken Bildschirmrand hinausragen und seitliches
@@ -198,15 +206,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .search{flex:1 1 240px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:.84rem;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.84rem;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
 select.sort{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px}
 .grade{min-width:42px;text-align:center;font-family:var(--font-display);font-weight:800;font-size:1.1rem;padding:4px 8px;border-radius:8px;background:var(--line);color:var(--ink)}
-.grade.g1{background:var(--hop-soft);color:var(--hop)}
+.grade.g1{background:var(--gut-soft);color:var(--gut)}
 .grade.g2{background:var(--amber-soft);color:var(--amber-text)}
 .grade.g3{background:var(--warn-soft);color:var(--warn)}
 /* Einheitliche Farbcodierung für Noten/Bewertungen (gradeCls in core/core.js), über Sude, Liga und Verkostungen hinweg */
-.g1{color:var(--hop)}
+.g1{color:var(--gut)}
 .g2{color:var(--amber-text)}
 .g3{color:var(--warn)}
 .empty{padding:40px 0;color:var(--muted);text-align:center}
@@ -257,7 +265,7 @@ textarea{resize:vertical;min-height:70px}
 .err{color:var(--warn);font-size:.85rem}
 /* Liegt eine feste Knopfleiste unten (Sud bearbeiten, Assistent, offenes Seitenblatt), rückt die Meldung darüber,
    statt den Weiter-/Speichern-Knopf zu verdecken. */
-body:has(.edit-fuss) .toast,body:has(#wzFuss) .toast,body:has(#sheet:not([hidden])) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body:has(.edit-fuss) .toast.toast,body:has(#wzFuss) .toast.toast,body:has(#sheet:not([hidden])) .toast.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(520px,calc(100vw - 32px));box-sizing:border-box;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;border-left:4px solid var(--amber);box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:30;font-size:.9rem;line-height:1.4;text-align:left}
 /* --- Grundlagen, die vorher inline standen --- */
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -272,13 +280,13 @@ a{color:var(--amber-text)}
 .role.admin{border-color:var(--amber);color:var(--amber-text)}
 .stack{display:flex;flex-direction:column;gap:14px;max-width:420px}
 .hint{color:var(--muted);font-size:.88rem;margin:0}
-.ok{color:var(--hop);font-size:.9rem}
+.ok{color:var(--blau);font-size:.9rem}
 .linkbtn{background:none;border:0;padding:0;color:var(--amber-text);cursor:pointer;font:inherit;font-size:.88rem;text-decoration:underline;align-self:flex-start}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;cursor:pointer}
-.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--hop)}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--amber)}
 /* --- Kennzeichnung öffentlich / intern --- */
 .tag.intern{border-color:var(--warn);color:var(--warn)}
-.tag.pub{border-color:var(--hop);color:var(--hop)}
+.tag.pub{border-color:var(--blau);color:var(--blau)}
 /* --- Verwaltung --- */
 .people{display:flex;flex-direction:column}
 .person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -303,6 +311,26 @@ a{color:var(--amber-text)}
 .menu a{flex:none;padding:8px 18px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.88rem;white-space:nowrap}
 .menu a:hover{color:var(--ink)}
 .menu a[aria-current="page"]{background:var(--amber-soft);color:var(--ink)}
+/* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Beim Verkosten, im laufenden Nasenspiel
+   (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
+   (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
+.leiste{display:none}
+@media (max-width:760px){
+  .leiste{position:fixed;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);
+    border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
+  .leiste a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding-top:3px;color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:600;line-height:1.1}
+  .leiste svg{width:23px;height:23px;display:block}
+  .leiste a[aria-current="page"]{color:var(--amber-text)}
+  .leiste a[aria-current="page"]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--amber)}
+  .leiste a:focus-visible{outline-offset:-3px}
+  body.mit-leiste{--leiste:62px}
+  body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)){--leiste:0px}
+  body:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .leiste{display:none}
+  body.mit-leiste .wrap{padding-bottom:calc(var(--leiste) + 40px + env(safe-area-inset-bottom,0px))}
+  body.mit-leiste .toast{bottom:calc(var(--leiste) + 14px + env(safe-area-inset-bottom,0px))}
+  /* Gäste erreichen unten schon alles; der Menü-Knopf bleibt für Bierkeller und Nasenspiel der Braumeister */
+  body.mit-leiste:not(:has(.menu .nur-bm:not([hidden]))) .menu-toggle{display:none}
+}
 /* --- Verkostungen und Liga --- */
 .vk{display:flex;flex-direction:column;gap:22px;min-width:0}
 .vk-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
@@ -316,7 +344,7 @@ a{color:var(--amber-text)}
 .kw:first-child{border-left:0}
 .kw span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .kw b{font-size:1.25rem;font-weight:500}
-.kw b.g1{color:var(--hop)}
+.kw b.g1{color:var(--gut)}
 .kw b.g2{color:var(--amber-text)}
 .kw b.g3{color:var(--warn)}
 .kw small{font-size:.72rem;color:var(--muted)}
@@ -337,17 +365,19 @@ a{color:var(--amber-text)}
 .vk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
 @media (max-width:760px){.vk-grid{grid-template-columns:1fr}}
 .vk-status{flex:none;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
-.vk-status.laeuft{border-color:var(--hop);color:var(--hop);background:var(--hop-soft)}
+.vk-status.laeuft{border-color:var(--blau);color:var(--blau);background:var(--blau-soft)}
 .vk-status.abgeschlossen{border-color:var(--ink);color:var(--ink)}
 .vk-status.vorbereitung{border-color:var(--amber);color:var(--amber-text)}
 .back{font-size:.9rem;text-decoration:none}
 .vk>p:has(.back){margin:0}
 /* Rangliste */
-.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.rank{list-style:none;margin:0;padding:0 10px;display:flex;flex-direction:column;border-top:2px solid var(--ink);background:var(--surface);border-radius:0 0 12px 12px}
+.rank>li:last-child{border-bottom:0}
+.erg-detail .rank,.vk-card .rank{padding-inline:0}
 .rank li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"pl nm sc" "pl nm mt" "pl bar bar";gap:2px 12px;align-items:center;padding:12px 4px 10px;border-bottom:1px solid var(--line)}
 .rank .mt{grid-area:mt;color:var(--muted);font-size:.8rem;text-align:right}
 .rank li[data-id]{cursor:pointer}
-.rank li[data-id]:hover{background:var(--surface)}
+.rank li[data-id]:hover{background:color-mix(in srgb,var(--amber) 7%,var(--surface))}
 .rank .pl{grid-area:pl;font-size:1.05rem;color:var(--muted);align-self:start;padding-top:2px}
 .rank .nm{grid-area:nm;min-width:0}
 .rank .nm b{display:block;font-size:1.05rem;overflow-wrap:anywhere}
@@ -356,7 +386,7 @@ a{color:var(--amber-text)}
 .rank .sc b{display:block;font-size:1.35rem;font-weight:500}
 .rank .bar{grid-area:bar;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .rank .bar i{display:block;height:100%;background:var(--amber)}
-.rank .bar i.g1{background:var(--hop)}
+.rank .bar i.g1{background:var(--gut)}
 .rank .bar i.g2{background:var(--amber)}
 .rank .bar i.g3{background:var(--warn)}
 .rank li.top .pl{color:var(--ink);font-weight:500}
@@ -368,7 +398,7 @@ a.btn{color:var(--ink);text-decoration:none}
 .rank.erg li{display:block;padding:0}
 .rank.erg summary,.rank.erg li>a{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"pl nm sc" "pl nm mt" "pl bar bar";gap:2px 12px;align-items:center;padding:12px 4px 10px;cursor:pointer;list-style:none;text-decoration:none;color:inherit}
 .rank.erg summary::-webkit-details-marker{display:none}
-.rank.erg summary:hover,.rank.erg li>a:hover{background:var(--surface)}
+.rank.erg summary:hover,.rank.erg li>a:hover{background:color-mix(in srgb,var(--amber) 7%,var(--surface))}
 .rank.erg details[open] summary{background:var(--surface)}
 .rank.erg details.leer summary{cursor:default}
 @media (max-width:560px){.rank.erg summary,.rank.erg li>a{grid-template-areas:"pl nm sc" "pl mt mt" "pl bar bar"}}
@@ -423,7 +453,7 @@ img.bb{object-fit:cover;background:var(--surface)}
 .bd-schritt:empty{display:none}
 .bd-schnell{display:flex;flex-wrap:wrap;gap:6px}
 .bd-schnell .tag{cursor:pointer;font:inherit;font-size:.85rem;padding:6px 12px;min-height:36px}
-.bd-schnell .tag.an{background:var(--amber-text);border-color:var(--amber-text);color:#fff}
+.bd-schnell .tag.an{background:var(--amber-text);border-color:var(--amber-text);color:var(--bg)}
 .bd-fuss{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bd-fuss .spacer{flex:1}
 /* Fußleiste ohne sichtbaren Knopf (Startseite des Dialogs, nur ✕ oben) nimmt keinen Platz weg (19.11.2026) */
@@ -490,8 +520,8 @@ details.mehr>summary::-webkit-details-marker{display:none}
 /* font-size mindestens 16px: sonst zoomt iOS Safari beim Antippen automatisch hinein */
 .g-edit-row input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;font-size:1rem;width:100%}
 .g-edit-foot{display:flex;gap:6px;align-items:center}
-.g-edit-foot input[type=date]{flex:1;min-width:0;color-scheme:light dark}
-.g-edit-row button{width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:.78rem;flex:none}
+.g-edit-foot input[type=date]{flex:1;min-width:0;color-scheme:dark}
+.g-edit-row button{width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;color:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:.78rem;flex:none}
 
 .g-edit-row .linkbtn{width:auto;height:auto;border-radius:0;color:var(--amber-text);background:none;font-size:.85rem;align-self:flex-start}
 

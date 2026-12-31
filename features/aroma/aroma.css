@@ -75,9 +75,9 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 .ns-rang .nase{height:auto;width:100%;max-width:440px}
 .nr-z{display:flex;justify-content:space-between;gap:12px}
 .nr-z b{overflow-wrap:anywhere}
-.nr-z small{color:var(--hop)}
+.nr-z small{color:var(--amber-text)}
 .ns-urteil{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--radius)}
-.ns-urteil.gut{background:var(--hop-soft)}
+.ns-urteil.gut{background:var(--amber-soft)}
 .ns-urteil.daneben{background:var(--warn-soft)}
 .ns-urteil .num{font-size:1.75rem;font-weight:500}
 .ns-saetze{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
@@ -88,8 +88,9 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 .ns-titel h3{font-size:1.45rem;font-weight:800;font-stretch:80%;line-height:1.1}
 .ns-titel small{display:block;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
 
-/* Flunker-Finale: eigene Bühne in Würze, hell und dunkel gleich */
-body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--hop:#2f4f1d;color-scheme:light}
+/* Flunker-Finale: eigene Bühne in Würze */
+body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--gut:#2f4f1d;--blau:#234a66;--warn:#8f2f1c;color-scheme:light}
+body.ns-flunkern::before{background:var(--bg)}
 body.ns-flunkern .btn.primary{color:var(--surface)}
 /* Bernsteinfarbene Kronkorken und Fläschchen gingen auf der Würze sonst unter */
 body.ns-flunkern .nase polygon{stroke:#fbfbf8;stroke-width:2;stroke-linejoin:round}

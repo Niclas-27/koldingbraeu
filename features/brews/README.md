@@ -16,6 +16,7 @@
 
 | Datei | Inhalt |
 |-------|--------|
+| `zeichen.js` | Gezeichnete Symbole der Kennzahlen (Kessel, Malz, Flasche, Hopfen, Kronkorken) |
 | `brews.js` | Kennzahlen, Notenverlauf, Liste nach Jahrgang, Suche/Filter, Details, Editor, CSV-Export, Braugang-Assistent mit Brauprotokoll zum Drucken |
 | `brews.css` | Gestaltung nur dieses Bereichs |
 | `schema.sql` | Tabelle `sude` mit Rechten (Stand); `rezept_id` kommt aus `features/recipes/schema.sql` |
@@ -45,9 +46,19 @@ errechnet (ohne Alkoholkorrektur, daher eher die Untergrenze). Solche Werte sind
 und zeigen auf der Detailseite den Hinweis „Alkohol geschätzt“. Wird der Alkoholwert im Editor von Hand geändert,
 setzt `save()` die Markierung automatisch zurück (gleiches Muster wie `datum_geschaetzt`/„Jahr ergänzt“).
 
+## Übersicht (seit 31.12.2026)
+
+Ab 900px zwei Spalten: links Titel, Karte „Zuletzt gebraut“ (für Braumeister „Gärt gerade“, solange ein Sud gärt),
+Kennzahlen und Bewertungsverlauf, rechts Suche und Liste. Am Handy untereinander, der Bewertungsverlauf erst unter der Liste.
+
+- **Bild in der Liste:** immer ein Kronkorken (`sudBild()`): das hochgeladene Kronkorken-Bild, sonst gezeichnet in der
+  Korkenfarbe (sonst Bierfarbe) mit dem Kürzel des Biers. Flasche und Foto stehen nur auf der Sud-Seite.
+- **Zeile:** Datum, Name, Korkenfarbe, Nr., Malz, Hopfen, Hefe, Stammwürze, Flaschen (sonst Alter) und für Braumeister die
+  Note, auch am Handy ungekürzt. Das Jahr steht nur als Überschrift; nur bei „Beste Note zuerst“ steht es in der Zeile.
+
 ## Bewertung: Farbe und Verkostungen (seit 31.10.2026)
 
-Die Bewertung (0–10) ist überall, wo sie angezeigt wird, farbcodiert: Grün ab 7,0, Gelb 4,0–6,9, Rot darunter
+Die Bewertung (0–10) ist überall, wo sie angezeigt wird, farbcodiert: Grün ab 7,0, Bernstein 4,0–6,9, Rot darunter
 (`gradeCls()` in `core/core.js`, gemeinsam genutzt von Suden, Liga und Verkostungen; Farben/Grenzen siehe
 `.grade`/`.kw b` in `core/base.css`).
 

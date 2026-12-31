@@ -8,6 +8,7 @@ const nah = (a, b, tol) => a != null && Math.abs(a - b) <= tol;
 console.log("MMuM 2.0: Drives Me Hazy");
 const j = JSON.parse(fs.readFileSync(path.join(__dirname, "data/drives-me-hazy.json"), "utf8"));
 const { rezept: r, hinweise } = Brau.ausMMuM(j);
+ok("Cara Hell mit Leerzeichen zählt als Carahell (25 EBC)", Brau.malzEbc("Cara Hell") === 25 && Brau.malzEbc("CARAHELL") === 25);
 ok("Name", r.name === "Drives Me Hazy");
 ok("5 Malze, Gramm", r.malze.length === 5 && r.malze[0].gramm === 4230 && r.malze[2].gramm === 810);
 ok("Hopfen: 3 Kochen/Whirlpool + 3 Stopfen", r.hopfen.length === 6 && r.hopfen.filter(h => h.typ === "Stopfen").length === 3);
