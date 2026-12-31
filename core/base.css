@@ -5,7 +5,7 @@
 :root{
   color-scheme:dark;
   --bg:#16120e;          /* Kellerdunkel */
-  --bg-licht:#2a1e12;    /* Schein oben im Verlauf hinter dem Muster (body::before) */
+  --bg-licht:#2a1e12;    /* Schein im Verlauf hinter dem Muster (body::before); ganz oben --bg, passend zur Statusleiste */
   --surface:#201a14;
   --surface-a:rgba(32,26,20,.86);
   --ink:#efe8dc;         /* Schaum: Schrift */
@@ -40,7 +40,7 @@ html{overflow-x:hidden;background:var(--bg)}
 /* Hintergrund: Verlauf und das Muster „Leise“ (assets/muster.svg, gezeichnet von scripts/muster.mjs). Als feste Ebene
    statt background-attachment:fixed, das iOS Safari nicht kann. */
 body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100vh;height:100lvh;pointer-events:none;
-  background:url("../assets/muster.svg") 50% 0/300px 300px,linear-gradient(165deg,var(--bg-licht),var(--bg) 46%,#1d150d)}
+  background:url("../assets/muster.svg") 50% 0/300px 300px,linear-gradient(172deg,var(--bg),var(--bg-licht) 22%,var(--bg) 60%,#1d150d)}
 body{color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;
   overflow-x:hidden;width:100%;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
@@ -52,8 +52,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .num{font-family:var(--font-data);font-variant-numeric:tabular-nums}
 /* Kopf */
-/* Volle Fensterbreite, obwohl der Kopf in .wrap steht: sonst schwebt er als Kasten auf dem Muster */
-.site-header{position:sticky;top:0;z-index:15;margin:-28px calc(50% - 50vw) 0;border-bottom:1px solid var(--line);background:var(--surface-a);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Logo, Menü und Konto stehen frei auf dem Muster, ohne Fläche und Linie (Wunsch Niels, 31.12.2026). Der Kopf scrollt mit.
+   Volle Fensterbreite; das transform ist der Bezugsrahmen fürs Konto-Panel am Handy (siehe .account-panel). */
+.site-header{position:relative;z-index:15;margin:-28px calc(50% - 50vw) 0;transform:translateZ(0)}
 .site-header .inner{padding:9px max(16px,calc(50vw - 520px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .site-header .accent{display:none}
 .brand-mini{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1 1 0%;min-width:0}
@@ -144,9 +145,9 @@ button,input,select,textarea{font:inherit;color:inherit}
      stehen, damit sie in der Kaskade gewinnt – nicht weiter unten in der Datei
      verschieben. */
   .account-wrap{position:static}
-  .site-header.open .inner{padding-top:56px}
+  .site-header.open .inner{padding-top:62px}
   .site-header.open .menu{display:flex}
-  .site-header .menu{flex-direction:column;border:none;background:transparent;padding:0;gap:4px;max-width:none;overflow:visible}
+  .site-header .menu{flex-direction:column;border-radius:16px;padding:6px;gap:4px;max-width:none;overflow:visible}
   .site-header .menu a{width:100%;white-space:normal}
 }
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.9rem;white-space:nowrap}
@@ -183,7 +184,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    Scrollen auslösen, z. B. beim Öffnen des Panels zum Anmelden. Diese Regel
    muss nach der obigen .account-panel-Regel stehen, damit sie in der Kaskade
    gewinnt. position:fixed verankert sich am nächsten Vorfahren mit transform/
-   filter/backdrop-filter – hier .site-header (backdrop-filter weiter oben),
+   filter/backdrop-filter – hier .site-header (transform weiter oben),
    dessen Breite zuverlässig der ganzen Kopfzeile entspricht statt dem schmalen
    Login-Knopf, und bindet sich dadurch nicht mehr an eine zu schmale Box. */
 @media (max-width:980px){
