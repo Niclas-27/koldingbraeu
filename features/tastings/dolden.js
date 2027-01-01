@@ -70,32 +70,59 @@ function tischBewegen(){
 }
 
 /* Zuprosten (Easteregg, seit 01.01.2027): Dolde am Tisch antippen, auf beiden Handys klirren die Krüge. Läuft als
-   flüchtige Nachricht über Supabase Realtime (Broadcast), nichts davon wird gespeichert. Verschickt werden nur die zwei
-   Plätze in der Reihenfolge von vk_tisch; die Namen setzt jedes Handy aus seinem eigenen Tisch ein. */
-const PROST_PAUSE = 15000;                         // so oft höchstens vom selben Gast, damit niemand nervt
-let prostKanal = null, prostOffen = [];            // prostOffen: wartet, bis Blatt oder Karte zu ist
-const prostZuletzt = new Map();
+   flüchtige Nachricht über Supabase Realtime (Broadcast), nichts davon wird gespeichert. Verschickt werden nur eine
+   Zufallskennung und die zwei Plätze in der Reihenfolge von vk_tisch; die Namen setzt jedes Handy selbst ein.
+   Seit 02.01.2027 mit Quittung: iPhones legen die Verbindung im Hintergrund still, und sie kam danach nicht von selbst
+   wieder. Darum verbindet sich die Seite beim Zurückkehren neu, und ein Prost geht so lange raus, bis es ankommt. */
+const PROST_NOCHMAL = 3000, PROST_GEDULD = 120000;  // so oft und so lange wiederholen, bis das andere Handy quittiert
+let prostKanal = null, prostSeit = 0, prostOffen = [];   // prostOffen: wartet, bis Blatt oder Karte zu ist
+const prostUnterwegs = new Map(), prostGesehen = new Set();
 function prostVerbinden(){
   if(prostKanal) return;
+  prostNeuVerbinden();
+  new MutationObserver(prostZeigen).observe($("#sheet"), {attributes: true, attributeFilter: ["hidden"]});
+  const wieder = () => { if(document.visibilityState === "visible" && Date.now() - prostSeit > 1000) prostNeuVerbinden(); };
+  document.addEventListener("visibilitychange", wieder);
+  addEventListener("pageshow", wieder); addEventListener("online", wieder);
+  setInterval(() => { if(prostKanal.state !== "joined" && Date.now() - prostSeit > 10000) wieder(); }, 5000);
+}
+/* Immer ganz von vorn. Eine tote Verbindung hält supabase-js sonst bis zu einer Minute für lebendig. */
+function prostNeuVerbinden(){
+  prostSeit = Date.now();
   try{
-    prostKanal = sb.channel("tisch-" + code);
-    prostKanal.on("broadcast", {event: "prost"}, n => prostEmpfangen(n.payload)).subscribe();
-    new MutationObserver(prostZeigen).observe($("#sheet"), {attributes: true, attributeFilter: ["hidden"]});
+    const rt = sb.realtime;
+    if(rt && prostKanal){ rt.disconnect(); prostKanal.unsubscribe?.(); Object.assign(rt, {channels: [], sendBuffer: [], pendingHeartbeatRef: null}); }
+    if(rt) rt.heartbeatIntervalMs = 10000;
+    const k = prostKanal = sb.channel("tisch-" + code);
+    k.on("broadcast", {event: "prost"}, n => prostEmpfangen(n.payload))
+      .on("broadcast", {event: "quittung"}, n => prostQuittiert(n.payload))
+      .subscribe(s => { if(s === "SUBSCRIBED" && k === prostKanal) prostUnterwegs.forEach(p => p.senden()); });
   }catch(_){ prostKanal = prostKanal || {send(){}}; }
+}
+function prostSenden(event, payload){
+  try{ Promise.resolve(prostKanal.send({type: "broadcast", event, payload})).catch(() => {}); }catch(_){}
 }
 function zuprosten(i){
   const an = tisch && tisch[i], von = (tisch || []).findIndex(l => l.ich);
-  if(!an || von < 0 || document.querySelector(".prost")) return;
-  try{ Promise.resolve(prostKanal?.send({type: "broadcast", event: "prost", payload: {von, an: i}})).catch(() => {}); }catch(_){}
-  prostKarte(an, i, `Prost, ${esc(an.name)}!`, "Ihr habt angestoßen.");
+  if(!an || von < 0 || document.querySelector(`.prost[data-an="${i}"]`)) return;   // Doppeltipp; Zurückprosten geht sofort
+  const id = Math.random().toString(36).slice(2), bis = Date.now() + PROST_GEDULD, senden = () => prostSenden("prost", {id, von, an: i});
+  prostVerbinden(); senden();
+  const uhr = setInterval(() => { if(Date.now() > bis) fertig(); else if(document.visibilityState === "visible") senden(); }, PROST_NOCHMAL);
+  const fertig = () => { clearInterval(uhr); prostUnterwegs.delete(id); };
+  const karte = prostKarte(an, i, `Prost, ${esc(an.name)}!`, "Ist unterwegs …"); karte.dataset.an = i;
+  prostUnterwegs.set(id, {senden, angekommen(){ fertig(); karte.querySelector("small").textContent = "Ihr habt angestoßen."; }});
 }
+const prostQuittiert = n => prostUnterwegs.get(n?.id)?.angekommen();
 async function prostEmpfangen(n){
-  if(!n || !Number.isInteger(n.von) || !Number.isInteger(n.an)) return;
+  if(!n || typeof n.id !== "string" || !Number.isInteger(n.von) || !Number.isInteger(n.an)) return;
+  if(document.visibilityState !== "visible") return;         // keine Quittung, dann kommt es gleich noch einmal
   if(!tisch?.[n.von] || !tisch[n.an]) await tischLaden();    // gerade erst dazugekommen
   if(!tisch?.[n.an]?.ich || !tisch[n.von]?.name || n.von === n.an) return;
-  if(Date.now() - (prostZuletzt.get(n.von) ?? -Infinity) < PROST_PAUSE) return;
-  prostZuletzt.set(n.von, Date.now());
-  prostOffen.push(n.von); prostZeigen();
+  prostSenden("quittung", {id: n.id});
+  if(prostGesehen.has(n.id)) return;
+  prostGesehen.add(n.id);
+  if(!prostOffen.includes(n.von)) prostOffen.push(n.von);    // höchstens eines je Gast in der Schlange
+  prostZeigen();
 }
 function prostZeigen(){
   if(!prostOffen.length || !$("#sheet").hidden || document.querySelector(".willkommen")) return;
@@ -104,7 +131,7 @@ function prostZeigen(){
 }
 function prostKarte(l, i, titel, text){
   const ich = meinPlatz(), krug = p => Dolden.dolde({...p, krug: true}, "prosten");
-  karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost");
+  return karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost").k;
 }
 
 /* Ergebnisseite: die Runde des Abends (vk_runde, schema/22). null = nicht verfügbar oder niemand hatte eine Dolde;

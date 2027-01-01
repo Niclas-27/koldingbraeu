@@ -82,10 +82,12 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Antippen neben den Dolden oder auf die eigene zeigt alle mit Namen.
 - **Zuprosten (Easteregg, seit 01.01.2027):** Wer am Tisch oder in der Liste eine fremde Dolde antippt, stößt mit ihr an: Auf
   beiden Handys kommt unten kurz eine Karte, auf der die zwei Krüge klirren. Nirgends angekündigt, erst die Karte beim
-  Angestoßenen verrät es. Während eines offenen Blatts (Bewertungsbogen) wartet sie, vom selben Gast kommt höchstens alle
-  15 Sekunden eine. Technik: Supabase Realtime, Broadcast im Kanal `tisch-<code>`, ohne Tabelle und ohne Speichern.
-  Verschickt werden nur zwei Platznummern. Wer den Code hat, könnte ein Prost fälschen, mehr nicht. Ist das andere Handy
-  gesperrt, geht das Prost verloren.
+  Angestoßenen verrät es. Während eines offenen Blatts (Bewertungsbogen) wartet sie, je Gast
+  höchstens eine. Technik: Supabase Realtime, Broadcast im Kanal `tisch-<code>`, ohne Tabelle und ohne Speichern.
+  Verschickt werden nur eine Zufallskennung und zwei Platznummern. Wer den Code hat, könnte ein Prost fälschen, mehr nicht.
+  **Zustellung (seit 02.01.2027):** iPhones legen die Verbindung bei gesperrtem Bildschirm oder App-Wechsel still. Die Seite
+  verbindet sich beim Zurückkehren neu; ein Prost wird alle 3 Sekunden wiederholt, bis das andere Handy es quittiert, höchstens
+  2 Minuten. So kommt es auch an, wenn der andere erst dann entsperrt. Bis dahin steht auf der Karte „Ist unterwegs …“.
 - **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
