@@ -21,7 +21,6 @@ const db={
               {id:"w3",probe_id:"p2",teilnehmer_id:"t1",note:9,merkmale:{},geruch:[],fehler:["Butter"],nochmal:true,kommentar:"Top",ausgeblendet:false}],
  verkostung_bilder:[{id:"g1",verkostung_id:"v1",pfad:"verkostungen/v1/galerie/a.jpg",teilnehmer_id:"t1",angelegt:"2026"}],
  sud_bilder:[{id:"sb1",sud_id:"s1",pfad:"sude/s1/galerie/foto-a.jpg",bildunterschrift:"Einmaischen",angelegt:"2026-03-01T07:00:00Z"}],
- vorschlaege:[{id:"x1",verkostung_id:"v1",teilnehmer_id:"t2",name:"Mitbringsel",brauerei:"Br",stil:"IPA",status:"offen",angelegt:"2026"}],
  biere,
  anlagen:[{id:1,name:"Koldingbräu",sudhausausbeute:65,verdampfung:3,standard_menge:20,notiz:null}],
  rezepte:[{id:"r1",name:"Kolding Kölsch",stil:"Kölsch",autor:"Koldingbräu",quelle:"eigenes Rezept",ausschlag:20,sudhausausbeute:65,stammwuerze:11.5,bittere:24,farbe:8,alkohol:4.8,
@@ -76,7 +75,7 @@ function vkLaden({p_code,p_token}){
    return {id:p.id,nummer:p.nummer,bier_id:v.status==="abgeschlossen"?p.bier_id:null,bier:offen?{name:b.name,brauerei:b.brauerei,eigen:b.eigen,stil:stile.find(s=>s.id===b.stil_id)?.name,alkohol:b.alkohol,bild_kronkorken:b.bild_kronkorken||null,bild_flasche:b.bild_flasche||null}:null,schnitt:w.length?w.reduce((a,x)=>a+x.note,0)/w.length:null,anzahl:w.length,nochmal:w.filter(x=>x.nochmal).length};});
  const gal=(db.verkostung_bilder||[]).filter(g=>g.verkostung_id===v.id);
  return {data:{verkostung:{id:v.status==="abgeschlossen"?v.id:null,titel:v.titel,datum:v.datum,ort:v.ort,blind:v.blind,status:v.status,bild_titel:v.bild_titel||null},teilnehmer:db.teilnehmer.length,proben,galerie:gal.map(g=>({pfad:g.pfad,mein:!!t&&g.teilnehmer_id===t.id})),
-   ich:t?{name:t.name,bewertungen:db.bewertungen.filter(x=>x.teilnehmer_id===t.id),vorschlaege:[],bilder:gal.filter(g=>g.teilnehmer_id===t.id).length}:null},error:null};
+   ich:t?{name:t.name,bewertungen:db.bewertungen.filter(x=>x.teilnehmer_id===t.id),bilder:gal.filter(g=>g.teilnehmer_id===t.id).length}:null},error:null};
 }
 const rpcs={
  vk_laden:vkLaden,
@@ -101,7 +100,6 @@ const rpcs={
  rezept_sude(a){return {data:db.sude.filter(s=>s.rezept_id===a.p_rezept).map(s=>({id:s.id,nr:s.nr,datum:s.datum,oeffentlich:s.oeffentlich})),error:null};},
  vk_admin_bewerten(a){window.__admin=a;let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===a.p_teilnehmer);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:a.p_teilnehmer,ausgeblendet:false,nachgetragen:true};db.bewertungen.push(w);}else{w.original_note=w.original_note??w.note;}Object.assign(w,{note:a.p_note,kommentar:a.p_kommentar,admin_geaendert:"2026-10-18T11:00:00Z"});return {data:{ok:true},error:null};},
  vk_admin_teilnehmer(a){const t={id:"tx"+Math.random(),verkostung_id:a.p_verkostung,name:a.p_name};db.teilnehmer.push(t);return {data:t.id,error:null};},
- vk_vorschlagen(){return {data:{ok:true},error:null};},
  vk_angekuendigt(){return {data:localStorage.getItem("test_angekuendigt")==="1"?db.verkostungen.filter(v=>v.status!=="abgeschlossen").map(({code,...v})=>({...v,teilnehmer:2,anzahlProben:3,proben:[]})):[],error:null};},
  vk_ankuendigung({p_id}){const v=db.verkostungen.find(x=>x.id===p_id);if(!v)return {data:null,error:{code:"P0002",message:"Diese Verkostung gibt es nicht (mehr)."}};
    if(v.status==="abgeschlossen")return {data:{id:v.id,status:v.status},error:null};

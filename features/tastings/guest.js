@@ -1,4 +1,4 @@
-/* Koldingbräu – Verkostungen: Gäste-Ansicht (?v=<code>): beitreten, bewerten, Live-Zwischenstand, Biere vorschlagen */
+/* Koldingbräu – Verkostungen: Gäste-Ansicht (?v=<code>): beitreten, bewerten, Fotos */
 "use strict";
 const gastKey = () => "kb_gast_"+code;
 function gast(){ try{ return JSON.parse(lsGet(gastKey())||"null"); }catch(_){ return null; } }
@@ -74,19 +74,6 @@ function gastZeigen(){
     h += `<div class="vk-card"><h3>Bald geht’s los</h3><p class="hint">Sobald die Braumeister die Verkostung starten, kannst du hier mitmachen und die Biere bewerten. Die Seite aktualisiert sich von selbst.</p>
       ${offen && d.proben.length ? `<ul class="plain">${d.proben.map(p=>`<li><b class="kz">${probeKz(p.nummer)}</b> ${esc(p.bier.name)} <small class="hint">${esc(bierZeile(p.bier))}</small></li>`).join("")}</ul>` : d.proben.length?`<p class="hint">${d.proben.length} Biere stehen bereit – welche, wird erst am Ende verraten.</p>`:""}
     </div>`;
-    if(ich){
-      h += `<form id="vsForm" class="vk-card stack" novalidate>
-        <h3>Bier mitgebracht?</h3>
-        <p class="hint">Schlag es vor – die Braumeister nehmen es dann in die Runde auf.</p>
-        <label class="f" for="vs_name">Name des Biers<input id="vs_name" maxlength="80" required></label>
-        <div class="grid2"><label class="f" for="vs_br">Brauerei<input id="vs_br" maxlength="80"></label>
-        <label class="f" for="vs_stil">Bierstil<input id="vs_stil" maxlength="60" list="stilListe"></label></div>
-        <datalist id="stilListe">${stile.map(s=>`<option value="${esc(s.name)}">`).join("")}</datalist>
-        <span class="err" id="vsErr"></span>
-        <button class="btn" type="submit" id="vsBtn" style="align-self:flex-start">Vorschlagen</button>
-        ${(ich.vorschlaege||[]).length?`<ul class="plain">${ich.vorschlaege.map(x=>`<li>${esc(x.name)} <small class="hint">${esc({offen:"wartet",uebernommen:"ist dabei",abgelehnt:"nicht dabei"}[x.status])}</small></li>`).join("")}</ul>`:""}
-      </form>`;
-    }
   }
 
   if(v.status === "laeuft" && ich){
@@ -151,16 +138,6 @@ function gastZeigen(){
   if(nm) nm.onclick = () => bestaetigen(`Du bist nicht ${ich.name}?`,
     `Dann trägst du dich auf diesem Handy aus und kannst mit deinem eigenen Namen mitmachen. Die Bewertungen von ${ich.name} bleiben gespeichert, sind hier aber nicht mehr zu sehen.`,
     "Ja, austragen", () => { entwuerfeLoeschen(); eigeneGespeichert.clear(); lsSet(gastKey(), null); Dolden.merken(null); gastLaden(); });
-  const vf = $("#vsForm");
-  if(vf) vf.onsubmit = async e => { e.preventDefault();
-    const name = $("#vs_name").value.trim();
-    if(!name){ $("#vsErr").textContent = "Bitte den Namen des Biers eingeben."; return; }
-    $("#vsBtn").disabled = true;
-    const {error} = await sb.rpc("vk_vorschlagen", {p_code: code, p_token: gast().token, p_name: name, p_brauerei: $("#vs_br").value.trim()||null, p_stil: $("#vs_stil").value.trim()||null});
-    $("#vsBtn").disabled = false;
-    if(error){ $("#vsErr").textContent = fehlertext(error); return; }
-    toast("Danke, ist vorgeschlagen"); gastLaden();
-  };
   main().querySelectorAll(".probe[data-p]").forEach(b => b.onclick = () => bogen(b.dataset.p));
   const tb = main().querySelector(".titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
   const fb = $("#fotoBtn"); if(fb) fb.onclick = gastFoto;
