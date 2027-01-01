@@ -46,7 +46,7 @@ QR-Codes erzeugt `lib/qr.js` im Browser – ohne fremden Dienst.
 
 ## Bilder
 
-- **Titelbild** (optional) lädt ein Braumeister auf der Leitungsseite hoch (drei Punkte, nach dem Abschluss Abschnitt „Fotos“). Es erscheint beim Mitmachen und auf der Ergebnisseite. Öffentlich sichtbar.
+- **Titelbild** (optional) lädt ein Braumeister auf der Leitungsseite hoch (drei Punkte, nach dem Abschluss Abschnitt „Fotos“). Es erscheint vor dem Start und auf der Ergebnisseite. Öffentlich sichtbar.
 - **Vorschau in „Bisherige Verkostungen“**: standardmäßig eine Reihe eckiger Bierdeckel aus den Kronkorken der Biere (`Bilder.deckelVorschau` in `lib/bilder.js`, als SVG im Browser gezeichnet, Verdrehung fest je Verkostung). Ohne Biere zeigt die Karte das Titelbild. Den Schalter „Eigenes Foto als Vorschau“ gibt es seit 01.01.2027 nicht mehr; die Spalte `verkostungen.eigenes_foto` bleibt ungenutzt.
 - **Vorschau auf der Einladungsseite `?a=`** (`announce.js`, Klasse `.ank-seite`, Daten aus `vk_ankuendigung`): dieselbe Bierdeckel-Reihe, wenn die Verkostung nicht blind ist, Biere hat und kein Titelbild gesetzt ist.
 - **Fotos vom Abend für Teilnehmer** (seit 10.11.2026): Wer eingecheckt ist (Code + Name, persönlicher Schlüssel im Browser), sieht die ganze Galerie – während des Abends in der Gästeansicht, nach dem Abschluss unbegrenzt auf der Ergebnisseite; als Raster mit „von <Name>“ und Vollbild zum Durchwischen (`Bilder.zeigenRoh`). Neue Fotos sind sofort sichtbar; unpassende löscht ein Braumeister. Die Edge Function `galerie-ansehen` prüft den Schlüssel und liefert signierte Links (1 Stunde); Besucher ohne Teilnahme sehen auf der Ergebnisseite keinen Hinweis auf die Galerie. Angemeldete Braumeister sehen sie dort seit 01.01.2027 immer, auch ohne passenden Schlüssel auf dem Gerät (`galerieFuerBraumeister` in `results.js`, direkt über RLS). Die Ergebnisseite kennt den Code nicht: sie schickt alle im Browser gespeicherten Gast-Schlüssel (`kb_gast_<code>`, `kb_gast_e_<id>`, max. 20) mit der Verkostungs-ID. Für ein neues Gerät gibt es den persönlichen Link `?v=<code>&t=<schlüssel>` („Meinen Link teilen“); die Gästeseite übernimmt den Schlüssel und entfernt ihn aus der Adresszeile. Gemeinsamer Code: `gastGalerie*` in `common.js`. Kein Schutz gegen Screenshots oder Weitergabe des persönlichen Links.
@@ -54,6 +54,14 @@ QR-Codes erzeugt `lib/qr.js` im Browser – ohne fremden Dienst.
 - **Bierbilder**: je Bier optional *Kronkorken* (rund zugeschnitten) und *Flasche* (hochkant). Seit 07.11.2026 teilt ein eigenes Bier mit seinem verknüpften Sud dieselben Kronkorken-/Flaschen-Dateien (Auswahl des Suds übernimmt fehlende Bilder; Speichern zieht den Sud mit). In Listen, Liga und Podest wird nur die Kronkorken-Form gezeigt: ein vorhandenes Kronkorken-Bild, sonst ersatzweise das Flaschenbild, in Kronkorken-Form zugeschnitten (gezackter Kreis); gibt es keins, zeichnet `lib/bilder.js` einen Platzhalter-Kronkorken in der typischen Farbe des Bierstils. In den aufgeklappten Bierdetails (Ergebnisseite, Liga, Admin-Probendetail) zeigt `Bilder.bierFotos` zusätzlich beide hochgeladenen Fotos größer nebeneinander, wenn vorhanden. Öffentlich sichtbar.
 - **Löschen**: Braumeister können jedes Galerie-Foto löschen (✕ in der Galerie). Teilnehmer können, solange die Verkostung nicht abgeschlossen ist, ihr zuletzt hochgeladenes Foto selbst wieder entfernen (Link „Zuletzt hochgeladenes Foto entfernen“) – über die Edge Function `galerie-loeschen` (gleiche Code/Schlüssel-Prüfung wie beim Hochladen, kein Foto-Picker, immer nur das jüngste eigene Foto). Beim Löschen einer Verkostung gehen Titelbild und Galerie mit.
 - Speicher: Titelbild/Bierbilder im öffentlich lesbaren Bucket `bilder` (Pfade `verkostungen/<id>/titel-…jpg`, `biere/<id>/kronkorken-…jpg`); Teilnehmer-Galerie im **privaten** Bucket `verkostung-galerie` (Pfade `verkostungen/<id>/galerie/<uuid>-…jpg`), lesbar nur für Braumeister/Admin per RLS-Policy. Zu jedem Bild gibt es `…_t.jpg` als Vorschau. Schema: `schema/04_images.sql` (öffentlicher Bucket), `schema/09_galerie_privater_bucket.sql` (privater Bucket + `vk_laden`/`vk_ergebnis` ohne Galerie-Pfade).
+
+## Gästeseite während der Verkostung (seit 02.01.2027)
+
+Solange die Verkostung läuft, zählt nur sie (`body.verkostet`, gesetzt in `gastZeigen`): kein Logo, keine Zeile mit Datum, Ort
+und Teilnehmern, kein Titelbild, kein „läuft“. Oben stehen der Titel und der Tisch als Gruppenbild, dann die Biere. Das nächste
+offene Bier hat einen gefüllten Knopf „bewerten“. „Fotos“ ist ein fester Knopf unten rechts und öffnet ein Blatt zum Ansehen und
+Hochladen (`gastFotosZeigen`); das ist am Abend der einzige Ort zum Hochladen, auch für Braumeister. Die eigene Dolde steht nicht
+noch einmal extra da, sie sitzt am Tisch. Von der Fußzeile bleiben nur Impressum und Datenschutz.
 
 ## Hopfendolden (seit 27.12.2026)
 
@@ -64,8 +72,8 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Rufnamen (erstes Wort, „Niels“ findet „Niels F.“) und fragt „Bist du das?“. Der Name genügt bewusst als Ausweis: Es geht
   nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
 - **Neu dabei (seit 01.01.2027 ohne Zwischenschritt):** Beitreten würfelt eine Dolde und setzt sie gleich an den Tisch, denn viele
-  Gäste wollen nur mitspielen. Auf der Seite stehen dann „Neu würfeln“ und „Anpassen“ (Baukasten). Nach dem ersten Anpassen
-  bleibt nur „Dolde ändern“, damit ein Tipp keine selbst gebaute überschreibt (`gewuerfelt` in `kb_dolde`).
+  Gäste wollen nur mitspielen. Die Willkommenskarte zeigt sie einmal groß mit „Neu würfeln“, „Anpassen“ (Baukasten) und „Passt“
+  (`willkommenNeu`); sie bleibt, bis man tippt oder ein Bier öffnet. Später: Tisch antippen → „Meine Dolde ändern“.
 - **Willkommen:** Nach dem Beitreten kommt unten kurz eine Karte ins Bild, die eigene Dolde macht darin eine zufällige Geste
   (`willkommen`), und zwar erst, wenn feststeht, welche Dolde es ist. Antippen schließt sie.
 - **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als

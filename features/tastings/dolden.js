@@ -49,6 +49,13 @@ function tischHtml(){
   return `<button type="button" class="dolden-tisch" id="tischBtn" aria-label="Am Tisch: ${n} ${n === 1 ? "Person" : "Leute"}, ${fertig} mit allem fertig. Alle mit Namen ansehen">${gruppeHtml(tisch, {namen: n <= 6})}${
     n > 6 ? `<span class="dt-satz">${gruppeSatz(tisch)}${fertig ? `<br>${fertig} von ${n} ${fertig === 1 ? "hat" : "haben"} schon alles bewertet` : ""}</span>` : ""}</button>`;
 }
+/* Alle mit Namen; hier ändert man auch die eigene Dolde */
+function gastTischListe(){
+  gruppeListe("Am Tisch", tisch, j => { closeSheet(true); zuprosten(j); });
+  if(!meinPlatz()) return;
+  $("#sheetFoot").innerHTML = `<button type="button" class="btn" id="doldeBtn">${meinPlatz().profil ? "Meine Dolde ändern" : "Dolde aussuchen"}</button>`;
+  $("#doldeBtn").onclick = doldeAendern;
+}
 function tischBewegen(){
   const p = [...main().querySelectorAll(".dt-platz")];
   if(tischGesehen) p.filter(e => +e.dataset.i >= tischGesehen).forEach(e => e.classList.add("neu"));
@@ -57,7 +64,7 @@ function tischBewegen(){
   // Eine fremde Dolde antippen stößt mit ihr an (Easteregg), alles andere öffnet die Liste
   if(b) b.onclick = e => {
     const i = e.target.closest(".dt-platz")?.dataset.i;
-    if(i != null && tisch[i] && !tisch[i].ich) zuprosten(+i); else gruppeListe("Am Tisch", tisch, j => { closeSheet(true); zuprosten(j); });
+    if(i != null && tisch[i] && !tisch[i].ich) zuprosten(+i); else gastTischListe();
   };
   if(b && meinPlatz()) prostVerbinden();
 }
@@ -124,7 +131,7 @@ function prostZeigen(){
 }
 function prostKarte(l, i, titel, text){
   const ich = meinPlatz(), krug = p => Dolden.dolde({...p, krug: true}, "prosten");
-  return karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost");
+  return karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost").k;
 }
 
 /* Ergebnisseite: die Runde des Abends (vk_runde, schema/22). null = nicht verfügbar oder niemand hatte eine Dolde;
@@ -151,18 +158,35 @@ function willkommen(name, wieder){
     !eigene ? "Schön, dass du dabei bist." : wieder ? "Deine Dolde hat dir den Platz freigehalten." : "Das ist deine Dolde. Sie sitzt schon mit am Tisch."}</small></span>`);
 }
 /* Die Karte selbst, auch fürs Zuprosten: geht von allein oder beim Antippen, danach kommt das nächste wartende „Prost“. */
-function karteUnten(html, klasse = ""){
+function karteUnten(html, klasse = "", bleibt){
   document.querySelector(".willkommen")?.remove();
   const k = document.createElement("div"); k.className = "willkommen " + klasse; k.setAttribute("role", "status");
   document.body.appendChild(k); k.innerHTML = html;
   const weg = () => { clearTimeout(uhr); k.classList.add("geht"); setTimeout(() => { k.remove(); prostZeigen(); }, 300); };
-  const uhr = setTimeout(weg, 6600);
-  k.onclick = weg;
-  return k;
+  const uhr = bleibt ? 0 : setTimeout(weg, 6600);
+  if(!bleibt) k.onclick = weg;
+  return {k, weg};
+}
+/* Frisch gewürfelt (seit 02.01.2027): die Karte zeigt die neue Dolde einmal groß. Neu würfeln geht nur hier, sonst könnte ein
+   Tipp später eine selbst gebaute überschreiben. Sie bleibt bis „Passt“ oder bis ein Bier geöffnet wird (bogen in guest.js). */
+function willkommenNeu(name){
+  const bild = zug => Dolden.dolde({...Dolden.gemerkt().profil, krug: false}, zug);
+  const {k, weg} = karteUnten(`${bild("huepfen")}<span><b>Willkommen, ${esc(name)}!</b><small>Das ist deine Dolde.</small></span><div class="wk-knoepfe"><button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeAnpassen">Anpassen</button><button type="button" class="btn primary" id="doldePasst">Passt</button></div>`, "wk-neu", true);
+  k.querySelector("#doldePasst").onclick = weg;
+  k.querySelector("#doldeAnpassen").onclick = () => { k.remove(); Dolden.baukasten({profil: Dolden.gemerkt().profil, speichern: doldeSpeichern}); };
+  const wurf = k.querySelector("#doldeWurf");
+  wurf.onclick = async () => {
+    wurf.disabled = true;
+    const fehler = await doldeWuerfeln();
+    wurf.disabled = false;
+    if(fehler){ toast(fehler); return; }
+    k.querySelector(".dolde").outerHTML = bild("huepfen");
+    gastLaden();
+  };
 }
 
 /* Direkt nach dem Beitreten: dasselbe Handy setzt seine Dolde ohne Nachfrage hin, sonst „Bist du das?“ oder gewürfelt.
-   Gewürfelt wird ohne Zwischenschritt (seit 01.01.2027): Niemand muss bauen, neu würfeln und anpassen geht auf der Seite. */
+   Gewürfelt wird ohne Zwischenschritt (seit 01.01.2027): Niemand muss bauen, neu würfeln und anpassen geht in der Willkommenskarte. */
 async function doldeMitbringen(name){
   if(!tisch){ toast("Willkommen, " + name + "!"); return; }
   // Angemeldet mit eigener Dolde: die des Kontos sitzt ohne Nachfrage am Tisch, auf jedem Gerät
@@ -175,38 +199,24 @@ async function doldeMitbringen(name){
   if(bekannt && gleicherName(bekannt.name, name)){ await doldeSetzen({p_schluessel: bekannt.token, p_profil: bekannt.profil}); willkommen(name, true); return; }
   const {data, error} = await doldeRpc("vk_dolde_suchen", {p_token: gast().token});
   if(error){ willkommen(name); return; }
-  if(data && data.length) doldeAuswahl(data, name); else { await doldeWuerfeln(); willkommen(name); }
+  if(data && data.length) doldeAuswahl(data, name); else if(await doldeWuerfeln()) willkommen(name); else willkommenNeu(name);
 }
-async function doldeSetzen(werte, gewuerfelt){
+async function doldeSetzen(werte){
   const {data, error} = await doldeRpc("vk_dolde_setzen", {p_token: gast().token, ...werte});
   if(error) return fehlertext(error);
-  Dolden.merken({token: data.token, name: gast().name || data.name, profil: data.profil, gewuerfelt});
+  Dolden.merken({token: data.token, name: gast().name || data.name, profil: data.profil});
 }
-const doldeWuerfeln = () => doldeSetzen({p_profil: Dolden.wuerfeln()}, true);
-/* Sitzt noch die gewürfelte am Tisch? Nur dann steht „Neu würfeln“ auf der Seite, damit ein Tipp nie eine selbst
-   gebaute Dolde überschreibt (auch keine, die auf einem anderen Gerät gebaut wurde). */
-function nochGewuerfelt(){
-  const g = Dolden.gemerkt(), p = meinPlatz()?.profil;
-  return !!(g && g.gewuerfelt && p && Dolden.dolde(p) === Dolden.dolde(g.profil));
-}
-async function doldeNeuWuerfeln(){
-  const b = $("#doldeWurf"); b.disabled = true;
-  const fehler = await doldeWuerfeln();
-  if(fehler){ toast(fehler); if(b.isConnected) b.disabled = false; return; }
-  await gastLaden();
-  const bild = main().querySelector(".ich-zeile .dolde"), p = meinPlatz()?.profil;
-  if(bild && p) bild.outerHTML = Dolden.dolde({...p, krug: false}, "huepfen");
-}
+const doldeWuerfeln = () => doldeSetzen({p_profil: Dolden.wuerfeln()});
 function doldeAuswahl(liste, name){
-  let gewaehlt = false;
+  let gewaehlt = false, neu = false;
   sheet("Bist du das?", `<p class="hint">Tippe deine Dolde an, dann sitzt sie wieder mit am Tisch.</p><div class="dolden-wahl">${liste.map(d =>
     `<button type="button" data-dolde="${esc(d.id)}"${d.besetzt ? " disabled" : ""}>${Dolden.dolde(d.profil)}<b>${esc(d.name)}</b>${d.besetzt ? "<small>sitzt schon am Tisch</small>" : ""}</button>`).join("")}</div><span class="err" id="dwErr"></span>`,
-    `<button type="button" class="btn" id="dwNeu">Nein, ich bin neu</button>`, {onClose: () => willkommen(name, gewaehlt)});
+    `<button type="button" class="btn" id="dwNeu">Nein, ich bin neu</button>`, {onClose: () => neu ? willkommenNeu(name) : willkommen(name, gewaehlt)});
   $("#dwNeu").onclick = async () => {
     $("#dwNeu").disabled = true;
     const fehler = await doldeWuerfeln();
     if(fehler){ if($("#dwNeu")){ $("#dwNeu").disabled = false; $("#dwErr").textContent = fehler; } return; }
-    closeSheet(true); gastLaden();
+    neu = true; closeSheet(true); gastLaden();
   };
   $("#sheetBody").querySelectorAll("[data-dolde]").forEach(b => b.onclick = async () => {
     b.disabled = true;
