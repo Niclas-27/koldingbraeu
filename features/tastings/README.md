@@ -87,7 +87,10 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Verschickt werden nur eine Zufallskennung und zwei Platznummern. Wer den Code hat, könnte ein Prost fälschen, mehr nicht.
   **Zustellung (seit 02.01.2027):** iPhones legen die Verbindung bei gesperrtem Bildschirm oder App-Wechsel still. Die Seite
   verbindet sich beim Zurückkehren neu; ein Prost wird alle 3 Sekunden wiederholt, bis das andere Handy es quittiert, höchstens
-  2 Minuten. So kommt es auch an, wenn der andere erst dann entsperrt. Bis dahin steht auf der Karte „Ist unterwegs …“.
+  2 Minuten. So kommt es auch an, wenn der andere erst dann entsperrt. Bis dahin steht auf der Karte „Ist unterwegs …“,
+  nach 3 Sekunden „Kommt an, sobald … die Seite offen hat.“. Das gilt auch für Plätze, an denen niemand mehr sitzt (ausgetragen).
+  iPhones holen Tabs auch mit altem Code aus dem Speicher: Ein Prost ohne Kennung wird deshalb angezeigt (ohne Quittung, je Gast
+  höchstens alle 15 Sekunden), und Wiederholungen heißen `nochmal`, damit eine alte Seite sie nicht jedes Mal neu anzeigt.
 - **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
