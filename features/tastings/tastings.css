@@ -364,11 +364,14 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 
 /* Gäste-Galerie (Gästeansicht und Ergebnisseite, nur für eingecheckte Teilnehmer) */
 .gg-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
-.gg-raster button{display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:zoom-in;min-width:0}
+.gg-raster:has(.dolde){gap:16px 14px;padding-left:10px}
+.gg-raster button{position:relative;display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:zoom-in;min-width:0}
 .gg-raster img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--line)}
 .gg-raster small{display:flex;align-items:center;gap:5px;min-width:0;padding-top:2px;color:var(--muted);font-size:.72rem}
 .gg-raster small span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-raster .dolde{height:20px;width:auto;flex:none}
+/* Wer geknipst hat, lehnt an der Ecke des Fotos (seit 01.01.2027, vorher klein neben dem Namen) */
+.gg-raster .dolde{position:absolute;left:-10px;bottom:-2px;height:46px;width:auto}
+.gg-raster small:has(.dolde){padding-left:32px}
 .zugang-link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 /* Geschmackskarte (Seite „Schmecken“ und Ergebnisseite, seit 13.11.2026 statt des Kreises) und Duftkarte (nur
