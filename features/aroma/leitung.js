@@ -34,9 +34,9 @@ function leisteZeichnen(x, neuLaden){
 async function listeLaden(){
   stopTimer();
   let h = `<div class="vk-head"><div><h2>Nase des Abends</h2><p class="hint">Fläschchen herumgeben, schnuppern, tippen. Wer gut riecht, bekommt eine lange Nase.</p></div>
-      ${isBM() ? `<div class="top-actions"><button class="btn primary neu-knopf" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
+      ${KB.darf("nasenspiel") ? `<div class="top-actions"><button class="btn primary neu-knopf" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
     <form id="codeForm" class="vk-card" novalidate><label class="f" for="c_code">Code vom Spiel<input id="c_code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="z. B. nase-q7x2pmz"></label><button class="btn" type="submit">Mitriechen</button></form>`;
-  if(isBM()){
+  if(KB.darf("nasenspiel")){
     const {data, error} = await KB.sb.from("nase_spiele").select("id,titel,phase,angelegt").order("angelegt", {ascending: false});
     h += error ? `<p class="empty">${esc(fehlertext(error))}</p>` : data.length
       ? sec("Spiele", `<div class="ns-spiele">${data.map(s => `<a href="nasenspiel.html?id=${esc(s.id)}"><span><b>${esc(s.titel)}</b><small>${esc(new Date(s.angelegt).toLocaleDateString("de-DE"))}</small></span><span class="vk-status ${s.phase === "ende" ? "abgeschlossen" : s.phase === "vorbereitung" ? "vorbereitung" : "laeuft"}">${PHASEN[s.phase]}</span></a>`).join("")}</div>`)
@@ -66,7 +66,7 @@ function neuesSpiel(){
 /* ---------- Ein Spiel leiten (?id=) ---------- */
 let lt = null, leitungHtml = "";
 async function leitungLaden(){
-  if(!isBM()){ stopTimer(); main().innerHTML = `<p class="empty">Das Spiel leiten nur Braumeister. Zum Mitspielen brauchst du den Code oder QR-Code.</p>`; return; }
+  if(!KB.darf("nasenspiel")){ stopTimer(); main().innerHTML = `<p class="empty">Das Spiel leiten nur Braumeister. Zum Mitspielen brauchst du den Code oder QR-Code.</p>`; return; }
   if(!lt){
     const {data, error} = await KB.sb.from("nase_spiele").select("id,titel,code").eq("id", spielId).maybeSingle();
     if(error || !data){ main().innerHTML = `<p class="empty">${error ? esc(fehlertext(error)) : "Dieses Nasenspiel gibt es nicht (mehr)."}</p><p class="empty"><a href="nasenspiel.html">Zur Übersicht</a></p>`; return; }

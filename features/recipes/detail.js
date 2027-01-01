@@ -93,10 +93,10 @@ function detailZeigen(){
   </article>
 
   ${isBM() ? `<div class="top-actions noprint rz-aktionen">
-      <button class="btn primary" id="sudAnlegen">Sud aus diesem Rezept anlegen</button>
-      <button class="btn" id="rzEdit">Bearbeiten</button><button class="btn" id="rzKlon">Kopie anlegen</button>
+      ${KB.darf("sude") ? `<button class="btn primary" id="sudAnlegen">Sud aus diesem Rezept anlegen</button>` : ""}
+      ${KB.darf("rezepte") ? `<button class="btn" id="rzEdit">Bearbeiten</button><button class="btn" id="rzKlon">Kopie anlegen</button>` : ""}
       <details class="mehr"><summary class="btn">Mehr …</summary><div class="mehr-menue">
-        <button class="btn ghost" id="rzPub">${R.oeffentlich ? "Nicht mehr öffentlich zeigen" : "Öffentlich zeigen"}</button>
+        ${KB.darf("rezepte") ? `<button class="btn ghost" id="rzPub">${R.oeffentlich ? "Nicht mehr öffentlich zeigen" : "Öffentlich zeigen"}</button>` : ""}
         <button class="btn ghost" id="rzExport">Export (MMuM-JSON)</button><button class="btn ghost" id="rzDruck">Drucken</button>
         ${isAdmin() ? `<button class="btn ghost danger" id="rzDel">Löschen</button>` : ""}</div></details>
     </div>` : `<div class="top-actions noprint"><button class="btn" id="rzDruck">Drucken</button></div>`}`;
@@ -116,11 +116,10 @@ function detailZeigen(){
   if($("#rzFoto")) $("#rzFoto").onclick = () => Bilder.zeigen(bp, 0);
   rMain().querySelectorAll(".sud-kk-fl [data-zeig]").forEach(b => b.onclick = () => Bilder.zeigen(bp, Math.max(0, bp.indexOf(b.dataset.zeig))));
   if(!isBM()) return;
-  $("#sudAnlegen").onclick = () => sudAusRezept(aktuell());
-  $("#rzEdit").onclick = () => rezeptEditInline(R);
-  $("#rzKlon").onclick = klonen;
+  if($("#sudAnlegen")) $("#sudAnlegen").onclick = () => sudAusRezept(aktuell());
+  if($("#rzEdit")){ $("#rzEdit").onclick = () => rezeptEditInline(R); $("#rzKlon").onclick = klonen; }
   $("#rzExport").onclick = () => { download(dateiname(R.name) + (geaendert ? `_${zf(sicht.ziel)}l` : "") + ".json", JSON.stringify(B.zuMMuM(aktuell()), null, 2)); toast("Exportiert"); };
-  $("#rzPub").onclick = async () => { const {error} = await sb.from("rezepte").update({oeffentlich: !R.oeffentlich}).eq("id", R.id); if(error){ toast(fehlertext(error)); return; } R.oeffentlich = !R.oeffentlich; toast(R.oeffentlich ? "Rezept ist jetzt öffentlich" : "Rezept ist jetzt intern"); detailZeigen(); };
+  if($("#rzPub")) $("#rzPub").onclick = async () => { const {error} = await sb.from("rezepte").update({oeffentlich: !R.oeffentlich}).eq("id", R.id); if(error){ toast(fehlertext(error)); return; } R.oeffentlich = !R.oeffentlich; toast(R.oeffentlich ? "Rezept ist jetzt öffentlich" : "Rezept ist jetzt intern"); detailZeigen(); };
   const del = $("#rzDel"); if(del) del.onclick = loeschen;
 }
 

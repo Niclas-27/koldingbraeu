@@ -8,6 +8,7 @@ Hier liegt nur, was alle Bereiche gemeinsam nutzen. Die Tabellen und Funktionen 
 
 - `core.sql` – Profile, Rollen, Hilfsfunktionen `private.rolle()`, `private.ist_braumeister()`, `private.ist_admin()`,
   Trigger für neue Konten und Rollenschutz.
+- `rechte.sql` – Rechte je Braumeister: Spalte `profile.rechte_aus`, `private.darf(recht)` und einschränkende Policies „Recht nötig: …“. Darf vor dem Veröffentlichen laufen.
 - `functions/einladen/` – Edge Function, mit der der Admin Braumeister per E-Mail einlädt.
 - `functions/galerie-hochladen/` – Edge Function, über die Gäste einer laufenden Verkostung bis zu neun Fotos in die Galerie laden (prüft Code, Schlüssel und Limit, nimmt nur JPEG).
 - `functions/galerie-loeschen/` – Edge Function, über die ein Gast sein zuletzt hochgeladenes Galerie-Foto wieder entfernt (gleiche Prüfung von Code und Schlüssel, löscht immer genau das jüngste eigene Foto).
@@ -27,7 +28,7 @@ allein ändert die laufende Function nicht.
 |-------|------|
 | Gast (nicht angemeldet) | Öffentliches lesen; per QR-Code an einer laufenden Verkostung teilnehmen |
 | Konto ohne Rolle | nichts (z. B. gesperrte Zugänge) |
-| `braumeister` | alles sehen, anlegen und bearbeiten; Bewertungen ausblenden |
+| `braumeister` | alles sehen, anlegen und bearbeiten; Bewertungen ausblenden. Der Admin kann Sude, Rezepte, Verkostungen (mit Bierkeller) und Nasenspiel je Person abschalten |
 | `admin` | zusätzlich löschen, Rollen vergeben, einladen, Bewertungen ändern und nachtragen, Bierstile ergänzen |
 
 Die Rechte stehen in der Datenbank (Row Level Security und geprüfte Funktionen), nicht nur in der Oberfläche.

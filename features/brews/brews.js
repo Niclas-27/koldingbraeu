@@ -73,7 +73,7 @@ function chrome(){
   const bm=isBM();
   const istDetail=new URLSearchParams(location.search).has("sud");
   $("#sudeActions").hidden=istDetail;
-  $("#newBtn").hidden=!bm||istDetail;
+  $("#newBtn").hidden=!KB.darf("sude")||istDetail;
   $("#exportBtn").hidden=!bm;
   $("#chartBox").hidden=!bm;
   $("#sort").querySelector('option[value="note"]').hidden=!bm;
@@ -236,13 +236,14 @@ function zeigeDetail(b){
       <section class="sec" id="sudGalerieSec" hidden><h3>Fotos vom Brautag</h3><div id="sudGalerie"></div></section>
       ${changed}
     </article>
-    ${bm?`<div class="top-actions noprint sud-aktionen">${b.status!=="dokumentiert"?`<button class="btn primary" id="wzFortBtn">Braugang-Assistent</button>`:`<button class="btn primary" id="editBtn">Bearbeiten</button>`}<button class="btn" id="dupBtn">Kopie anlegen</button><button class="btn" id="rzBtn">Als Rezept speichern</button><button class="btn" id="druckBtn" title="Brauprotokoll drucken oder als PDF sichern (A4, Vorder- und Rückseite)">Drucken</button>${isAdmin()?`<button class="btn danger" id="delBtn">Löschen</button>`:""}</div>`:""}`;
+    ${bm?`<div class="top-actions noprint sud-aktionen">${!KB.darf("sude")?"":b.status!=="dokumentiert"?`<button class="btn primary" id="wzFortBtn">Braugang-Assistent</button>`:`<button class="btn primary" id="editBtn">Bearbeiten</button>`}${KB.darf("sude")?`<button class="btn" id="dupBtn">Kopie anlegen</button>`:""}${KB.darf("rezepte")?`<button class="btn" id="rzBtn">Als Rezept speichern</button>`:""}<button class="btn" id="druckBtn" title="Brauprotokoll drucken oder als PDF sichern (A4, Vorder- und Rückseite)">Drucken</button>${isAdmin()?`<button class="btn danger" id="delBtn">Löschen</button>`:""}</div>`:""}`;
   $("#list").innerHTML=body;
   if(bm){
-    if(b.status!=="dokumentiert")$("#wzFortBtn").onclick=async()=>{wizard={sud:b,step:wizardStartSchritt(b),messungen:[],rezept:null,anlage:null,rezeptUmgerechnet:null};await wizardMessungenLaden();wizardAnzeigen();wizardRezeptLaden();};
+    if(!KB.darf("sude")){/* nur ansehen und drucken */}
+    else if(b.status!=="dokumentiert")$("#wzFortBtn").onclick=async()=>{wizard={sud:b,step:wizardStartSchritt(b),messungen:[],rezept:null,anlage:null,rezeptUmgerechnet:null};await wizardMessungenLaden();wizardAnzeigen();wizardRezeptLaden();};
     else $("#editBtn").onclick=()=>editInline(b);
-    $("#dupBtn").onclick=()=>openEditor(b,true);
-    $("#druckBtn").onclick=()=>sudProtokollDrucken({sud:b,rezept:detailDruck.rezept,messungen:detailDruck.messungen,zielMenge:detailDruck.rezept?.ausschlag});$("#rzBtn").onclick=()=>rezeptAusSud(b);if(isAdmin())$("#delBtn").onclick=()=>confirmDelete(b);
+    if($("#dupBtn"))$("#dupBtn").onclick=()=>openEditor(b,true);
+    $("#druckBtn").onclick=()=>sudProtokollDrucken({sud:b,rezept:detailDruck.rezept,messungen:detailDruck.messungen,zielMenge:detailDruck.rezept?.ausschlag});if($("#rzBtn"))$("#rzBtn").onclick=()=>rezeptAusSud(b);if(isAdmin())$("#delBtn").onclick=()=>confirmDelete(b);
   }
   const bp=[b.bild_foto,b.bild_kronkorken,b.bild_flasche||b.bild_etikett].filter(Boolean);
   if($("#sudFoto"))$("#sudFoto").onclick=()=>Bilder.zeigen(bp,0);
@@ -277,7 +278,7 @@ async function galerieLaden(sudId){
   const {data,error}=await sb.from("sud_bilder").select("id,pfad,bildunterschrift,aufgenommen,angelegt").eq("sud_id",sudId).order("angelegt");
   if(!aktuellerSud||aktuellerSud.id!==sudId)return;
   if(error){el.innerHTML=`<p class="err">${esc(fehlertext(error))}</p>`;return;}
-  galerieModul=Bilder.galerieModul({el,bucket:"bilder",zeilen:data||[],
+  galerieModul=Bilder.galerieModul({el,bucket:"bilder",zeilen:data||[],nurAnsehen:!KB.darf("sude"),
     basis:()=>`sude/${sudId}/galerie/foto`,
     einfuegen:async f=>{const {data:z,error:e}=await sb.from("sud_bilder").insert({sud_id:sudId,...f}).select("id,pfad,bildunterschrift,aufgenommen,angelegt").single();if(e)throw e;return z;},
     aendern:async(z,patch)=>(await sb.from("sud_bilder").update(patch).eq("id",z.id)).error,
@@ -343,7 +344,7 @@ function rowsHTML(kind,items){
 }
 let draft=null,editingId=null,bildBasis="",bearbeitenInline=false;
 function openEditor(src,asCopy){
-  if(!isBM())return;
+  if(!KB.darf("sude"))return;
   bearbeitenInline=false;
   const nextNr=Math.max(0,...state.brews.map(b=>+b.nr||0))+1;
   if(src&&src.ausRezept){draft=Object.assign({nr:nextNr,datum:todayIso(),oeffentlich:false},src.draft);editingId=null;}
@@ -367,7 +368,7 @@ function openEditor(src,asCopy){
    die Ansicht an Ort und Stelle (wie openEditor, aber ohne Sheet). Neuanlegen/Kopieren/Aus-Rezept
    bleiben beim Sheet, weil es dafür noch keine eigene Detailseite gibt. */
 function editInline(b){
-  if(!isBM())return;
+  if(!KB.darf("sude"))return;
   bearbeitenInline=true;
   draft=JSON.parse(JSON.stringify(b));editingId=b.id;
   ["malz","rasten","hopfen"].forEach(k=>{if(!Array.isArray(draft[k]))draft[k]=[];});
@@ -1209,7 +1210,7 @@ async function wizardRezeptLaden(){
 /* Neuen Braugang aus einem Rezept anlegen: Sud-Entwurf sofort in Supabase, dann den Assistenten öffnen –
    anders als die übrigen "Neuer Sud"-Wege (leer/Kopie), die weiterhin den normalen Editor (Sheet) benutzen. */
 async function openWizard(name,draftData){
-  if(!isBM())return;
+  if(!KB.darf("sude"))return;
   const nextNr=Math.max(0,...state.brews.map(b=>+b.nr||0))+1;
   const out=Object.assign({nr:nextNr,datum:todayIso(),oeffentlich:false,status:"entwurf"},draftData);
   out.malz=(out.malz||[]).filter(m=>m.sorte||m.gramm);out.hopfen=(out.hopfen||[]).map(hopfenNeu);out.rasten=(out.rasten||[]).filter(r=>r.temperatur!=null||r.zeit!=null);
@@ -1226,7 +1227,7 @@ let einstieg=true;
 function einstiegVerarbeiten(){
   if(!einstieg)return;einstieg=false;
   const p=new URLSearchParams(location.search);
-  if(p.get("ausRezept")&&isBM()){
+  if(p.get("ausRezept")&&KB.darf("sude")){
     history.replaceState(null,"",location.pathname);
     let x=null;try{x=JSON.parse(sessionStorage.getItem("kb_sud_aus_rezept")||"null");sessionStorage.removeItem("kb_sud_aus_rezept");}catch(_){}
     if(x&&x.rezept){openWizard(x.name,draftAusRezept(x.rezept,{...x.rezept,id:x.rezept_id,name:x.name},x.ziel,x.anlage));}
@@ -1266,7 +1267,7 @@ KB.seite = {
     const sudId=new URLSearchParams(location.search).get("sud");
     if(sudId){
       const b=state.brews.find(x=>x.id===sudId);
-      if(b&&isBM()&&b.status!=="dokumentiert"){
+      if(b&&KB.darf("sude")&&b.status!=="dokumentiert"){
         wizard={sud:b,step:wizardStartSchritt(b),messungen:[],rezept:null,anlage:null,rezeptUmgerechnet:null};
         await wizardMessungenLaden();wizardAnzeigen();wizardRezeptLaden();
       }
