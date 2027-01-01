@@ -1,5 +1,5 @@
 /* Koldingbräu – Bierkeller (bierkeller.html) */
-.keller-liste{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.keller-liste{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:12px;padding:0 12px}
 .keller-liste>:last-child{border-bottom:0}
 .kz{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .kz .kz-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}

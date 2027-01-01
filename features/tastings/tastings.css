@@ -43,7 +43,7 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 #notMe{padding:13px 8px;margin:-13px -8px}
 /* Proben (Gäste) */
 .proben{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.probe{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:12px 14px;cursor:pointer;min-height:64px}
+.probe{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--surface);border-radius:var(--radius);padding:12px 14px;cursor:pointer;min-height:64px}
 /* Hover nur auf Geräten mit Maus: auf dem Handy blieb der Rahmen an der zuletzt angetippten Stelle hängen (14.11.2026) */
 @media (hover:hover){.probe:hover{border-color:var(--muted)}}
 .probe:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
@@ -282,7 +282,7 @@ button.qr{border:0;cursor:pointer}
 @media (max-width:480px){.plist .pa small{display:none}}
 /* --- Ergebnisseiten, Liste der Verkostungen --- */
 .vk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.vk-tile{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;color:inherit;text-decoration:none;min-width:0}
+.vk-tile{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:var(--radius);padding:16px 18px;color:inherit;text-decoration:none;min-width:0}
 @media (hover:hover){.vk-tile:hover{border-color:var(--muted)}}
 .vk-tile .d{color:var(--muted);font-size:.82rem}
 .vk-tile .t{font-family:var(--font-display);font-size:1.3rem;font-weight:700;line-height:1.15}
@@ -318,7 +318,9 @@ button.qr{border:0;cursor:pointer}
 .pick.row{gap:12px;flex-wrap:nowrap}
 .pick.row .pt{flex:1;min-width:0}
 .pick.row>span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.vk-tile.mit-titel{padding:0;overflow:hidden}
+/* ohne Rand, sonst bliebe um das Titelbild ein schmaler Streifen Papier */
+.vk-tile.mit-titel{padding:0;border:0;overflow:hidden}
+@media (hover:hover){.vk-tile.mit-titel:hover{box-shadow:0 0 0 1px var(--muted),var(--karten-schatten)}}
 .vk-tile.mit-titel .vt-bild{display:block;width:100%;margin:0;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
 .vk-tile.mit-titel .vt-body{display:flex;flex-direction:column;gap:4px;padding:12px 18px 16px}
 .vk-tile .w .bb{align-self:center;width:28px;height:28px}
@@ -548,7 +550,7 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .eh-kanone{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
 /* Verwaltung: „Abschluss vorbereiten“ / „Zusammenfassungen“ */
-.zf-hinweis{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.zf-hinweis{border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--surface);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .zf-hinweis p{margin:0}
 .zf-bitte{font-family:var(--font-data);font-size:.85rem;user-select:all;overflow-wrap:anywhere}
 .zf-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}

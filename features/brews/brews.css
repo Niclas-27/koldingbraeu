@@ -12,7 +12,7 @@
 #zuletzt:empty{display:none}
 /* Steckbrief im Ton des Kronkorkens: brews.js setzt --zl-flaeche, --zl-rand und --zl-linie (kartenfarbe()), sonst Dunkle Würze */
 #zuletzt{container-type:inline-size}
-.zuletzt{display:block;padding:18px;border-radius:16px;border:1px solid var(--zl-rand,color-mix(in srgb,var(--amber) 34%,var(--line)));background:var(--zl-flaeche,var(--amber-soft));color:inherit;text-decoration:none}
+.zuletzt{display:block;padding:18px;border-radius:16px;border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--zl-flaeche,var(--amber-soft));color:inherit;text-decoration:none}
 .zuletzt:hover{border-color:var(--amber)}
 .zl-kopf{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .zl-text{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -41,7 +41,7 @@
 @media print{.zuletzt{background:none}}
 /* Kennzahlen: Karte mit Zeilen, am Handy vier nebeneinander */
 #filter .chip .zeichen{width:22px;height:22px;margin-left:-5px}
-.overview .stats{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.overview .stats{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:12px;background:var(--surface)}
 .overview .stat{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 16px 6px 12px}
 .overview .stat+.stat{border-top:1px solid var(--line)}
 .overview .stat .zeichen{width:32px;height:32px;flex:none}
@@ -59,7 +59,7 @@
   .overview .stat span{font-size:.78rem;color:var(--muted)}
   .overview .stat b{margin:0;font-size:1.1rem}
 }
-.chart{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 14px 10px;min-width:0}
+.chart{border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:12px;background:var(--surface);padding:14px 14px 10px;min-width:0}
 .chart-head h2{font-size:1rem;font-weight:700}
 .chart svg{width:100%;max-width:560px;height:auto;display:block;margin:8px auto 0}
 .chart text{font-family:var(--font-data);font-size:11px;fill:var(--muted)}
@@ -73,7 +73,7 @@
 .year-head{display:flex;align-items:baseline;gap:12px;padding-bottom:8px}
 .year-head h2{font-size:1.7rem;font-weight:800;font-stretch:80%;line-height:1.1}
 .year-head span{color:var(--muted);font-size:.9rem}
-.year-liste{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.year-liste{border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:12px;background:var(--surface);overflow:hidden}
 .brew{display:grid;grid-template-columns:56px 62px minmax(0,1fr) auto;grid-template-areas:"bild datum titel werte" "bild datum meta werte";column-gap:14px;row-gap:3px;align-items:center;padding:12px 16px;text-decoration:none;color:inherit}
 .brew.mit-note{grid-template-columns:56px 62px minmax(0,1fr) auto 52px;grid-template-areas:"bild datum titel werte note" "bild datum meta werte note"}
 .brew+.brew{border-top:1px solid var(--line)}
@@ -136,7 +136,7 @@
 .hops small{color:var(--muted);font-weight:400}
 /* Neuer Sud: Auswahl */
 .wahl{display:grid;gap:12px}
-.wahl-k{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:16px;cursor:default}
+.wahl-k{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--surface);border-radius:var(--radius);padding:16px;cursor:default}
 button.wahl-k{cursor:pointer}
 button.wahl-k:hover{border-color:var(--muted)}
 .wahl-k b{font-family:var(--font-display);font-size:1.15rem}
@@ -152,7 +152,7 @@ button.wahl-k:hover{border-color:var(--muted)}
 .sud-etikett{padding:0;border:0;background:transparent;cursor:zoom-in;border-radius:10px}
 
 /* Sud-Seite (index.html?sud=<id>, eigene Seite statt Seitenblatt – wie bei den Rezepten) */
-.sud-blatt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:22px;max-width:760px;width:100%;margin:0 auto}
+.sud-blatt{background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:var(--radius);padding:22px clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:22px;max-width:760px;width:100%;margin:0 auto}
 .sud-kopf{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .sud-kopf h2{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;font-stretch:80%;color:var(--amber-text);text-transform:uppercase;letter-spacing:.01em;line-height:1}
 .sud-kopf .tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:4px}
