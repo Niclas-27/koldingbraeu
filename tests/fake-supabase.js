@@ -136,7 +136,12 @@ window.supabase={createClient(){return {
  from:q,
  rpc(n,a){log.push(["rpc",n,a]);return Promise.resolve(rpcs[n](a||{}));},
  auth:{getSession:()=>Promise.resolve({data:{session:rolle==="anon"?null:{user:{id:uid,email:"n@x.de"}}}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};},signInWithPassword:()=>Promise.resolve({error:null}),signOut:()=>{window.__abgemeldet=true;return Promise.resolve({});},updateUser(u){window.__passwort=u.password;return Promise.resolve({error:null});}},
- functions:{invoke(n,o){log.push(["fn",n]);window.__invoke=n;if(n==="galerie-ansehen"){const b=o.body,V9="00000000-0000-4000-8000-000000000009";const nein={data:null,error:{context:{json:async()=>({fehler:"Nur für Teilnehmer dieser Verkostung."})}}};
+ functions:{invoke(n,o){log.push(["fn",n]);window.__invoke=n;
+  if(n==="bier-lesen"){(window.__bierLesen=window.__bierLesen||[]).push(o.body);const t=o.body.text||"";
+   if(o.body.ton)return Promise.resolve({data:{text:"Augustiner Hell"},error:null});
+   if(t.includes("untappd"))return Promise.resolve({data:null,error:{context:{json:async()=>({fehler:"Untappd erlaubt das automatische Auslesen nicht."})}}});
+   return Promise.resolve({data:t.includes("Augustiner")?{bier:{name:"Augustiner Hell",brauerei:"Augustiner",stil:"Helles",alkohol:null},quelle:""}:{bier:{name:"Jever Pilsener",brauerei:"Friesisches Brauhaus",stil:"Pils",alkohol:4.9},quelle:t.startsWith("http")?t:""},error:null});}
+  if(n==="galerie-ansehen"){const b=o.body,V9="00000000-0000-4000-8000-000000000009";const nein={data:null,error:{context:{json:async()=>({fehler:"Nur für Teilnehmer dieser Verkostung."})}}};
    if(b.code){const t=db.teilnehmer.find(x=>x.token&&x.token===b.token);if(!t)return Promise.resolve(nein);window.__ggAnfragen=(window.__ggAnfragen||0)+1;
      return Promise.resolve({data:{code:b.code,token:t.token,name:t.name,fotos:db.verkostung_bilder.filter(g=>g.verkostung_id==="v1").map(g=>({gross:"https://x.supabase.co/storage/v1/object/public/sig/"+g.pfad,klein:"https://x.supabase.co/storage/v1/object/public/sig/"+g.pfad,von:(db.teilnehmer.find(x=>x.id===g.teilnehmer_id)||{}).name||null,mein:g.teilnehmer_id===t.id}))},error:null});}
    if(b.verkostung_id==="v9"&&(b.tokens||[]).includes(V9))return Promise.resolve({data:{code:"pils9code",token:V9,name:"Jan",fotos:[{gross:"https://x.supabase.co/storage/v1/object/public/sig/a.jpg",klein:"https://x.supabase.co/storage/v1/object/public/sig/a_t.jpg",von:"Niels",mein:false},{gross:"https://x.supabase.co/storage/v1/object/public/sig/b.jpg",klein:"https://x.supabase.co/storage/v1/object/public/sig/b_t.jpg",von:"Jan",mein:true}]},error:null});
