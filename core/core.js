@@ -88,6 +88,7 @@ const AKTION_ZEICHEN={
   kopie:"M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9",
   rezept:"M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5zM5 17.5A2.5 2.5 0 0 1 7.5 15H19M9 8.5h6M9 11.5h4",
   drucken:"M7 9V4h10v5M7 16.5H4.5V9h15v7.5H17M7 14h10v6H7z",
+  liste:"M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01",
   text:"M4.5 5.5h15V16H11l-4 3.5V16H4.5zM8 9.2h8M8 12.3h5",
   oeffnen:"M5.5 10.5h13v9.5h-13zM8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2M12 14v2.5",
   auge:"M3 12c2.5-4.3 5.5-6.5 9-6.5s6.5 2.2 9 6.5c-2.5 4.3-5.5 6.5-9 6.5S5.5 16.3 3 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
@@ -109,7 +110,7 @@ function aktionenMenue(knopf){
   const liste=(ps,cls)=>ps.length?`<ul class="vw-liste${cls}">${ps.map(p=>`<li><button type="button" id="${p.id}">${aktionZeichen(p.zeichen)}<span class="name">${esc(p.titel)}${p.zusatz?`<small>${esc(p.zusatz)}</small>`:""}</span></button></li>`).join("")}</ul>`:"";
   d.className="akt-menue";d.setAttribute("aria-label",`Aktionen: ${titel}`);
   d.style.setProperty("--oben",`${Math.round(r.bottom+8)}px`);d.style.setProperty("--rechts",`${Math.round(document.documentElement.clientWidth-r.right)}px`);
-  d.innerHTML=`<div class="akt-innen"><h3>${esc(titel)}</h3>${liste(menue.filter(p=>!p.gefahr),"")}${liste(menue.filter(p=>p.gefahr)," gefahr")}<button type="button" class="btn akt-zu">Abbrechen</button></div>`;
+  d.innerHTML=`<div class="akt-innen"><h3 tabindex="-1">${esc(titel)}</h3>${liste(menue.filter(p=>!p.gefahr),"")}${liste(menue.filter(p=>p.gefahr)," gefahr")}<button type="button" class="btn akt-zu">Abbrechen</button></div>`;
   const vorher=document.body.style.overflow;
   d.onclose=()=>{d.remove();document.body.style.overflow=vorher;};
   d.onclick=e=>{
@@ -120,6 +121,7 @@ function aktionenMenue(knopf){
     if(p)p.tun();
   };
   document.body.append(d);document.body.style.overflow="hidden";d.showModal();
+  d.querySelector("h3").focus();   // sonst umrandet iOS gleich den ersten Punkt, als wäre er gewählt
 }
 document.addEventListener("click",e=>{
   const k=e.target.closest("[data-akt]");if(!k||!aktionen)return;
