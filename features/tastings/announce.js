@@ -28,4 +28,5 @@ async function ankuendigungLaden(){
       <button class="btn" type="submit">Mitmachen</button>
     </form>`;
   $("#ankCode").onsubmit = e => { e.preventDefault(); const c = $("#ank_c").value.trim().toLowerCase().replace(/.*[?&]v=/, "").replace(/[^a-z0-9-]/g, ""); if(c) location.href = "verkostung.html?v="+encodeURIComponent(c); };
+  if(location.hash === "#ankCode") $("#ankCode").scrollIntoView({block: "center"});   // von „Mit Code mitmachen“ auf der Übersicht
 }
