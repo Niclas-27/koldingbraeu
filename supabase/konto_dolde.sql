@@ -4,6 +4,8 @@
 -- WANN: darf VOR dem Veröffentlichen laufen. Neu sind eine Spalte (leer = wie bisher über den Namen gefunden) und drei
 -- Funktionen. vk_dolde_suchen und vk_dolde_setzen ändern sich erst, wenn jemand eine Dolde mit dem Konto verbunden hat.
 --
+-- GELAUFEN: 01.01.2027, Migration „konto_dolde“.
+--
 -- Gäste finden ihre Dolde weiter über den Namen. Eine Dolde, die zu einem Konto gehört, bekommt dagegen nur noch, wer
 -- angemeldet ist oder den Schlüssel auf dem Handy hat. So kann ein zweiter Niels sie nicht erwischen.
 
