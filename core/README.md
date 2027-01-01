@@ -4,7 +4,8 @@ Wird von jeder Seite geladen, vor dem Code des jeweiligen Bereichs.
 
 | Datei | Inhalt |
 |-------|--------|
-| `core.js`  | Supabase-Client, Anmeldung, Passwort vergessen/festlegen, Mein Konto, Verwaltung (Einladen, Rollen), Menü, Seitenblatt, Hilfsfunktionen. Stellt alles unter `window.KB` bereit. |
+| `core.js`  | Supabase-Client, Anmeldung, Passwort vergessen/festlegen, Mein Konto, Rechte (`KB.darf`), Menü, Seitenblatt, Hilfsfunktionen. Stellt alles unter `window.KB` bereit. |
+| `verwaltung.js` | Verwaltung für Admins (Rollen, Rechte je Person, Einladen, Bierstile). `openAdmin()` lädt sie erst beim Öffnen nach. |
 | `base.css` | Farben (hell/dunkel), Schriften, Kopf, Menü, Knöpfe, Formulare, Seitenblatt, Ranglisten, aufklappbare Details, Fußzeile, Textseiten, Logo-Animation |
 
 ## Logo-Animation
@@ -39,6 +40,16 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 - `details.mehr` – „Mehr …“-Menü für seltene Aktionen (zuerst im Rezept-Detail).
 - Fußzeile auf allen Seiten: „Koldingbräu · JFNLNF · Eimsbüttel · Sereetz“. Abschnittsüberschriften überall
   in `--amber`.
+
+## Verwaltung und Rechte (seit 01.01.2027)
+
+- Aufbau: kurze Übersicht im Seitenblatt, jede Zeile öffnet eine Unterseite mit Zurück-Knopf.
+  Neue Einstellungen gehören auf eine Unterseite, nicht auf die Übersicht.
+- Rollen: Admin, Braumeister, Gesperrt. Je Braumeister lassen sich einzelne Rechte abschalten (`RECHTE` in `core.js`,
+  gespeichert in `profile.rechte_aus`). Ansehen dürfen Braumeister immer alles.
+- In der Oberfläche: `KB.isBM()` fürs Ansehen, `KB.darf("sude")` für Knöpfe, die etwas ändern.
+- Ein neues Recht braucht drei Stellen: `RECHTE` in `core.js`, die erlaubten Werte und Policies in `supabase/rechte.sql`
+  (als neue Migration) und `KB.darf(…)` im Bereich.
 
 ## Bilder zuschneiden (seit 07.11.2026, `lib/bilder.js`)
 

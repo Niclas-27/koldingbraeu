@@ -99,7 +99,7 @@ async function ergebnisLaden(){
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort, proben.length+" Biere", v.blind?"blind verkostet":""].filter(Boolean).join(" · "))}</p>
       ${runde?`<button type="button" class="dolden-tisch" id="rundeBtn" aria-label="Die Runde: ${runde.length} Leute. Alle mit Namen ansehen">${gruppeHtml(runde)}</button>`:""}
       ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div>
-      <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${isBM()?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
+      <div class="top-actions">${proben.filter(p => p.platz).length > 1?`<button type="button" class="btn" id="ehrungStart">Siegerehrung ansehen</button>`:""}${KB.darf("verkostungen")?`<a class="btn" href="verkostung.html?id=${esc(v.id)}">Verwalten</a>`:""}</div></div>
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
     ${proben.length?`<section class="sec"><h3>Rangliste</h3><p class="hint">Tippe auf ein Bier: Dahinter stecken Einzelnoten, Kommentare und Geschmacksprofil.</p>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg mit-auf" id="rangliste">${proben.map(p => {
       const offen = kurz(p) || p.kommentare.length || Object.keys(p.merkmale).length || Object.keys(p.geruch).length || Object.keys(p.fehler).length || p.noten.length || p.bild_kronkorken || p.bild_flasche;

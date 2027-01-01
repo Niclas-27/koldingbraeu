@@ -1,5 +1,5 @@
 /* Koldingbräu – Test-Attrappe für supabase-js: Daten liegen im Speicher, nichts geht ins Netz.
-   Rolle über localStorage "test_rolle": anon | bm | admin. Wird von tests/run_tests.py statt vendor/supabase.js ausgeliefert. */
+   Rolle über localStorage "test_rolle": anon | bm | admin, abgeschaltete Rechte über "test_rechte_aus" (JSON-Liste). Wird von tests/run_tests.py statt vendor/supabase.js ausgeliefert. */
 // Test-Attrappe für supabase-js: Daten im Speicher, Rolle über localStorage "test_rolle" (anon|bm|admin)
 (function(){
 const rolle = localStorage.getItem("test_rolle") || "anon";
@@ -8,7 +8,8 @@ const log = window.__calls = [];
 const stile=[{id:1,name:"Pils",reihenfolge:10},{id:2,name:"Helles",reihenfolge:20},{id:15,name:"IPA",reihenfolge:150}];
 const biere=[{id:"b1",name:"Kolding Kölsch",brauerei:"Koldingbräu",eigen:true,alkohol:4.9,stil_id:1,sud_id:null,notiz:null,bild_kronkorken:"biere/b1/kronkorken-a.jpg",bild_flasche:null},{id:"b2",name:"Augustiner Hell",brauerei:"Augustiner",eigen:false,alkohol:5.2,stil_id:2,sud_id:null,notiz:null},{id:"b3",name:"Hazy Hops",brauerei:"Kehrwieder",eigen:false,alkohol:6.5,stil_id:15},{id:"b4",name:"Kolding Porter",brauerei:"Koldingbräu",eigen:true,alkohol:5.8,stil_id:2,sud_id:null,notiz:null},{id:"b5",name:"Tegernseer Hell",brauerei:"Tegernseer",eigen:false,alkohol:4.8,stil_id:2,sud_id:null,notiz:null}];
 const db={
- profile:[{id:uid,name:"Niels",email:"n@x.de",rolle:rolle==="admin"?"admin":"braumeister"}],
+ profile:[{id:uid,name:"Niels",email:"n@x.de",rolle:rolle==="admin"?"admin":"braumeister",rechte_aus:JSON.parse(localStorage.getItem("test_rechte_aus")||"[]")},
+  {id:"u2",name:"Carsten Testmann",email:"carsten@x.de",rolle:"braumeister",rechte_aus:[]},{id:"u3",name:"Jan",email:"jan@x.de",rolle:null,rechte_aus:[]}],
  sude:[{id:"s1",status:"dokumentiert",nr:1,datum:"2024-03-01",stil:"Kölsch",ausschlag:20,stammwuerze:11.5,malz:[{sorte:"Pils",gramm:4000}],hopfen:[],maischplan:[],oeffentlich:true,bewertung:8.6},{id:"s2",status:"dokumentiert",nr:2,datum:"2025-05-01",stil:"IPA",malz:[],hopfen:[],maischplan:[],oeffentlich:false,bewertung:9.4}],
  bierstile:stile,
  verkostungen:[{id:"v1",titel:"Herbstrunde",datum:"2026-10-17",ort:"Hamburg",blind:false,status:"laeuft",code:"abc234defg",proben:[{count:3}],teilnehmer:[{count:2}]}],

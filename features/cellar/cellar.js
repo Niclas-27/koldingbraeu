@@ -9,8 +9,9 @@ const {$, esc, isBM, isAdmin, toast, fehlertext, bestaetigen, fmtDateLong} = KB;
 let biere = null;
 
 function zeigen(){
-  $("#kellerAktionen").innerHTML = `<button class="btn primary neu-knopf" id="neuBier">+ Bier</button>`;
-  $("#neuBier").onclick = () => BierForm.oeffnen(null, {gespeichert: neuLaden});
+  const darf = KB.darf("verkostungen");
+  $("#kellerAktionen").innerHTML = darf ? `<button class="btn primary neu-knopf" id="neuBier">+ Bier</button>` : "";
+  if(darf) $("#neuBier").onclick = () => BierForm.oeffnen(null, {gespeichert: neuLaden});
   $("#keller").innerHTML = `<div class="bf-leiste" id="kFilter"></div><p class="keller-zahl" id="kZahl"></p><div class="keller-liste" id="kListe"></div>`;
   BierForm.filter($("#kFilter"), biere, gef => {
     $("#kZahl").textContent = gef.length === biere.length ? `${biere.length} Biere` : `${gef.length} von ${biere.length} Bieren`;
@@ -18,7 +19,7 @@ function zeigen(){
       <span class="kz-t"><b>${b.verkostungen ? `<a href="liga.html?bier=${esc(b.id)}">${esc(b.name)}</a>` : esc(b.name)}</b>
         <small>${esc(BierForm.zeile(b) || "–")}</small>
         <small>${b.verkostungen ? `${b.verkostungen}× verkostet · zuletzt ${esc(fmtDateLong(b.letzte))}` : "noch nie verkostet"}</small></span>
-      <span class="kz-a"><button class="btn ghost" data-ed="${esc(b.id)}">Bearbeiten</button>${isAdmin() && !b.verkostungen ? `<button class="btn ghost danger" data-del="${esc(b.id)}">Löschen</button>` : ""}</span></div>`).join("")
+      <span class="kz-a">${darf ? `<button class="btn ghost" data-ed="${esc(b.id)}">Bearbeiten</button>` : ""}${isAdmin() && !b.verkostungen ? `<button class="btn ghost danger" data-del="${esc(b.id)}">Löschen</button>` : ""}</span></div>`).join("")
       : `<p class="empty">Kein Bier passt zu Suche und Filter.</p>`;
     $("#kListe").querySelectorAll("[data-ed]").forEach(btn => btn.onclick = () => BierForm.oeffnen(biere.find(b => b.id === btn.dataset.ed), {gespeichert: neuLaden}));
     $("#kListe").querySelectorAll("[data-del]").forEach(btn => btn.onclick = () => loeschen(biere.find(b => b.id === btn.dataset.del)));

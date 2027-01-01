@@ -10,12 +10,21 @@ const CONFIG = {
   key: "sb_publishable_bi4uUX0fOozKCCZPzSbwAA_kPhMe6CX", // öffentlicher Schlüssel, darf im Quelltext stehen
 };
 const ROLLEN = {admin:"Admin", braumeister:"Braumeister"};
+/* Was der Admin einem Braumeister einzeln abschalten kann (profile.rechte_aus). Ansehen dürfen Braumeister immer alles.
+   Durchgesetzt wird es in der Datenbank: supabase/rechte.sql, private.darf(). Neues Recht: hier, dort und in der README. */
+const RECHTE = {
+  sude: {titel:"Sude anlegen und ändern", kurz:"Sude", zusatz:"Auch Braugang-Assistent, Messungen und Fotos vom Brautag"},
+  rezepte: {titel:"Rezepte anlegen und ändern", kurz:"Rezepte", zusatz:"Auch importieren"},
+  verkostungen: {titel:"Verkostungen leiten", kurz:"Verkostungen", zusatz:"Anlegen, QR-Code, Aufdecken und Biere im Bierkeller"},
+  nasenspiel: {titel:"Nasenspiel leiten", kurz:"Nasenspiel", zusatz:""},
+};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const state = { session: null, profile: null, people: [] };
 const isBM = () => !!state.profile && (state.profile.rolle === "admin" || state.profile.rolle === "braumeister");
 const isAdmin = () => !!state.profile && state.profile.rolle === "admin";
+const darf = recht => isAdmin() || (isBM() && !(state.profile.rechte_aus || []).includes(recht));
 const siteUrl = () => location.origin + location.pathname.replace(/[^/]*$/, "");
 
 // Art des Links, mit dem die Seite geöffnet wurde (Einladung, Passwort vergessen) – vor dem Start des Clients merken
@@ -150,9 +159,7 @@ async function avatarSetzen(p){
     const g=Dolden.gemerkt();let profil=g&&rufname(g.name)===ruf?g.profil:null;
     if(!profil&&p.rolle){
       const {data}=await sb.from("dolden").select("name, profil, geaendert").order("geaendert",{ascending:false});
-      const meine=(data||[]).filter(d=>rufname(d.name)===ruf),ganz=p.name.trim().toLowerCase();
-      const treffer=meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0];
-      if(treffer)profil=treffer.profil;
+      profil=doldeFinden(data,p.name);
     }
     if(!state.profile||state.profile.id!==p.id)return; // inzwischen abgemeldet
     kontoDolde={id:p.id,svg:Dolden.dolde({...(profil||Dolden.ausName(ruf)),krug:false})};
@@ -160,11 +167,17 @@ async function avatarSetzen(p){
   }catch(_){if(state.profile&&state.profile.id===p.id)avatarZeichnen(esc(accInitials(p)),false);}
 }
 
+/* Passende Dolde zu einem Kontonamen aus der Tabelle dolden (neueste zuerst): ganzer Name vor Rufname */
+function doldeFinden(daten,name){
+  const ruf=rufname(name),ganz=String(name||"").trim().toLowerCase(),meine=(daten||[]).filter(d=>rufname(d.name)===ruf);
+  return (meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0])?.profil||null;
+}
+
 /* --- Kopfzeile je nach Rolle --- */
 function renderChrome(){
   const inn=!!state.session, bm=isBM(), adm=isAdmin();
   $("#adminBtn").hidden=!adm;
-  document.querySelectorAll(".menu .nur-bm,.acc-bereiche .nur-bm").forEach(a=>a.hidden=!bm); // z. B. Bierkeller
+  document.querySelectorAll(".menu .nur-bm,.acc-bereiche .nur-bm").forEach(a=>a.hidden=!bm||(a.dataset.seite==="nasenspiel"&&!darf("nasenspiel"))); // z. B. Bierkeller
   const label=$("#accToggleLabel"),av=$("#accToggleAvatar"),toggle=$("#accountToggle");
   if(inn&&state.profile){
     const vorname=String(state.profile.name||"").trim().split(/\s+/)[0];
@@ -342,61 +355,27 @@ function openAccount(){
   };
 }
 
-/* --- Verwaltung (nur Admin) – bleibt ein eigenes, größeres Seitenblatt --- */
+/* --- Verwaltung (nur Admin): eigene Datei core/verwaltung.js, lädt erst beim Öffnen --- */
+let verwaltungLib=null;
 async function openAdmin(){
   if(!isAdmin())return;
-  await loadPeople();
-  const me=state.profile.id;
-  const opts=r=>`<option value="admin"${r==="admin"?" selected":""}>Admin</option><option value="braumeister"${r==="braumeister"?" selected":""}>Braumeister</option><option value=""${!r?" selected":""}>Kein Zugriff</option>`;
-  const people=state.people.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","de")).map(p=>`<div class="person">
-      <div class="pn"><b>${esc(p.name||"–")}${p.id===me?" (du)":""}</b><span>${esc(p.email||"")}</span></div>
-      <select data-id="${esc(p.id)}" aria-label="Rolle von ${esc(p.name||p.email||"")}"${p.id===me?" disabled title=\"Deine eigene Rolle kannst du nicht ändern\"":""}>${opts(p.rolle)}</select>
-    </div>`).join("");
-  sheet("Verwaltung",`
-    <section class="sec"><h3>Braumeister einladen</h3>
-      <form id="invForm" class="stack" novalidate>
-        <label class="f" for="inv_name">Name<input id="inv_name" autocomplete="off"></label>
-        <label class="f" for="inv_email">E-Mail<input id="inv_email" type="email" autocomplete="off"></label>
-        <p class="hint">Die Person bekommt eine E-Mail mit einem Link, legt ihr Passwort fest und ist dann Braumeister.</p>
-        <span class="err" id="invErr"></span><span class="ok" id="invOk"></span>
-        <button class="btn primary" id="doInv" type="submit" style="align-self:flex-start">Einladung schicken</button>
-      </form>
-    </section>
-    <section class="sec"><h3>Zugänge und Rollen</h3><div class="people" id="people">${people}</div>
-      <p class="hint" style="margin-top:10px">„Kein Zugriff“ sperrt einen Zugang, ohne ihn zu löschen. Löschen von Einträgen kann nur der Admin.</p>
-    </section>`,
-    `<span class="spacer"></span><button class="btn" id="closeAdmin">Schließen</button>`);
-  $("#closeAdmin").onclick=closeSheet;
-  $("#people").querySelectorAll("select[data-id]").forEach(sel=>sel.onchange=async()=>{
-    const id=sel.dataset.id,rolle=sel.value||null;sel.disabled=true;
-    const {error}=await sb.from("profile").update({rolle}).eq("id",id);
-    sel.disabled=false;
-    if(error){toast(fehlertext(error));await loadPeople();openAdmin();return;}
-    const p=state.people.find(x=>x.id===id);if(p)p.rolle=rolle;toast("Rolle gespeichert");
-  });
-  $("#invForm").onsubmit=async e=>{e.preventDefault();
-    const name=$("#inv_name").value.trim(),email=$("#inv_email").value.trim();
-    $("#invErr").textContent="";$("#invOk").textContent="";
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("#invErr").textContent="Bitte eine gültige E-Mail-Adresse eingeben.";return;}
-    $("#doInv").disabled=true;
-    const {data,error}=await sb.functions.invoke("einladen",{body:{email,name,redirectTo:siteUrl()}});
-    $("#doInv").disabled=false;
-    if(error){let msg="Die Einladung hat nicht geklappt.";try{const j=await error.context.json();if(j&&j.fehler)msg=j.fehler;}catch(_){}$("#invErr").textContent=msg;return;}
-    if(data&&data.ok){$("#invOk").textContent=`Einladung an ${email} ist unterwegs.`;$("#inv_name").value="";$("#inv_email").value="";await loadPeople();}
-  };
+  try{
+    await (verwaltungLib=verwaltungLib||new Promise((ok,fehler)=>{const s=document.createElement("script");s.src="core/verwaltung.js"+VERSION;s.onload=ok;s.onerror=()=>{s.remove();verwaltungLib=null;fehler(new Error("network"));};document.head.append(s);}));
+    await KB.verwaltung.oeffnen();
+  }catch(e){toast(fehlertext(e));}
 }
 
 /* --- Daten laden --- */
 async function loadProfile(){
   state.profile=null;
   if(!state.session)return;
-  const {data}=await sb.from("profile").select("id,name,email,rolle").eq("id",state.session.user.id).maybeSingle();
+  const {data}=await sb.from("profile").select("*").eq("id",state.session.user.id).maybeSingle();
   state.profile=data||{id:state.session.user.id,name:"",email:state.session.user.email,rolle:null};
 }
 async function loadPeople(){
   state.people=[];
   if(!isBM())return;
-  const {data}=await sb.from("profile").select("id,name,email,rolle");
+  const {data}=await sb.from("profile").select("*"); // * statt Spalten: rechte_aus gibt es erst nach supabase/rechte.sql
   state.people=data||[];
 }
 let refreshing=null;
@@ -453,10 +432,10 @@ async function boot(){
 }
 
 const KB = window.KB = {
-  CONFIG, ROLLEN, $, esc, state, isBM, isAdmin, siteUrl, sb: null, seite: null,
+  CONFIG, ROLLEN, RECHTE, $, esc, state, isBM, isAdmin, darf, siteUrl, sb: null, seite: null,
   fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
-  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople,
+  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden,
 };
 document.addEventListener("DOMContentLoaded", boot);
 
