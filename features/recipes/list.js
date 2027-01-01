@@ -35,7 +35,7 @@ function karten(gebraut){
     : !liste.length ? `<p class="empty">Kein Rezept passt zu dieser Suche.</p>`
     : liste.map(r => { const k = B.kennwerte(r); const n = gebraut.get(r.id) || 0; return `<a class="rz-card" href="rezepte.html?id=${esc(r.id)}">
         ${rezeptBild(r, k)}
-        <span class="st">${esc(r.stil || "Ohne Stil")}</span>
+        <span class="st mit-zeichen">${Symbole.zeichen(Symbole.glasFuer(r.stil || r.name), {klein: true})}${esc(r.stil || "Ohne Stil")}</span>
         <b class="nm">${esc(r.name)}</b>
         <span class="mini num">${esc([zf(r.stammwuerze ?? k.stammwuerze) + " °P", zf(r.bittere ?? k.bittere, 0) + " IBU", zf(r.farbe ?? k.farbe, 0) + " EBC", zf(r.alkohol ?? k.alkohol) + " %"].join(" · "))}</span>
         <span class="ft">${esc([r.autor, r.ausschlag ? zf(r.ausschlag) + " l" : ""].filter(Boolean).join(" · "))}${n ? ` · <b>${n}× gebraut</b>` : ""}${isBM() && !r.oeffentlich ? ` <span class="lock">intern</span>` : ""}</span>

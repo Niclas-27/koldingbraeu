@@ -16,7 +16,6 @@
 
 | Datei | Inhalt |
 |-------|--------|
-| `zeichen.js` | Gezeichnete Symbole der Kennzahlen (Kessel, Malz, Flasche, Hopfen, Kronkorken) |
 | `brews.js` | Kennzahlen, Notenverlauf, Liste nach Jahrgang, Suche/Filter, Details, Editor, CSV-Export, Braugang-Assistent mit Brauprotokoll zum Drucken |
 | `brews.css` | Gestaltung nur dieses Bereichs |
 | `schema.sql` | Tabelle `sude` mit Rechten (Stand); `rezept_id` kommt aus `features/recipes/schema.sql` |
@@ -53,6 +52,8 @@ Kennzahlen und Bewertungsverlauf, rechts Suche und Liste. Am Handy untereinander
 
 - **Bild in der Liste:** immer ein Kronkorken (`sudBild()`): das hochgeladene Kronkorken-Bild, sonst gezeichnet in der
   Korkenfarbe (sonst Bierfarbe) mit dem Kürzel des Biers. Flasche und Foto stehen nur auf der Sud-Seite.
+- **Karte „Zuletzt gebraut“:** dasselbe Bild groß, also das Kronkorken-Logo, nie ein Glas.
+- **Symbole:** Kennzahlen, Stilfilter (Glas passend zum Stil) und die Abschnitte der Sud-Seite (`secZ()`) nutzen `lib/symbole.js`.
 - **Zeile:** Datum, Name, Korkenfarbe, Nr., Malz, Hopfen, Hefe, Stammwürze, Flaschen (sonst Alter) und für Braumeister die
   Note, auch am Handy ungekürzt. Das Jahr steht nur als Überschrift; nur bei „Beste Note zuerst“ steht es in der Zeile.
 

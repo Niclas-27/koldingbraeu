@@ -80,13 +80,15 @@ function chrome(){
   $("#q").placeholder=bm?"Suchen: Malz, Hopfen, Hefe, Notiz …":"Suchen: Malz, Hopfen, Hefe …";
 }
 
+/* Abschnitt der Sud-Seite mit Symbol vor der Überschrift */
+const secZ=(zeichen,h,inner)=>sec(h,inner).replace("<h3>",`<h3 class="mit-zeichen">${Symbole.zeichen(zeichen,{klein:true})}`);
 /* --- Übersicht --- */
 function renderStats(){
   const b=state.brews;const years=[...new Set(b.map(x=>x.datum?.slice(0,4)).filter(Boolean))].sort();
   const malz=b.reduce((a,x)=>a+malzSum(x),0);
   const fl=b.reduce((a,x)=>a+(+x.flaschen||0),0);
   $("#subtitle").textContent=years.length?`Das Braubuch · ${years[0]}–${years[years.length-1]}`:"Das Braubuch";
-  const zahl=(zeichen,wert,wort,rest="")=>`<div class="stat">${SudZeichen[zeichen]()}<span>${wort}<i>${rest}</i></span><b class="num">${wert}</b></div>`;
+  const zahl=(zeichen,wert,wort,rest="")=>`<div class="stat">${Symbole.zeichen(zeichen)}<span>${wort}<i>${rest}</i></span><b class="num">${wert}</b></div>`;
   let last;
   if(isBM()){const gv=b.map(x=>x.bewertung).filter(v=>v!=null).map(Number);const avg=gv.length?gv.reduce((a,v)=>a+v,0)/gv.length:null;
     last=zahl("kronkorken",avg==null?"–":esc(Bz.fmtZahl(avg,1)),"Ø Note");}
@@ -122,7 +124,7 @@ function renderChart(){
 function renderChips(){
   const styles=[...new Set(state.brews.map(b=>b.stil).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
   if(state.style&&!styles.includes(state.style))state.style="";
-  $("#chips").innerHTML=[`<button class="chip" data-s="" aria-pressed="${state.style===""}">Alle</button>`].concat(styles.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${state.style===s}">${esc(s)}</button>`)).join("");
+  $("#chips").innerHTML=[`<button class="chip" data-s="" aria-pressed="${state.style===""}">Alle</button>`].concat(styles.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${state.style===s}">${Symbole.zeichen(Symbole.glasFuer(s),{klein:true})}${esc(s)}</button>`)).join("");
   $("#chips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{state.style=c.dataset.s;renderChips();renderList();});
 }
 function renderList(){
@@ -213,19 +215,19 @@ function zeigeDetail(b){
     <article class="sud-blatt">
       ${bilder}
       ${header}
-      ${sec("Brauwasser",kv([["Hauptguss",fmtNum(b.hauptguss,"l")],["Nachguss",fmtNum(b.nachguss,"l")],["Karbonathärte",fmtNum(b.wasserhaerte,"°dH")],["Ziel-KH",fmtNum(b.ziel_kh,"°dH")],
+      ${secZ("wasser","Brauwasser",kv([["Hauptguss",fmtNum(b.hauptguss,"l")],["Nachguss",fmtNum(b.nachguss,"l")],["Karbonathärte",fmtNum(b.wasserhaerte,"°dH")],["Ziel-KH",fmtNum(b.ziel_kh,"°dH")],
         ["pH vorher",b.ph_vorher],["pH nachher",b.ph_nachher],["Milchsäure Hauptguss",fmtNum(b.milchsaeure_hauptguss,"ml")],
         ["Milchsäure Nachguss",fmtNum(b.milchsaeure_nachguss,"ml")],["Wasserbehandlung",b.wasser]]))}
-      ${sec("Schüttung",grist)}
-      ${sec("Maischplan",steps)}
-      ${sec("Läutern & Kochen"+(b.kochzeit!=null?` · ${Bz.fmtZahl(b.kochzeit,0)} min`:""),
+      ${secZ("malz","Schüttung",grist)}
+      ${secZ("loeffel","Maischplan",steps)}
+      ${secZ("kessel","Läutern & Kochen"+(b.kochzeit!=null?` · ${Bz.fmtZahl(b.kochzeit,0)} min`:""),
         kv([["Läutern",b.laeutern],["Würzemenge",fmtNum(b.wuerze,"l")],["Ausschlagwürze",fmtNum(b.ausschlag,"l")],["Stammwürze",fmtNum(b.stammwuerze,"°P")],["Stammwürze (Refraktometer)",fmtNum(b.refraktometer_anstellen,"°Brix")],["Sudhausausbeute",(v=>v==null?null:Bz.fmtZahl(v)+" % (berechnet aus Schüttung, Ausschlagwürze und Stammwürze)")(Bz.istAusbeute(b.ausschlag,b.stammwuerze,b.malz))]])
         +(b.hopfensorten?`<p style="margin:12px 0 8px;color:var(--muted);font-size:.9rem">${esc(b.hopfensorten)}</p>`:"")
         +(hops?`<div style="margin-top:${b.hopfensorten?"0":"12px"}">${hops}</div>`:""))}
-      ${sec("Gärung",kv([["Hefe",b.hefe],["Hefemenge",hefemengeText(b.hefemenge)],["Messungen",b.messungen],["Restextrakt",fmtNum(b.restextrakt,"°P")],
+      ${secZ("hefe","Gärung",kv([["Hefe",b.hefe],["Hefemenge",hefemengeText(b.hefemenge)],["Messungen",b.messungen],["Restextrakt",fmtNum(b.restextrakt,"°P")],
         ["Restextrakt (Refraktometer)",fmtNum(b.refraktometer_restextrakt,"°Brix")],["Höchste Gärtemperatur",fmtNum(b.gaertemperatur,"°C")],["Ziel-Endvergärungsgrad",fmtNum(b.evg_ziel,"%")]]))}
-      <section class="sec" id="sudMessungenSec" hidden><h3>Zwischenmessungen</h3><div id="sudMessungenListe"></div></section>
-      ${sec("Abfüllung",kv([["Biermenge",fmtNum(b.biermenge,"l")],["Speise / Zucker",speiseText(b)],
+      <section class="sec" id="sudMessungenSec" hidden><h3 class="mit-zeichen">${Symbole.zeichen("spindel",{klein:true})}Zwischenmessungen</h3><div id="sudMessungenListe"></div></section>
+      ${secZ("flasche","Abfüllung",kv([["Biermenge",fmtNum(b.biermenge,"l")],["Speise / Zucker",speiseText(b)],
         ["Flaschen",b.flaschen],["Karbonisierung",fmtNum(b.karbonisierung,"g/l")],["Alkohol",fmtNum(b.alkohol,"% vol")],
         ["Abgefüllt am",b.abgefuellt?fmtDate(b.abgefuellt)+b.abgefuellt.slice(0,4):null]]))}
       ${sec("Eigene Angaben",(b.wizard_notizen||[]).length?kv(b.wizard_notizen.map(n=>[n.label||"(ohne Bezeichnung)",n.wert])):"")}

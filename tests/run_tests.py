@@ -89,9 +89,16 @@ async def main():
             txt = await pg.inner_text("body"); await ctx.close(); return txt
 
         print("Sude")
+        async def zuletzt_logo(pg):
+            # Der jüngste Sud bekommt ein Kronkorken-Logo; die später angemeldete Route gewinnt
+            mit_logo = FAKE.replace('stil:"IPA",malz', 'stil:"IPA",bild_kronkorken:"k.jpg",malz', 1)
+            await pg.context.route("**/vendor/supabase.js", lambda r: r.fulfill(body=mit_logo, content_type="text/javascript"))
+            await pg.reload(); await pg.wait_for_selector(".zuletzt")
+            pruefe("„Zuletzt gebraut“ zeigt das Kronkorken-Logo, kein Glas", await pg.locator(".zuletzt img.sud-bild.kb-zack").count() == 1 and await pg.locator(".zuletzt .zeichen").count() == 0)
         async def gast_kopf(pg):
             pruefe("Gast sieht oben rechts die graue Dolde statt „Login“", await pg.get_by_role("button", name="Anmelden", exact=True).is_visible() and "Login" not in await pg.inner_text(".site-header"))
             await pg.click("#accountToggle"); pruefe("Die graue Dolde öffnet das Anmelden", await pg.locator("#l_email").is_visible()); await pg.click("#accountToggle")
+        await seite("bm", "index.html", "sude_zuletzt_logo", zuletzt_logo)
         t = await seite("anon", "index.html", "sude_gast", gast_kopf); pruefe("Gast sieht öffentlichen Sud", "Kölsch" in t); pruefe("Gast sieht keinen internen Sud", "IPA" not in t)
         async def sud_liste(pg):
             pruefe("Sud-Liste zeigt gezeichnete Kronkorken, wenn kein Kronkorken-Logo da ist", await pg.locator(".brew .sud-bild svg.ph-kronkorken").count() == 2)
@@ -103,6 +110,8 @@ async def main():
             await pg.evaluate("Object.assign(KB.state.brews.find(b => b.nr === 1), {bild_flasche: 'a.jpg', bild_foto: 'b.jpg'}); KB.state.brews.find(b => b.nr === 2).bild_kronkorken = 'k.jpg'")
             await pg.select_option("#sort", "alt"); await pg.select_option("#sort", "neu")
             pruefe("Kronkorken-Logo wird gezeigt, Flasche oder Foto ersetzen den Kronkorken nicht", "/k" in (await pg.get_attribute(".brew >> nth=0 >> img.sud-bild", "src")) and await pg.locator(".brew >> nth=1 >> .sud-bild svg.ph-kronkorken").count() == 1)
+            pruefe("Kennzahlen und Stilfilter tragen Symbole", await pg.locator("#stats svg.zeichen").count() == 4 and await pg.locator("#chips svg.zeichen").count() == await pg.locator("#chips .chip").count() - 1)
+            pruefe("Jeder Bierstil bekommt sein Glas", await pg.evaluate("['Hazy IPA','Deutsches Pilsner','Kölsch','Witbier','Imperial Stout','Hefeweizen','Pale Ale','Unbekannt'].map(Symbole.glasFuer).join()") == "ipa,pils,stange,wit,schwenker,weizen,pint,willi")
             pruefe("Nur dunkel: kein Hell/Dunkel-Knopf, dunkler Grund auch bei hellem Gerät", await pg.locator(".theme-btn").count() == 0 and await pg.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(22, 18, 14)")
             pruefe("Angemeldet steht oben rechts die Hopfendolde statt der Initialen", await pg.locator("#accToggleAvatar svg.dolde").count() == 1 and await pg.locator("#accToggleAvatar").inner_text() == "")
             pruefe("Neben der Dolde steht der Vorname", (await pg.inner_text("#accToggleLabel")).strip() == "Niels")
