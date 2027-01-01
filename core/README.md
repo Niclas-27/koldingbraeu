@@ -45,7 +45,7 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 
 ## Verwaltung und Rechte (seit 01.01.2027)
 
-- Ein Tipp auf die eigene Dolde oben rechts öffnet die Kontoseite im Seitenblatt: Dolde (antippen zum Gestalten) und Name, dann Brauerei, Für dich,
+- Ein Tipp auf die eigene Dolde oben rechts öffnet die Kontoseite im Seitenblatt: Dolde und Name, dann Brauerei, Für dich,
   Als Admin, Abmelden. „Brauerei“ steht oben, weil Bierkeller und Nasenspiel am Handy nur dort zu finden sind.
 - Jede Zeile öffnet eine Unterseite mit Zurück-Knopf. Neue Einstellungen gehören auf eine Unterseite.
 - Die Dolde gehört fest zum Konto (`profile.dolde_id`, `supabase/konto_dolde.sql`) und gilt auch am Verkostungstisch. Beim

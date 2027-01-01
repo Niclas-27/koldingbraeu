@@ -8,7 +8,6 @@ const {$, esc, state, isBM, isAdmin, darf, ROLLEN, sheet, closeSheet, toast, feh
 const zeichen = d => `<svg class="vw-z" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const PFEIL = zeichen("M9.500 5.500 16 12l-6.500 6.500"), ZURUECK = zeichen("M14.500 5.500 8 12l6.500 6.500"),
   STIFT = zeichen("M4 20l1-4.500L16.500 4a2 2 0 0 1 3 0l.500.500a2 2 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"),
-  PINSEL = zeichen("M19.500 4.500c-3.500 1-8 5-10 8.500l1.800 1.800c3.500-2 7.400-6.500 8.200-10.300zM8.700 13.800c-2.200-.300-3.700 1.200-3.700 3.200 0 1.300-.700 2-1.500 2.500 3 1 6.700.300 6.700-3.500z"),
   SCHLOSS = zeichen("M5.500 10.500h13v9.500h-13zM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3M12 14v2.500"),
   KELLER = zeichen("M9.500 3.500h5M10 3.500V8c0 1.500-2.500 2.500-2.500 5v7.500h9V13c0-2.500-2.500-3.500-2.500-5V3.500M7.500 13.500h9M7.500 17h9"),
   NASE = zeichen("M13 4c0 4-5 7.500-5 11a2.500 2.500 0 0 0 3 2.500c.500 1.500 2 2.500 3.500 2s2-1.500 2-2.500M17 8c1-.800 1-1.800 0-2.600M20 10c1.800-1.500 1.800-4.500 0-6"),
@@ -54,10 +53,9 @@ function brauerei() {
 function start() {
   const p = state.profile;
   if (!state.session || !p) return;
-  const bild = `<span class="avatar avatar-xl" id="ktDolde"></span>`;  // ganze Dolde antippbar, der Pinsel zeigt es an
-  seite("Dein Konto", `<div class="kt-kopf" id="ktKopf">${isBM() ? `<button type="button" class="kt-dolde" data-ziel="dolde" aria-label="Dolde gestalten">${bild}<span class="kt-pinsel">${PINSEL}</span></button>` : bild}<div id="ktName"></div></div>
+  seite("Dein Konto", `<div class="kt-kopf" id="ktKopf"><span class="avatar avatar-xl" id="ktDolde"></span><div id="ktName"></div></div>
     ${brauerei()}
-    ${abschnitt("Für dich", `<ul class="vw-liste">${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
+    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Dolde gestalten", "Farbe, Gesicht, Haare, Bart") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
     <div id="ktAdmin"></div>
     <button type="button" class="btn ghost danger kt-ab" id="ktAbmelden">Abmelden</button>`);
   KB.avatarSetzen(p); name();

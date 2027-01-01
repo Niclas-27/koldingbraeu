@@ -805,8 +805,7 @@ async def main():
         await seite("admin", "index.html", "verwaltung_rechner", verwaltung)
 
         async def konto(pg):
-            await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf"); pruefe("Gestalten sitzt oben an der Dolde, nicht als Zeile", await pg.get_by_role("button", name="Dolde gestalten").count() == 1 and await pg.locator("#ktKopf [data-ziel=dolde] .kt-pinsel").is_visible())
-            await pg.click("[data-ziel=dolde]"); await pg.wait_for_selector("#dbBild svg")
+            await pg.click("#accountToggle"); await pg.click("[data-ziel=dolde]"); await pg.wait_for_selector("#dbBild svg")
             pruefe("Ohne passende Dolde geht gleich der Baukasten auf", await pg.inner_text("#sheetTitle") == "Deine Hopfendolde")
             await pg.click("[data-reiter=haare]"); await pg.click("[data-frisur=langlocken]"); vorher = await pg.inner_html("#accToggleAvatar"); await pg.click("#dbOk"); await pg.wait_for_selector("#ktKopf")
             pruefe("Dolde gespeichert, gleich groß und oben rechts zu sehen", await pg.inner_html("#accToggleAvatar") != vorher and await pg.inner_html("#accToggleAvatar") == await pg.inner_html("#ktDolde"))
