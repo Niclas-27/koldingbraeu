@@ -315,9 +315,9 @@ function gastGalerieHtml(d){
   return `${fotos.length
       ? `<div class="gg-raster">${fotos.map((f,i) => `<button type="button" data-gg="${i}" aria-label="${f.mein ? "Dein Foto" : f.von ? "Foto von "+esc(f.von) : "Foto "+(i+1)} groß zeigen"><img src="${esc(f.klein)}" alt="" loading="lazy">${f.von?`<small>${doldeAmFoto(f)}<span>von ${esc(f.mein?"dir":f.von)}</span></small>`:""}</button>`).join("")}</div>`
       : `<p class="hint">Noch keine Fotos.</p>`}
-    <details class="zugang"><summary class="hint">Fotos auf einem anderen Gerät ansehen</summary>
+    ${d.token ? `<details class="zugang"><summary class="hint">Fotos auf einem anderen Gerät ansehen</summary>
       <p class="hint">Mit deinem persönlichen Link siehst du die Fotos auch auf einem neuen Handy oder in einem anderen Browser – auch noch Wochen später. Bitte nicht weitergeben: Wer den Link hat, ist als du dabei.</p>
-      <div class="zugang-link"><button type="button" class="btn" data-zugang>Meinen Link teilen</button></div></details>`;
+      <div class="zugang-link"><button type="button" class="btn" data-zugang>Meinen Link teilen</button></div></details>` : ""}`;
 }
 function gastGalerieVerdrahten(wurzel, d){
   wurzel.querySelectorAll("[data-gg]").forEach(b => b.onclick = () =>
