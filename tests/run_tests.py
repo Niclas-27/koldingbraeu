@@ -616,8 +616,12 @@ async def main():
         await seite("anon", "liga.html", "liga_bilder", liga_bilder)
         async def liga_detail(pg):
             pruefe("Bier-Detailseite zeigt eigenes Blatt", await pg.locator(".bier-blatt").count() == 1)
+            pruefe("Über dem Bier steht nicht noch einmal „Liga“", not await pg.locator("#ligaKopf").is_visible())
         t = await seite("anon", "liga.html?bier=00000000-0000-0000-0000-0000000000b3", "liga_detail", liga_detail); pruefe("Deep-Link öffnet Bier-Detailseite", "hazy" in t.lower() and "Runde 2026-04-01" in t)
         await seite("anon", "liga.html", "liga_handy", None, 390, 844)
+
+        async def nur_titel(pg): pruefe(f"Übersicht ohne Subline: {pg.url.rsplit('/', 1)[1]}", await pg.locator(".vk-head h2").first.is_visible() and await pg.locator(".vk-head h2 + .hint").count() == 0)
+        for s in ("index", "rezepte", "verkostung", "liga", "bierkeller", "nasenspiel"): await seite("bm", s + ".html", "kopf_" + s, nur_titel, 390, 844)
 
         print("Rezepte")
         t = await seite("anon", "rezepte.html", "rz_gast"); pruefe("Gast sieht nur öffentliche Rezepte", "Kolding Kölsch" in t and "Geheimes Rezept" not in t)

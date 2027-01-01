@@ -223,6 +223,9 @@ Handfest, knapp, pillenförmig.
 - **Fokus:** 2px Würze-Ring mit 2px Abstand (global).
 - **Disabled:** 50 % Deckkraft.
 
+### Seitenkopf
+Übersichten tragen nur die Überschrift, keinen erklärenden Satz darunter. Die Zeile unter dem Titel gibt es nur auf Detailseiten, mit echten Angaben wie Datum, Ort und Anzahl der Biere.
+
 ### Suche
 `.search`, überall gleich: Schaum-Fläche mit dunkler Schrift und Lupe links, 52px hoch, 14px Ecken, ohne Rahmen.
 

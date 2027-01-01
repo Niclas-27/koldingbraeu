@@ -12,7 +12,7 @@ async function listeZeigen(){
     (s.data || []).forEach(x => gebraut.set(x.rezept_id, (gebraut.get(x.rezept_id) || 0) + 1));
   }
   rMain().innerHTML = `
-    <div class="vk-head"><div><h2>Rezepte</h2><p class="hint">${isBM() ? "Importiere Rezepte von maischemalzundmehr.de, rechne sie auf eure Anlage um und braue daraus einen Sud." : "Rezepte von Koldingbräu."}</p></div>
+    <div class="vk-head"><h2>Rezepte</h2>
       ${isBM() ? `<div class="top-actions"><button class="btn" id="anlageBtn">Anlagenprofil</button>${KB.darf("rezepte") ? `<button class="btn" id="importBtn">Importieren</button><button class="btn primary neu-knopf" id="neuRezeptBtn">+ Neues Rezept</button>` : ""}</div>` : ""}</div>
     ${KB.darf("rezepte") ? `<label class="dropzone nur-maus" id="dropzone"><input type="file" id="importDatei" accept=".json,application/json" hidden>
         <b>JSON-Datei hierher ziehen</b> oder <span class="linkbtn">auswählen</span><small>Export von maischemalzundmehr.de (⋮ → Export JSON)</small></label>` : ""}

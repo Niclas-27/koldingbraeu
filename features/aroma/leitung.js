@@ -33,7 +33,7 @@ function leisteZeichnen(x, neuLaden){
 /* ---------- Übersicht ohne Parameter ---------- */
 async function listeLaden(){
   stopTimer();
-  let h = `<div class="vk-head"><div><h2>Nase des Abends</h2><p class="hint">Fläschchen herumgeben, schnuppern, tippen. Wer gut riecht, bekommt eine lange Nase.</p></div>
+  let h = `<div class="vk-head"><h2>Nase des Abends</h2>
       ${KB.darf("nasenspiel") ? `<div class="top-actions"><button class="btn primary neu-knopf" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
     <form id="codeForm" class="vk-card" novalidate><label class="f" for="c_code">Code vom Spiel<input id="c_code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="z. B. nase-q7x2pmz"></label><button class="btn" type="submit">Mitriechen</button></form>`;
   if(KB.darf("nasenspiel")){

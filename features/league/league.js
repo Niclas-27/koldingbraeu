@@ -125,6 +125,7 @@ async function zeigeDetail(bierId){
 KB.seite = {
   async laden(){
     const bierId = new URLSearchParams(location.search).get("bier");
+    $("#ligaKopf").hidden = !!bierId;   // das Bier-Blatt hat seine eigene Überschrift
     if(bierId){ await zeigeDetail(bierId); return; }
     if(!zeilen){
       const {data, error} = await KB.sb.rpc("liga_daten");

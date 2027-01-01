@@ -3,7 +3,7 @@
 async function listeLaden(){
   stopTimer();
   const archiv = await sb.rpc("vk_archiv");
-  let h = `<div class="vk-head"><div><h2>Verkostungen</h2><p class="hint">Biere nebeneinander probieren, bewerten und am Ende das Ranking aufdecken.</p></div>
+  let h = `<div class="vk-head"><h2>Verkostungen</h2>
     ${isBM()?`<div class="top-actions"><a class="btn" href="bierkeller.html">Bierkeller</a>${KB.darf("verkostungen")?`<button class="btn primary neu-knopf" id="neuBtn">+ Neue Verkostung</button>`:""}</div>`:""}</div>
     <form id="codeForm" class="vk-card codebox" novalidate>
       <label class="f" for="c_code">Code von der Einladung<input id="c_code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="z. B. herbstrunde-q7x2pmz4"></label>
