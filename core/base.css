@@ -58,8 +58,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .site-header .inner{padding:9px max(16px,calc(50vw - 520px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .site-header .accent{display:none}
 /* Abstand zur Statusleiste: iOS zeichnet die obersten Pixel der Seite weich, dort dürfen Logo und Dolde nicht stehen (Niels, 01.01.2027).
-   An einem iPhone-Screenshot gemessen: bis 37px unter der Statusleiste unscharf. Die Dolde beginnt hier bei 42px. */
-@media (max-width:980px){.site-header{padding-top:calc(34px + env(safe-area-inset-top,0px))}}
+   An Screenshots von iPhone und iPad gemessen: bis 37px unter der Statusleiste unscharf. Die Dolde beginnt hier bei 42px.
+   any-pointer:coarse nimmt das breite iPad dazu, auch mit Tastatur und Trackpad. */
+@media (max-width:980px),(any-pointer:coarse){.site-header{padding-top:calc(34px + env(safe-area-inset-top,0px))}}
 .brand-mini{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1 1 0%;min-width:0}
 .brand-logo{height:35px;width:auto;display:block;flex:none;overflow:visible}
 .kb-logo-ink{fill:var(--ink)}
