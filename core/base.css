@@ -355,7 +355,7 @@ a{color:var(--amber-text)}
 .menu a:hover{color:var(--ink)}
 .menu a[aria-current="page"]{background:var(--amber-soft);color:var(--ink)}
 /* Untere Leiste an Handy und iPad (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Das Menü oben gibt es nur am
-   Rechner. any-pointer:coarse nimmt das breite iPad dazu, auch mit Tastatur und Trackpad (Wahl Niels, 01.01.2027). Beim Verkosten, im laufenden Nasenspiel
+   Rechner. any-pointer:coarse nimmt das breite iPad dazu, auch mit Tastatur und Trackpad (seit 01.01.2027). Beim Verkosten, im laufenden Nasenspiel
    (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
    (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
 .leiste,.nur-ohne-leiste,[data-leiste]{display:none}
