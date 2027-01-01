@@ -240,12 +240,12 @@ function tischListe(gaeste){
 function gastBlatt(id){
   const t = D.teilnehmer.find(x=>x.id===id), dolde = D.dolden.get(id), n = D.bewertungen.filter(x=>x.teilnehmer_id===id).length;
   blatt(t.name, `<div class="stack"><p class="hint">${n} von ${D.proben.length} Bieren bewertet.</p>
-    ${dolde ? `<button type="button" class="btn" id="gDolde">Dolde löschen</button>` : ""}
+    ${dolde ? `<button type="button" class="btn" id="gDolde">Avatar löschen</button>` : ""}
     ${isAdmin() ? `<button type="button" class="btn danger" id="gWeg">Aus der Verkostung entfernen</button>` : ""}</div>`);
-  if(dolde) $("#gDolde").onclick = () => bestaetigen(`Dolde von ${t.name} löschen?`, `Sie verschwindet auch bei allen anderen Verkostungen. Die Bewertungen bleiben, und ${t.name} kann sich eine neue bauen.`, "Dolde löschen", async () => {
+  if(dolde) $("#gDolde").onclick = () => bestaetigen(`Avatar von ${t.name} löschen?`, `Er verschwindet auch bei allen anderen Verkostungen. Die Bewertungen bleiben, und ${t.name} kann sich einen neuen gestalten.`, "Avatar löschen", async () => {
     const {error} = await sb.from("dolden").delete().eq("id", dolde.id);
     if(error){ toast(fehlertext(error)); return; }
-    toast("Dolde gelöscht"); closeSheet(); detailLaden();
+    toast("Avatar gelöscht"); closeSheet(); detailLaden();
   }, true);
   if($("#gWeg")) $("#gWeg").onclick = () => bestaetigen(`„${t.name}“ entfernen?`, n ? `Dabei gehen ${n} Bewertungen von ${t.name} verloren.` : `${t.name} hat noch nicht bewertet.`, "Entfernen", async () => {
     const {error} = await sb.rpc("vk_admin_teilnehmer_loeschen", {p_teilnehmer: t.id});

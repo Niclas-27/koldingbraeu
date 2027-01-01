@@ -53,7 +53,7 @@ function tischHtml(){
 function gastTischListe(){
   gruppeListe("Am Tisch", tisch, j => { closeSheet(true); zuprosten(j); });
   if(!meinPlatz()) return;
-  $("#sheetFoot").innerHTML = `<button type="button" class="btn" id="doldeBtn">${meinPlatz().profil ? "Meine Dolde ändern" : "Dolde aussuchen"}</button>`;
+  $("#sheetFoot").innerHTML = `<button type="button" class="btn" id="doldeBtn">${meinPlatz().profil ? "Meinen Avatar ändern" : "Avatar aussuchen"}</button>`;
   $("#doldeBtn").onclick = doldeAendern;
 }
 function tischBewegen(){
@@ -127,7 +127,7 @@ async function prostEmpfangen(n){
 function prostZeigen(){
   if(!prostOffen.length || !$("#sheet").hidden || document.querySelector(".willkommen")) return;
   const i = prostOffen.shift(), l = tisch?.[i];
-  if(l?.name) prostKarte(l, i, `Prost von ${esc(l.name)}!`, "Zurückprosten? Tipp die Dolde am Tisch an."); else prostZeigen();
+  if(l?.name) prostKarte(l, i, `Prost von ${esc(l.name)}!`, "Zurückprosten? Tipp den Avatar am Tisch an."); else prostZeigen();
 }
 function prostKarte(l, i, titel, text){
   const ich = meinPlatz(), krug = p => Dolden.dolde({...p, krug: true}, "prosten");
@@ -155,7 +155,7 @@ function willkommen(name, wieder){
   const g = Dolden.gemerkt(), eigene = g && gleicherName(g.name, name);
   const zug = WILLKOMMEN_ZUEGE[Math.floor(Math.random() * WILLKOMMEN_ZUEGE.length)];
   karteUnten(`${Dolden.dolde(eigene ? g.profil : Dolden.ausName(name), zug)}<span><b>Willkommen, ${esc(name)}!</b><small>${
-    !eigene ? "Schön, dass du dabei bist." : wieder ? "Deine Dolde hat dir den Platz freigehalten." : "Das ist deine Dolde. Sie sitzt schon mit am Tisch."}</small></span>`);
+    !eigene ? "Schön, dass du dabei bist." : wieder ? "Dein Avatar hat dir den Platz freigehalten." : "Das ist dein Avatar. Er sitzt schon mit am Tisch."}</small></span>`);
 }
 /* Die Karte selbst, auch fürs Zuprosten: geht von allein oder beim Antippen, danach kommt das nächste wartende „Prost“. */
 function karteUnten(html, klasse = "", bleibt){
@@ -167,12 +167,19 @@ function karteUnten(html, klasse = "", bleibt){
   if(!bleibt) k.onclick = weg;
   return {k, weg};
 }
-/* Frisch gewürfelt (seit 02.01.2027): die Karte zeigt die neue Dolde einmal groß. Neu würfeln geht nur hier, sonst könnte ein
-   Tipp später eine selbst gebaute überschreiben. Sie bleibt bis „Passt“ oder bis ein Bier geöffnet wird (bogen in guest.js). */
+/* Frisch gewürfelt (seit 02.01.2027): Die Karte von unten zeigt den neuen Avatar einmal groß und erklärt, was man damit machen
+   kann. Neu würfeln geht nur hier, sonst könnte ein Tipp später einen selbst gestalteten überschreiben. Sie bleibt bis „Passt“. */
+const WK_ZEICHEN = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const WUERFEL = WK_ZEICHEN('<rect x="4" y="4" width="16" height="16" rx="3.500"/><g fill="currentColor" stroke="none"><circle cx="8.500" cy="8.500" r="1.400"/><circle cx="15.500" cy="8.500" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="8.500" cy="15.500" r="1.400"/><circle cx="15.500" cy="15.500" r="1.400"/></g>'),
+  STIFT = WK_ZEICHEN('<path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 3 0l.500.500a2 2 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/>');
 function willkommenNeu(name){
   const bild = zug => Dolden.dolde({...Dolden.gemerkt().profil, krug: false}, zug);
-  const {k, weg} = karteUnten(`${bild("huepfen")}<span><b>Willkommen, ${esc(name)}!</b><small>Das ist deine Dolde.</small></span><div class="wk-knoepfe"><button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeAnpassen">Anpassen</button><button type="button" class="btn primary" id="doldePasst">Passt</button></div>`, "wk-neu", true);
-  k.querySelector("#doldePasst").onclick = weg;
+  const {k, weg} = karteUnten(`<div class="wk-blatt">${bild("huepfen")}<h3 id="wkTitel">Willkommen, ${esc(name)}!</h3><p>Das ist dein Avatar. Gefällt er dir nicht? Würfle einen neuen oder gestalte ihn selbst.</p>
+    <div class="wk-knoepfe"><button type="button" class="btn" id="doldeWurf">${WUERFEL}Neu würfeln</button><button type="button" class="btn" id="doldeAnpassen">${STIFT}Gestalten</button></div><button type="button" class="btn primary" id="doldePasst">Passt, los geht’s</button></div>`, "wk-neu", true);
+  k.setAttribute("role", "dialog"); k.setAttribute("aria-modal", "true"); k.setAttribute("aria-labelledby", "wkTitel");
+  k.onclick = e => { if(e.target === k) weg(); };
+  k.onkeydown = e => { if(e.key === "Escape") weg(); };
+  k.querySelector("#doldePasst").onclick = weg; k.querySelector("#doldePasst").focus({preventScroll: true});
   k.querySelector("#doldeAnpassen").onclick = () => { k.remove(); Dolden.baukasten({profil: Dolden.gemerkt().profil, speichern: doldeSpeichern}); };
   const wurf = k.querySelector("#doldeWurf");
   wurf.onclick = async () => {
@@ -209,7 +216,7 @@ async function doldeSetzen(werte){
 const doldeWuerfeln = () => doldeSetzen({p_profil: Dolden.wuerfeln()});
 function doldeAuswahl(liste, name){
   let gewaehlt = false, neu = false;
-  sheet("Bist du das?", `<p class="hint">Tippe deine Dolde an, dann sitzt sie wieder mit am Tisch.</p><div class="dolden-wahl">${liste.map(d =>
+  sheet("Bist du das?", `<p class="hint">Tippe deinen Avatar an, dann sitzt er wieder mit am Tisch.</p><div class="dolden-wahl">${liste.map(d =>
     `<button type="button" data-dolde="${esc(d.id)}"${d.besetzt ? " disabled" : ""}>${Dolden.dolde(d.profil)}<b>${esc(d.name)}</b>${d.besetzt ? "<small>sitzt schon am Tisch</small>" : ""}</button>`).join("")}</div><span class="err" id="dwErr"></span>`,
     `<button type="button" class="btn" id="dwNeu">Nein, ich bin neu</button>`, {onClose: () => neu ? willkommenNeu(name) : willkommen(name, gewaehlt)});
   $("#dwNeu").onclick = async () => {
