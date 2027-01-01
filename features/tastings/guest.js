@@ -65,8 +65,11 @@ function gastZeigen(){
       </form>${tischHtml()}`;
   } else if(ich){
     const mitDolde = tisch && v.status !== "abgeschlossen", platz = meinPlatz();
-    h += `<div class="ich-zeile">${mitDolde && platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>.${
-      mitDolde ? `<br><button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button> · ` : " "}<button type="button" class="linkbtn" id="notMe">Nicht du?</button></p></div>`;
+    const wurf = mitDolde && nochGewuerfelt(), nichtDu = `<button type="button" class="linkbtn" id="notMe">Nicht du?</button>`;
+    h += wurf ? `<div class="ich-zeile wurf">${Dolden.dolde({...platz.profil, krug: false})}<div><p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>. ${nichtDu}</p>
+        <div class="wurf-knoepfe"><button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeBtn">Anpassen</button></div></div></div>`
+      : `<div class="ich-zeile">${mitDolde && platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>.${
+      mitDolde ? `<br><button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button> · ` : " "}${nichtDu}</p></div>`;
     if(mitDolde && tisch.length) h += `<section class="sec"><h3>Am Tisch · ${tisch.length}</h3>${tischHtml()}</section>`;
   }
 
@@ -132,6 +135,7 @@ function gastZeigen(){
     };
   }
   const db = $("#doldeBtn"); if(db) db.onclick = doldeAendern;
+  const dw = $("#doldeWurf"); if(dw) dw.onclick = doldeNeuWuerfeln;
   // Seit 19.11.2026 mit Rückfrage: Austragen nimmt dem Handy den Schlüssel – die eigenen Bewertungen sind hier danach
   // nicht mehr zu sehen, und wer neu beitritt, wird ein zweiter Teilnehmer.
   const nm = $("#notMe");

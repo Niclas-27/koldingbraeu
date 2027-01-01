@@ -578,6 +578,12 @@ button.dolden-tisch{cursor:pointer}
 .ich-zeile{display:flex;align-items:center;gap:10px}
 .ich-zeile .dolde{height:36px;width:auto;flex:none}
 .ich-zeile p{margin:0}
+/* Frisch gewürfelte Dolde: größer, mit Knöpfen zum Neuwürfeln und Anpassen */
+.ich-zeile.wurf{gap:16px}
+.ich-zeile.wurf .dolde{height:88px}
+.wurf-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wurf-knoepfe .btn{min-height:44px}
+@media (max-width:359px){.ich-zeile.wurf{gap:12px}.ich-zeile.wurf .dolde{height:72px}.wurf-knoepfe .btn{padding-inline:13px}}
 .vk-head > div:has(.dolden-tisch){flex:1 1 320px;min-width:0}
 .vk-head .dolden-tisch{margin-block:14px 8px}
 .mm-dolde{display:grid;justify-items:center;gap:10px;text-align:center}
