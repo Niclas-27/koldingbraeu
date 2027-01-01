@@ -53,9 +53,9 @@ Die Sude liegen in Supabase (Projekt `koldingbraeu`, Frankfurt). Die Rechte setz
 
 - **Gäste** sehen freigegebene Sude ohne Notizen und Bewertung.
 - **Braumeister** sehen alle Sude, legen an und bearbeiten. Jeder Sud hat einen Schalter „Öffentlich zeigen“.
-- **Admin** darf zusätzlich löschen, Braumeister einladen, Rollen vergeben und je Braumeister einzelne Rechte abschalten (Verwaltung → „Wer darf was?“).
+- **Admin** darf zusätzlich löschen, Braumeister einladen, Rollen vergeben und je Braumeister einzelne Rechte abschalten (Dolde oben rechts → „Wer darf was?“).
 
-Neue Zugänge gibt es nur per Einladung (Verwaltung → Braumeister einladen).
+Neue Zugänge gibt es nur per Einladung (Dolde oben rechts → Braumeister einladen).
 
 ## Verkostungen und Liga
 

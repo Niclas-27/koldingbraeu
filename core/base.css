@@ -123,7 +123,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .site-header.open .menu-toggle span:nth-child(2){opacity:0}
 .site-header.open .menu-toggle span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
 .menu-toggle:focus-visible{outline-offset:-2px}
-/* --- Konto-Menü: ein Container oben rechts statt eigenem Seitenblatt für Login/Konto --- */
+/* --- Anmelden: Container oben rechts --- */
 .account-wrap{position:relative;flex:none;display:flex}
 #doLogin{justify-content:center}
 @media (max-width:980px){
@@ -165,7 +165,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sud-aktionen,.rz-aktionen{margin-top:20px}
 .vk-card .top-actions,.vk-card>.hint+.top-actions,.vk-head+.top-actions{margin-top:14px}
 .vk-card h3+.top-actions{margin-top:10px}
-/* --- Konto-Menü: ein Container oben rechts statt eigenem Seitenblatt für Login/Konto --- */
+/* --- Anmelden: Container oben rechts --- */
 .account-toggle{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}
 .account-toggle:hover{border-color:var(--muted)}
 .account-toggle[aria-expanded="true"]{border-color:var(--amber)}
@@ -181,6 +181,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Eigene Hopfendolde statt der Initialen (avatarSetzen() in core.js) */
 .avatar.mit-dolde{width:38px;height:42px;border-radius:0;background:none}
 .avatar-lg.mit-dolde{width:64px;height:72px}
+.avatar-xl{width:96px;height:96px;font-size:1.6rem}
+.avatar-xl.mit-dolde{width:auto;height:148px}
 .avatar.mit-dolde svg{height:100%;width:auto}
 .account-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:16px;z-index:40;display:flex;flex-direction:column;gap:20px}
 /* Auf dem Handy ist der nächste positionierte Vorfahre von .account-panel
@@ -198,11 +200,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:980px){
   .account-panel{position:fixed;top:calc(84px + env(safe-area-inset-top, 0px));left:16px;right:16px;width:auto;max-height:min(480px,calc(100vh - 116px))}
 }
-.acc-who{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.acc-who-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.acc-who-txt b{font-size:.98rem;overflow-wrap:anywhere;font-weight:700}
-.acc-actions{display:flex;flex-direction:column;gap:8px}
-.acc-actions .btn{justify-content:center;width:100%}
 .acc-row{display:flex;gap:8px;justify-content:flex-end}
 .acc-row .btn{flex:none}
 .acc-extra-title{margin:0;font-family:var(--font-display);font-weight:800;font-stretch:82%;font-size:1.1rem}
@@ -303,10 +300,24 @@ a{color:var(--amber-text)}
 /* --- Kennzeichnung öffentlich / intern --- */
 .tag.intern{border-color:var(--warn);color:var(--warn)}
 .tag.pub{border-color:var(--blau);color:var(--blau)}
-/* --- Verwaltung --- */
-/* core/verwaltung.js: Übersicht mit Zeilen, jede öffnet eine Unterseite */
+/* --- Kontoseite und Verwaltung --- */
+/* core/konto.js, core/verwaltung.js: Zeilen, jede öffnet eine Unterseite. Auf der Kontoseite steht der Name unter der Dolde,
+   die Überschrift des Blatts bleibt nur für Vorleseprogramme. */
+.sheet:has(.kt-kopf) .sheet-head{border:0;justify-content:flex-end;padding-bottom:0}
+.sheet:has(.kt-kopf) #sheetTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sheet:has(.kt-kopf) .sheet-body{padding-top:0}
+.kt-kopf{display:grid;justify-items:center;gap:10px;text-align:center}
+.kt-kopf>.avatar{min-height:96px}
+#ktName{width:min(100%,360px)}
+#ktName>span{display:block;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.kt-name{display:inline-flex;align-items:center;gap:10px;max-width:100%;min-height:44px;padding:0 8px;border:0;background:none;color:var(--ink);cursor:pointer}
+.kt-name b{font-family:var(--font-display);font-weight:800;font-stretch:82%;font-size:1.7rem;line-height:1.15;overflow-wrap:anywhere}
+.kt-form{gap:12px;text-align:left}
+.kt-ab{align-self:center;min-height:44px}
+#ktAdmin:empty{display:none}
 .sheet-foot:empty{display:none}
 .vw{display:flex;flex-direction:column;gap:22px}
+.vw-liste :is(a,button)>svg{width:22px;height:22px;flex:none;color:var(--amber-text)}
 .vw-z{width:22px;height:22px;flex:none;color:var(--amber-text)}
 .vw-liste{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .vw-liste li+li{border-top:1px solid var(--line)}
@@ -314,7 +325,7 @@ a{color:var(--amber-text)}
 .vw-liste li>:is(button,a):focus-visible{outline-offset:-2px}
 .vw-liste .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .vw-liste .name small{display:block;color:var(--muted);font-size:.82rem;font-weight:400;line-height:1.35}
-.vw-liste li>* .vw-z:last-child{width:18px;height:18px;color:var(--muted)}
+.vw-liste li>*>.vw-z:last-child{width:18px;height:18px;color:var(--muted)}
 .vw-liste .role{flex:none}
 .role.zu{border-color:var(--warn);color:var(--warn)}
 .vw-tun{flex:none;color:var(--amber-text);font-size:.84rem}
@@ -355,7 +366,7 @@ a{color:var(--amber-text)}
 /* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Beim Verkosten, im laufenden Nasenspiel
    (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
    (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
-.leiste,.acc-bereiche{display:none}
+.leiste,.nur-ohne-leiste,[data-leiste]{display:none}
 @media (max-width:760px){
   .leiste{position:fixed;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);
     border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
@@ -376,13 +387,10 @@ a{color:var(--amber-text)}
     background:linear-gradient(var(--bg),var(--bg)) 50%/20px 2.5px no-repeat,linear-gradient(var(--bg),var(--bg)) 50%/2.5px 20px no-repeat,var(--amber)}
   body.mit-leiste:has(.neu-knopf:not([hidden])) .wrap{padding-bottom:calc(var(--leiste) + 96px + env(safe-area-inset-bottom,0px))}
   body.mit-leiste:has(.neu-knopf:not([hidden])) .toast{bottom:calc(var(--leiste) + 86px + env(safe-area-inset-bottom,0px))}
-  /* Kein Menü-Knopf neben der Leiste: Bierkeller und Nasenspiel stehen im Konto-Menü, ohne Leiste auch die vier Bereiche */
+  /* Kein Menü-Knopf neben der Leiste: Bierkeller und Nasenspiel stehen auf der Kontoseite, ohne Leiste auch die vier Bereiche */
   body.mit-leiste .menu-toggle{display:none}
-  .acc-bereiche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-  .acc-bereiche .btn{justify-content:center}
-  .acc-bereiche .btn[aria-current="page"]{border-color:var(--amber);background:var(--amber-soft)}
-  .acc-bereiche:not(:has(a:not([hidden]))){display:none}
-  body.mit-leiste:not(:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung))) .acc-bereiche .in-leiste{display:none}
+  body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .nur-ohne-leiste{display:block}
+  body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) [data-leiste]{display:list-item}
 }
 /* --- Verkostungen und Liga --- */
 .vk{display:flex;flex-direction:column;gap:22px;min-width:0}

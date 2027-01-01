@@ -576,12 +576,6 @@ button.dolden-tisch{cursor:pointer}
 .vk-head .dolden-tisch{margin-block:14px 8px}
 .mm-dolde{display:grid;justify-items:center;gap:10px;text-align:center}
 .mm-dolde .dolde{height:108px;width:auto}
-.dolden-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-block:14px}
-.dolden-wahl button{display:grid;justify-items:center;align-content:start;gap:8px;padding:14px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer}
-.dolden-wahl button:hover:not(:disabled){border-color:var(--amber)}
-.dolden-wahl button:disabled{opacity:.5;cursor:default}
-.dolden-wahl svg{height:100px;width:auto}
-.dolden-wahl small{color:var(--muted)}
 /* Willkommenskarte nach dem Beitreten (willkommen() in dolden.js). Die Dolde ragt oben über die Karte hinaus. */
 .willkommen{position:fixed;z-index:30;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:min(400px,calc(100vw - 32px));display:flex;align-items:center;gap:26px;padding:14px 18px 14px 16px;border:1.5px solid var(--amber);border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer}
 .willkommen .dolde{--w:.5s;flex:none;height:92px;width:82px;margin-top:-38px}

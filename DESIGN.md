@@ -196,7 +196,7 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf am Handy. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite bleiben oben 16px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
 
 ### Shadow Vocabulary
-- **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Konto-Panel oben rechts.
+- **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Anmelden oben rechts.
 - **Blatt** (`box-shadow: -8px 0 30px rgba(0,0,0,.2)`): Seitenblatt von rechts.
 - **Rückfrage** (`box-shadow: 0 12px 40px rgba(0,0,0,.25)`): Bestätigungsdialog.
 - **Menü** (`box-shadow: 0 8px 24px rgba(0,0,0,.15)`): Mehr-Menü.
@@ -243,8 +243,8 @@ Handfest, knapp, pillenförmig.
 
 ### Navigation
 - **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
-- **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet.
-- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es am Handy kein Hamburger-Menü: Bierkeller und Nasenspiel stehen für Braumeister im Konto-Menü (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`.acc-bereiche`). Das Hamburger-Menü gibt es nur zwischen 761 und 980px.
+- **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet. Ein Tipp auf die eigene Dolde öffnet die Kontoseite im Seitenblatt (`core/konto.js`): Dolde groß, Name mit Stift, darunter Karten mit Zeilen.
+- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es am Handy kein Hamburger-Menü: Bierkeller und Nasenspiel stehen für Braumeister auf der Kontoseite (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`[data-leiste]`). Das Hamburger-Menü gibt es nur zwischen 761 und 980px.
 
 ### Rangliste
 Das Herz der Ergebnisse. Liegt auf Papier und beginnt mit 2px Schaum-Linie, Zeilen mit Fuge-Haarlinie. Platz in Treber links, Name fett, Note rechts in Mono, darunter ein 4px-Balken in der Notenfarbe. Die Zeilen klappen auf zu Geschmacksprofil, Zitaten (kursiv, Würze-Linie links) und Einzelnoten.

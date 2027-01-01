@@ -99,7 +99,7 @@ function fehlertext(e){
   return"Das hat nicht geklappt. Bitte gleich noch einmal versuchen.";
 }
 
-/* --- Konto-Menü: ein einziger Container oben rechts statt eigenem Seitenblatt für Anmeldung/Konto --- */
+/* --- Anmelden: Container oben rechts. Angemeldet öffnet derselbe Knopf die Kontoseite (openKonto, core/konto.js). --- */
 let panelCloseFn=null;
 function accInitials(p){
   const name=((p&&p.name)||"").trim();
@@ -117,24 +117,24 @@ function closePanel(){
   panel.hidden=true;
   $("#accountToggle").setAttribute("aria-expanded","false");
   const extra=$("#accPanelExtra");if(extra){extra.hidden=true;extra.innerHTML="";}
-  if(state.session){const li=$("#loggedInView");if(li)li.hidden=false;const lo=$("#loggedOutView");if(lo)lo.hidden=true;}
   const f=panelCloseFn;panelCloseFn=null;if(f)f();
 }
 function showExtra(html,opts){
-  const lo=$("#loggedOutView"),li=$("#loggedInView"),extra=$("#accPanelExtra");
-  if(lo)lo.hidden=true;if(li)li.hidden=true;
+  const extra=$("#accPanelExtra");
+  $("#loggedOutView").hidden=true;
   extra.hidden=false;extra.innerHTML=html;
   panelCloseFn=(opts&&opts.onClose)||null;
   openPanel();
 }
 function backToMain(){
   const extra=$("#accPanelExtra");if(extra){extra.hidden=true;extra.innerHTML="";}
-  if(state.session){$("#loggedInView").hidden=false;}else{$("#loggedOutView").hidden=false;}
+  $("#loggedOutView").hidden=false;
 }
 
 /* --- Avatar im Konto: die eigene Hopfendolde aus der Verkostung --- */
-/* Zugeordnet wie am Tisch über den Rufnamen („Niels“ passt zu „Niels F.“): zuerst die Dolde dieses Geräts, dann die zuletzt
-   geänderte aus der Datenbank, sonst die schlichte aus dem Namen. Die Zeichnungen (rund 60 KB) lädt nur, wer angemeldet ist.
+/* Gehört eine Dolde fest zum Konto (profile.dolde_id, supabase/konto_dolde.sql), gilt sie. Sonst über den Rufnamen wie am
+   Tisch („Niels“ passt zu „Niels F.“): zuerst die Dolde dieses Geräts, dann die zuletzt geänderte aus der Datenbank, die
+   keinem anderen Konto gehört, sonst die schlichte aus dem Namen. Die Zeichnungen (rund 60 KB) lädt nur, wer angemeldet ist.
    Klappt etwas nicht, stehen die Initialen da. */
 const VERSION=(document.currentScript&&new URL(document.currentScript.src).search)||""; // ?v=… vom Veröffentlichen
 const rufname=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
@@ -148,7 +148,7 @@ function doldenLaden(){
   });
 }
 function avatarZeichnen(html,dolde){
-  [$("#accToggleAvatar"),$("#accAvatarBig")].forEach(e=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=html;}});
+  [$("#accToggleAvatar"),$("#ktDolde")].forEach(e=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=html;}});
 }
 async function avatarSetzen(p){
   if(kontoDolde&&kontoDolde.id===p.id){avatarZeichnen(kontoDolde.svg,true);return;}
@@ -156,10 +156,10 @@ async function avatarSetzen(p){
   try{
     const ruf=rufname(p.name);if(!ruf)throw new Error("ohne Name");
     await doldenLaden();
-    const g=Dolden.gemerkt();let profil=g&&rufname(g.name)===ruf?g.profil:null;
+    const g=Dolden.gemerkt();let profil=!p.dolde_id&&g&&rufname(g.name)===ruf?g.profil:null;
     if(!profil&&p.rolle){
-      const {data}=await sb.from("dolden").select("name, profil, geaendert").order("geaendert",{ascending:false});
-      profil=doldeFinden(data,p.name);
+      const {data}=await sb.from("dolden").select("id, name, profil, geaendert").order("geaendert",{ascending:false});
+      profil=doldeFinden(data,p);
     }
     if(!state.profile||state.profile.id!==p.id)return; // inzwischen abgemeldet
     kontoDolde={id:p.id,svg:Dolden.dolde({...(profil||Dolden.ausName(ruf)),krug:false})};
@@ -167,41 +167,36 @@ async function avatarSetzen(p){
   }catch(_){if(state.profile&&state.profile.id===p.id)avatarZeichnen(esc(accInitials(p)),false);}
 }
 
-/* Passende Dolde zu einem Kontonamen aus der Tabelle dolden (neueste zuerst): ganzer Name vor Rufname */
-function doldeFinden(daten,name){
-  const ruf=rufname(name),ganz=String(name||"").trim().toLowerCase(),meine=(daten||[]).filter(d=>rufname(d.name)===ruf);
+/* Nach einer Änderung neu zeichnen: mit dem neuen Profil oder, ohne Angabe, frisch gesucht */
+function avatarNeu(profil){
+  const p=state.profile;if(!p)return;
+  kontoDolde=profil?{id:p.id,svg:Dolden.dolde({...profil,krug:false})}:null;
+  avatarSetzen(p);
+}
+/* Passende Dolde zu einer Person aus der Tabelle dolden (neueste zuerst): die des Kontos, sonst ganzer Name vor Rufname */
+function doldeFinden(daten,p){
+  if(p.dolde_id)return (daten||[]).find(d=>d.id===p.dolde_id)?.profil||null;
+  const name=p.name||p.email,ruf=rufname(name),ganz=String(name||"").trim().toLowerCase();
+  const meine=(daten||[]).filter(d=>rufname(d.name)===ruf&&!state.people.some(x=>x.dolde_id===d.id));
   return (meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0])?.profil||null;
 }
 
 /* --- Kopfzeile je nach Rolle --- */
 function renderChrome(){
-  const inn=!!state.session, bm=isBM(), adm=isAdmin();
-  $("#adminBtn").hidden=!adm;
-  document.querySelectorAll(".menu .nur-bm,.acc-bereiche .nur-bm").forEach(a=>a.hidden=!bm||(a.dataset.seite==="nasenspiel"&&!darf("nasenspiel"))); // z. B. Bierkeller
+  const inn=!!state.session, bm=isBM();
+  document.querySelectorAll(".menu .nur-bm").forEach(a=>a.hidden=!bm||(a.dataset.seite==="nasenspiel"&&!darf("nasenspiel"))); // z. B. Bierkeller
   const label=$("#accToggleLabel"),av=$("#accToggleAvatar"),toggle=$("#accountToggle");
   if(inn&&state.profile){
     const vorname=String(state.profile.name||"").trim().split(/\s+/)[0];
     if(label){label.hidden=!vorname;label.textContent=vorname;}
-    if(toggle)toggle.setAttribute("aria-label",`Konto-Menü öffnen${vorname?`, angemeldet als ${vorname}`:""}`);
+    if(toggle)toggle.setAttribute("aria-label",`Dein Konto öffnen${vorname?`, angemeldet als ${vorname}`:""}`);
     if(toggle){toggle.classList.add("is-avatar");toggle.classList.remove("ist-gast");toggle.removeAttribute("title");}
     avatarSetzen(state.profile);
-    const nm=$("#accNameTxt");if(nm)nm.textContent=state.profile.name||state.profile.email||"Mein Konto";
-    const role=$("#accRoleTxt");
-    if(role){
-      if(state.profile.rolle){role.hidden=false;role.textContent=ROLLEN[state.profile.rolle];role.className="role "+state.profile.rolle;}
-      else role.hidden=true;
-    }
   }else{
     // Statt „Login“ steht dort eine graue Dolde (Bild in base.css), die nach dem Anmelden zur eigenen wird
     if(label){label.hidden=true;label.textContent="";}
     if(av){av.innerHTML="";av.classList.add("mit-dolde");}
     if(toggle){toggle.classList.remove("is-avatar");toggle.classList.add("ist-gast");toggle.setAttribute("aria-label","Anmelden");toggle.title="Anmelden";}
-  }
-  // Solange das Konto-Menü offen ist (und kein Unterformular wie "Passwort vergessen" zeigt), passend umschalten
-  const panel=$("#accountPanel"),extra=$("#accPanelExtra");
-  if(panel&&!panel.hidden&&extra&&extra.hidden){
-    $("#loggedOutView").hidden=inn;
-    $("#loggedInView").hidden=!inn;
   }
   if(inn&&state.profile&&!bm)notice("Dein Konto hat noch keine Freigabe als Braumeister. Bitte wende dich an den Admin.");
   if(KB.seite&&KB.seite.chrome)KB.seite.chrome();
@@ -213,23 +208,19 @@ const LEISTE_ZEICHEN={
   verkostung:'<path d="M5 8h10v9.500a2.500 2.500 0 0 1-2.500 2.500h-5A2.500 2.500 0 0 1 5 17.500zM15 10.500h2.200A2.300 2.300 0 0 1 19.500 12.800v1.400a2.300 2.300 0 0 1-2.300 2.300H15M5 8c-1.500-3 1.500-4.500 3-3.300C9 3 12 3 12.700 4.900 15 4.500 16 6.500 15 8M8.500 11.500v5M11.500 11.500v5"/>',
   liga:'<path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500h-3c0 3 1 4.500 3.200 4.800M16.500 5.500h3c0 3-1 4.500-3.200 4.800M12 14v3.500M8.500 20.500h7M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',
 };
+const leisteZeichen=seite=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LEISTE_ZEICHEN[seite]||""}</svg>`;
 function leisteBauen(){
   const links=[...document.querySelectorAll(".menu a[data-seite]")].filter(a=>LEISTE_ZEICHEN[a.dataset.seite]);
   if(!links.length)return;
   const nav=document.createElement("nav");nav.className="leiste";nav.setAttribute("aria-label","Bereiche, unten");
-  nav.innerHTML=links.map(a=>`<a href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LEISTE_ZEICHEN[a.dataset.seite]}</svg>${esc(a.textContent)}</a>`).join("");
+  nav.innerHTML=links.map(a=>`<a href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}">${leisteZeichen(a.dataset.seite)}${esc(a.textContent)}</a>`).join("");
+  /* Am Handy gibt es kein zweites Menü daneben: Was nicht in die Leiste passt (Bierkeller, Nasenspiel), steht auf der
+     Kontoseite. Wo die Leiste fehlt (Verkosten, Nasenspiel, Bearbeiten), stehen dort alle Bereiche. Sichtbarkeit in base.css. */
   document.body.append(nav);document.body.classList.add("mit-leiste");
-  /* Am Handy gibt es kein zweites Menü daneben: Was nicht in die Leiste passt (Bierkeller, Nasenspiel), steht im Konto-Menü.
-     Wo die Leiste fehlt (Verkosten, Nasenspiel, Bearbeiten), stehen dort alle Bereiche. Sichtbarkeit in base.css. */
-  const wer=document.querySelector("#loggedInView .acc-who");
-  if(!wer)return;
-  const mehr=document.createElement("nav");mehr.className="acc-bereiche";mehr.setAttribute("aria-label","Bereiche im Konto-Menü");
-  mehr.innerHTML=[...document.querySelectorAll(".menu a[data-seite]")].map(a=>`<a class="btn${a.classList.contains("nur-bm")?" nur-bm":" in-leiste"}" href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}"${a.hidden?" hidden":""}>${esc(a.textContent)}</a>`).join("");
-  wer.after(mehr);
 }
 function markMenu(){
   const s=document.body.dataset.seite;
-  document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite],.acc-bereiche a").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite]").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
 }
 function wireMenu(){
   const btn=$("#menuToggle");
@@ -253,12 +244,11 @@ function wireAccountPanel(){
   const toggle=$("#accountToggle"),panel=$("#accountPanel"),wrap=$("#accountWrap");
   if(!toggle||!panel||!wrap)return;
   toggle.onclick=()=>{
+    if(state.session&&panel.hidden){openKonto();return;}
     if(panel.hidden){
-      const extra=$("#accPanelExtra");if(extra){extra.hidden=true;extra.innerHTML="";}
-      $("#loggedOutView").hidden=!!state.session;
-      $("#loggedInView").hidden=!state.session;
+      backToMain();
       openPanel();
-      setTimeout(()=>{if(!state.session)$("#l_email")?.focus();},50);
+      setTimeout(()=>$("#l_email")?.focus(),50);
     }else{
       closePanel();
     }
@@ -276,17 +266,9 @@ function wireAccountPanel(){
     closePanel();toast("Angemeldet");
   };
   $("#forgotBtn").onclick=()=>openForgot($("#l_email").value.trim());
-  $("#accountBtn").onclick=openAccount;
-  $("#adminBtn").onclick=()=>{closePanel();openAdmin();};
-  $("#logoutQuickBtn").onclick=async()=>{$("#logoutQuickBtn").disabled=true;await sb.auth.signOut();$("#logoutQuickBtn").disabled=false;closePanel();toast("Abgemeldet");};
-  // Aktionsknöpfe, die ihr eigenes Seitenblatt öffnen (Neuer Sud, Als CSV sichern), schließen danach das Konto-Menü
-  $("#loggedInView").addEventListener("click",e=>{
-    if(e.target.closest("#accountBtn")||e.target.closest("#logoutQuickBtn"))return;
-    if(e.target.closest(".btn"))closePanel();
-  });
 }
 
-/* --- Passwort vergessen, Passwort festlegen: als Unteransicht im Konto-Menü --- */
+/* --- Passwort vergessen, Passwort festlegen: als Unteransicht beim Anmelden --- */
 function openForgot(prefill){
   showExtra(`<p class="acc-extra-title">Passwort vergessen</p>
     <form id="forgotForm" class="stack" novalidate>
@@ -331,37 +313,13 @@ function openSetPassword(kind){
   setTimeout(()=>$(invite?"#pw_name":"#pw_1")?.focus(),50);
 }
 
-/* --- Mein Konto: ebenfalls Unteransicht im Konto-Menü --- */
-function openAccount(){
-  const p=state.profile||{};
-  showExtra(`<p class="acc-extra-title">Mein Konto</p>
-    <form id="accForm" class="stack" novalidate>
-      <label class="f" for="acc_name">Name<input id="acc_name" autocomplete="name" value="${esc(p.name||"")}"></label>
-      <p class="hint">Angemeldet als ${esc(state.session?.user?.email||p.email||"")}${p.rolle?` · ${esc(ROLLEN[p.rolle])}`:""}</p>
-      <label class="f" for="acc_pw">Neues Passwort (leer lassen, um es zu behalten)<input id="acc_pw" type="password" autocomplete="new-password" minlength="8"></label>
-      <span class="err" id="accErr"></span>
-      <div class="acc-row"><button type="button" class="btn ghost" id="backAcc">Zurück</button><button class="btn primary" id="doAcc" type="submit">Speichern</button></div>
-    </form>`);
-  $("#backAcc").onclick=backToMain;
-  $("#accForm").onsubmit=async e=>{e.preventDefault();
-    const n=$("#acc_name").value.trim(),pw=$("#acc_pw").value;
-    if(!n){$("#accErr").textContent="Bitte einen Namen eintragen.";return;}
-    if(pw&&pw.length<8){$("#accErr").textContent="Das Passwort braucht mindestens 8 Zeichen.";return;}
-    $("#doAcc").disabled=true;$("#accErr").textContent="";
-    if(n!==p.name){const {error}=await sb.from("profile").update({name:n}).eq("id",p.id);if(error){$("#doAcc").disabled=false;$("#accErr").textContent=fehlertext(error);return;}state.profile.name=n;}
-    if(pw){const {error}=await sb.auth.updateUser({password:pw});if(error){$("#doAcc").disabled=false;$("#accErr").textContent=fehlertext(error);return;}}
-    renderChrome();closePanel();toast("Gespeichert");
-  };
+/* --- Kontoseite: eigene Datei core/konto.js, lädt erst beim Öffnen (der Admin-Teil daraus core/verwaltung.js) --- */
+const geladen={};
+function nachladen(datei){
+  return geladen[datei]=geladen[datei]||new Promise((ok,fehler)=>{const s=document.createElement("script");s.src=datei+VERSION;s.onload=ok;s.onerror=()=>{s.remove();delete geladen[datei];fehler(new Error("network"));};document.head.append(s);});
 }
-
-/* --- Verwaltung (nur Admin): eigene Datei core/verwaltung.js, lädt erst beim Öffnen --- */
-let verwaltungLib=null;
-async function openAdmin(){
-  if(!isAdmin())return;
-  try{
-    await (verwaltungLib=verwaltungLib||new Promise((ok,fehler)=>{const s=document.createElement("script");s.src="core/verwaltung.js"+VERSION;s.onload=ok;s.onerror=()=>{s.remove();verwaltungLib=null;fehler(new Error("network"));};document.head.append(s);}));
-    await KB.verwaltung.oeffnen();
-  }catch(e){toast(fehlertext(e));}
+async function openKonto(){
+  try{await nachladen("core/konto.js");await KB.konto.oeffnen();}catch(e){toast(fehlertext(e));}
 }
 
 /* --- Daten laden --- */
@@ -434,7 +392,7 @@ const KB = window.KB = {
   CONFIG, ROLLEN, RECHTE, $, esc, state, isBM, isAdmin, darf, siteUrl, sb: null, seite: null,
   fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
-  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden,
+  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
 };
 document.addEventListener("DOMContentLoaded", boot);
 
