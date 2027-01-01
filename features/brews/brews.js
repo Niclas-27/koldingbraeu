@@ -74,7 +74,6 @@ function chrome(){
   const istDetail=new URLSearchParams(location.search).has("sud");
   $("#sudeActions").hidden=istDetail;
   $("#newBtn").hidden=!KB.darf("sude")||istDetail;
-  $("#exportBtn").hidden=!bm;
   $("#chartBox").hidden=!bm;
   $("#sort").querySelector('option[value="note"]').hidden=!bm;
   if(!bm&&state.sort==="note"){state.sort="neu";$("#sort").value="neu";}
@@ -1253,10 +1252,10 @@ async function loadBrews(){
 
 KB.seite = {
   chrome,
+  konto:[{zeichen:"sichern",titel:"Sude als CSV sichern",zusatz:"Alle Sude als Tabelle herunterladen",tun:downloadCSV}], // Zeile auf der Kontoseite
   start(){
     const s=KB.lsGet("kb_sort");if(s){state.sort=s;$("#sort").value=s;}
     $("#newBtn").onclick=neuerSud;
-    $("#exportBtn").onclick=downloadCSV;
     $("#q").addEventListener("input",e=>{state.q=e.target.value;renderList();});
     $("#sort").addEventListener("change",e=>{state.sort=e.target.value;KB.lsSet("kb_sort",state.sort);renderList();});
   },

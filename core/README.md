@@ -4,8 +4,9 @@ Wird von jeder Seite geladen, vor dem Code des jeweiligen Bereichs.
 
 | Datei | Inhalt |
 |-------|--------|
-| `core.js`  | Supabase-Client, Anmeldung, Passwort vergessen/festlegen, Mein Konto, Rechte (`KB.darf`), Menü, Seitenblatt, Hilfsfunktionen. Stellt alles unter `window.KB` bereit. |
-| `verwaltung.js` | Verwaltung für Admins (Rollen, Rechte je Person, Einladen, Bierstile). `openAdmin()` lädt sie erst beim Öffnen nach. |
+| `core.js`  | Supabase-Client, Anmeldung, Passwort vergessen/festlegen, Rechte (`KB.darf`), Menü, Seitenblatt, Hilfsfunktionen. Stellt alles unter `window.KB` bereit. |
+| `konto.js` | Kontoseite: Dolde, Name, Passwort, Brauerei, Abmelden. `openKonto()` lädt sie erst beim Tippen auf die Dolde oben rechts. |
+| `verwaltung.js` | Abschnitt „Als Admin“ der Kontoseite mit Unterseiten (Rollen, Rechte je Person, Einladen, Bierstile). Lädt nur für Admins. |
 | `base.css` | Farben (hell/dunkel), Schriften, Kopf, Menü, Knöpfe, Formulare, Seitenblatt, Ranglisten, aufklappbare Details, Fußzeile, Textseiten, Logo-Animation |
 
 ## Logo-Animation
@@ -24,6 +25,7 @@ KB.seite = {
   start()  { /* einmalig: Knöpfe verdrahten */ },
   chrome() { /* Kopfzeile je nach Rolle anpassen (optional) */ },
   async laden() { /* Daten laden und anzeigen – läuft nach jeder An-/Abmeldung erneut */ },
+  konto: [{zeichen, titel, zusatz, tun}], // zusätzliche Zeilen unter „Brauerei“ auf der Kontoseite (optional, nur Braumeister)
 };
 ```
 
@@ -43,8 +45,11 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 
 ## Verwaltung und Rechte (seit 01.01.2027)
 
-- Aufbau: kurze Übersicht im Seitenblatt, jede Zeile öffnet eine Unterseite mit Zurück-Knopf.
-  Neue Einstellungen gehören auf eine Unterseite, nicht auf die Übersicht.
+- Ein Tipp auf die eigene Dolde oben rechts öffnet die Kontoseite im Seitenblatt: Dolde und Name, dann Brauerei, Für dich,
+  Als Admin, Abmelden. „Brauerei“ steht oben, weil Bierkeller und Nasenspiel am Handy nur dort zu finden sind.
+- Jede Zeile öffnet eine Unterseite mit Zurück-Knopf. Neue Einstellungen gehören auf eine Unterseite.
+- Die Dolde gehört fest zum Konto (`profile.dolde_id`, `supabase/konto_dolde.sql`) und gilt auch am Verkostungstisch. Beim
+  ersten Gestalten fragt die Seite „Ist das deine?“, wenn es Dolden mit demselben Vornamen gibt.
 - Rollen: Admin, Braumeister, Gesperrt. Je Braumeister lassen sich einzelne Rechte abschalten (`RECHTE` in `core.js`,
   gespeichert in `profile.rechte_aus`). Ansehen dürfen Braumeister immer alles.
 - In der Oberfläche: `KB.isBM()` fürs Ansehen, `KB.darf("sude")` für Knöpfe, die etwas ändern.

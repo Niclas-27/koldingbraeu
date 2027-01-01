@@ -1,4 +1,4 @@
--- Koldingbräu – Rechte je Braumeister (Verwaltung → „Wer darf was?“, core/verwaltung.js)
+-- Koldingbräu – Rechte je Braumeister (Kontoseite → „Wer darf was?“, core/verwaltung.js)
 -- Setzt supabase/core.sql, features/*/schema.sql und features/*/schema/*.sql voraus.
 --
 -- WANN: darf VOR dem Veröffentlichen laufen. Es kommt nur etwas hinzu: eine Spalte (leer = darf alles), eine Funktion und
