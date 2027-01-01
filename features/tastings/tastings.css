@@ -229,10 +229,8 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .seite-frei .zur-note{font-size:.85rem;padding:13px 6px;margin:-13px -6px}
 #bWeiter,#bZurueck{min-height:48px;font-size:1rem;flex:1;justify-content:center}
 /* Braumeister-Ansicht */
-.qrbox{align-items:flex-start}
 .qr{background:#fff;border-radius:8px;padding:4px;line-height:0;width:180px;max-width:100%}
 .qr svg{width:100%;height:auto;display:block}
-button.qr{border:0;cursor:pointer}
 .vk-kopier{display:flex;align-items:center;justify-content:space-between;gap:10px;align-self:stretch}
 .vk-kopie{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--amber-text);cursor:pointer}
 .vk-kopie:hover{background:var(--amber-soft)}
@@ -249,15 +247,24 @@ button.qr{border:0;cursor:pointer}
 .plist .pa{display:flex;gap:4px;align-items:center}
 .plist .x{width:32px;height:32px}
 .plist .x[disabled]{opacity:.3;cursor:default}
-.vs{border-top:1px dashed var(--line);padding-top:6px}
-.vs-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 0}
-.vs-row small{display:block}
-.tn{display:flex;flex-wrap:wrap;gap:6px}
-.tn-tag{display:inline-flex;align-items:center;gap:4px}
-.tn-dolde{border:0;background:none;padding:2px;margin:0;cursor:pointer}
-.tn-dolde svg{height:34px;width:auto}
-.tn-x{border:0;background:transparent;padding:0;margin:0 0 0 2px;color:var(--muted);cursor:pointer;font-size:.8rem;line-height:1}
-@media (hover:hover){.tn-x:hover{color:var(--warn)}}
+/* Leitungsseite: je Phase wenige Schritte untereinander (01.01.2027) */
+.vk-schritte{display:flex;flex-direction:column;gap:16px;max-width:640px;margin-top:18px}
+.vk-schritte>.hint{margin:-6px 0 0;text-align:center}
+.vk-qr{flex-direction:row;align-items:center;gap:16px;width:100%;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vk-qr .qr{flex:none;width:104px;padding:6px}
+.vk-qr b{display:block;font-size:1.1rem}
+.vk-qr small{display:block;margin-top:3px;color:var(--muted);font-size:.88rem;line-height:1.4}
+.qr-hinweis{text-align:center}
+.tisch-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tisch-liste{list-style:none;margin:0;padding:0}
+.tisch-liste li+li{border-top:1px solid var(--line)}
+.tisch-liste li>*{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.tisch-liste button{cursor:pointer}
+.tisch-liste svg{height:38px;width:auto;justify-self:center}
+.tisch-liste b{overflow-wrap:anywhere}
+.tisch-liste small{color:var(--muted);font-size:.88rem}
+.tisch-liste .fertig{color:var(--ink);font-weight:600}
+.zf-stand{margin:0}.zf-stand b{display:block;font-size:1.1rem}.zf-stand small{color:var(--muted);font-size:.92rem}
 .stats.mini{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0}
 .stats.mini .stat b{font-size:1.7rem}
 .bw{display:flex;flex-direction:column}
@@ -538,7 +545,7 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
    fängt aber keine Klicks ab. Größe in Pixeln setzt das Skript. */
 .eh-kanone{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
-/* Verwaltung: „Abschluss vorbereiten“ / „Zusammenfassungen“ */
+/* Verwaltung: „Aufdecken“ / „Zusammenfassungen“ */
 .zf-hinweis{border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--surface);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .zf-hinweis p{margin:0}
 .zf-bitte{font-family:var(--font-data);font-size:.85rem;user-select:all;overflow-wrap:anywhere}

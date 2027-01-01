@@ -93,6 +93,7 @@ const AKTION_ZEICHEN={
   oeffnen:"M5.5 10.5h13v9.5h-13zM8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2M12 14v2.5",
   auge:"M3 12c2.5-4.3 5.5-6.5 9-6.5s6.5 2.2 9 6.5c-2.5 4.3-5.5 6.5-9 6.5S5.5 16.3 3 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
   sichern:"M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15",
+  foto:"M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10.2a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z",
   loeschen:"M5 7h14M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.3 10.5v6M13.7 10.5v6",
 };
 const aktionZeichen=n=>`<svg class="vw-z" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AKTION_ZEICHEN[n]}"/></svg>`;
@@ -422,7 +423,7 @@ const KB = window.KB = {
   CONFIG, ROLLEN, RECHTE, $, esc, state, isBM, isAdmin, darf, siteUrl, sb: null, seite: null,
   fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
-  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, aktionenZeile, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
+  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, aktionenZeile, aktionZeichen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
 };
 document.addEventListener("DOMContentLoaded", boot);
 

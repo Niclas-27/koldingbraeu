@@ -8,19 +8,19 @@ am Ende das Ranking aufdecken. Die Ergebnisse fließen in die Liga.
 | Adresse | Ansicht | Für |
 |---------|---------|-----|
 | `verkostung.html` | Übersicht: bisherige Verkostungen als Karten | alle; oben eine Karte, wenn ein Abend ansteht oder läuft |
-| `?v=<code>` | Mitmachen: Name eingeben, Bewertungsbogen, Live-Zwischenstand, Biere vorschlagen | Gäste (Link im QR-Code) |
-| `?id=<uuid>` | Verwalten: QR-Code, Biere, Status, Live-Auswertung, Ausblenden, Korrekturen | Braumeister / Admin |
+| `?v=<code>` | Mitmachen: Name eingeben, Bewertungsbogen, Fotos | Gäste (Link im QR-Code) |
+| `?id=<uuid>` | Leiten: je Phase nur, was gerade dran ist (siehe „Leitungsseite“) | Braumeister / Admin |
 | `?e=<uuid>` | Ergebnisseite: Rangliste (blind: mit Probenbuchstabe), Einzelnoten, Profil, Kommentare; für Teilnehmer die Fotos vom Abend | alle (nur abgeschlossene) |
 
-Ablauf: *In Vorbereitung* → *Läuft* → *Abgeschlossen*. Beim Abschließen prüft der Braumeister erst Texte und Titel („Abschluss vorbereiten“), danach sehen
+Ablauf: *In Vorbereitung* → *Läuft* → *Abgeschlossen*. Beim Abschließen sieht der Braumeister erst, wer noch fehlt und ob die Texte da sind, danach sehen
 alle die Siegerehrung und dann die Rangliste (siehe „Abschluss“ unten).
 
 ## Wer darf was
 
 | Rolle | Darf |
 |-------|------|
-| Gast | per Code beitreten (nur Name), bewerten solange „Läuft“, eigene Bewertung ändern, vor Beginn Biere vorschlagen; Ergebnisse lesen |
-| Braumeister | Verkostungen und Biere anlegen/bearbeiten, Status setzen, Vorschläge übernehmen, Bewertungen ausblenden; alle Namen und Kommentare sehen |
+| Gast | per Code beitreten (nur Name), bewerten solange „Läuft“, eigene Bewertung ändern; Ergebnisse lesen |
+| Braumeister | Verkostungen und Biere anlegen/bearbeiten, Status setzen, Bewertungen ausblenden; alle Namen und Kommentare sehen |
 | Admin | zusätzlich löschen (auch einzelne Teilnehmer samt ihrer Bewertungen), Bewertungen ändern und nachtragen (mit Vermerk und ursprünglicher Note), Bierstile ergänzen |
 
 Öffentlich (Ergebnisseite): Teilnehmernamen, Noten, Kommentare **ohne** Zuordnung. Wer welche Note gab, sehen nur Braumeister. Die Galerie-Fotos sind nicht öffentlich – sehen dürfen sie nur Braumeister und die Teilnehmer dieser Verkostung (siehe „Bilder“ unten).
@@ -46,8 +46,8 @@ QR-Codes erzeugt `lib/qr.js` im Browser – ohne fremden Dienst.
 
 ## Bilder
 
-- **Titelbild** (optional) lädt ein Braumeister in der Verwaltung hoch (Abschnitt „Fotos“). Es erscheint beim Mitmachen und auf der Ergebnisseite. Öffentlich sichtbar.
-- **Vorschau in „Bisherige Verkostungen“**: standardmäßig eine Reihe eckiger Bierdeckel aus den Kronkorken der Biere (`Bilder.deckelVorschau` in `lib/bilder.js`, als SVG im Browser gezeichnet, Verdrehung fest je Verkostung). Mit dem Schalter „Eigenes Foto als Vorschau“ (Abschnitt „Fotos“, Spalte `verkostungen.eigenes_foto`, `schema/18_vorschau_bierdeckel.sql`) zeigt die Karte stattdessen das Titelbild.
+- **Titelbild** (optional) lädt ein Braumeister auf der Leitungsseite hoch (drei Punkte, nach dem Abschluss Abschnitt „Fotos“). Es erscheint beim Mitmachen und auf der Ergebnisseite. Öffentlich sichtbar.
+- **Vorschau in „Bisherige Verkostungen“**: standardmäßig eine Reihe eckiger Bierdeckel aus den Kronkorken der Biere (`Bilder.deckelVorschau` in `lib/bilder.js`, als SVG im Browser gezeichnet, Verdrehung fest je Verkostung). Ohne Biere zeigt die Karte das Titelbild. Den Schalter „Eigenes Foto als Vorschau“ gibt es seit 01.01.2027 nicht mehr; die Spalte `verkostungen.eigenes_foto` bleibt ungenutzt.
 - **Vorschau auf der Einladungsseite `?a=`** (`announce.js`, Klasse `.ank-seite`, Daten aus `vk_ankuendigung`): dieselbe Bierdeckel-Reihe, wenn die Verkostung nicht blind ist, Biere hat und kein Titelbild gesetzt ist.
 - **Fotos vom Abend für Teilnehmer** (seit 10.11.2026): Wer eingecheckt ist (Code + Name, persönlicher Schlüssel im Browser), sieht die ganze Galerie – während des Abends in der Gästeansicht, nach dem Abschluss unbegrenzt auf der Ergebnisseite; als Raster mit „von <Name>“ und Vollbild zum Durchwischen (`Bilder.zeigenRoh`). Neue Fotos sind sofort sichtbar; unpassende löscht ein Braumeister. Die Edge Function `galerie-ansehen` prüft den Schlüssel und liefert signierte Links (1 Stunde); Besucher ohne Teilnahme sehen auf der Ergebnisseite keinen Hinweis auf die Galerie. Angemeldete Braumeister sehen sie dort seit 01.01.2027 immer, auch ohne passenden Schlüssel auf dem Gerät (`galerieFuerBraumeister` in `results.js`, direkt über RLS). Die Ergebnisseite kennt den Code nicht: sie schickt alle im Browser gespeicherten Gast-Schlüssel (`kb_gast_<code>`, `kb_gast_e_<id>`, max. 20) mit der Verkostungs-ID. Für ein neues Gerät gibt es den persönlichen Link `?v=<code>&t=<schlüssel>` („Meinen Link teilen“); die Gästeseite übernimmt den Schlüssel und entfernt ihn aus der Adresszeile. Gemeinsamer Code: `gastGalerie*` in `common.js`. Kein Schutz gegen Screenshots oder Weitergabe des persönlichen Links.
 - **Galerie** (27.10.–10.11.2026 nur für Braumeister/Admin sichtbar): Teilnehmer laden während der Verkostung bis zu neun Fotos hoch (bis 10.11.2026: drei; Knopf „+ Foto hinzufügen“). Ihr Zuschnitt hat seit 10.11.2026 nur einen Schritt (`Bilder.waehlen({ohneVorschau: true})`, Vorschau-Quadrat mittig). Das läuft über die Edge Function `galerie-hochladen`, die Code, persönlichen Schlüssel, Status und das Limit prüft – Teilnehmer haben keinen direkten Speicherzugriff. Die öffentliche Ergebnisseite zeigt die Galerie nicht mehr. Braumeister sehen die Galerie in der Verwaltung über kurzlebige Signed URLs (`Bilder.galerieSignierteUrls`) und können ebenfalls Fotos ergänzen/löschen. Seit 07.11.2026 nutzt die Verwaltung dasselbe Galerie-Modul wie „Fotos vom Brautag“ (`Bilder.galerieModul`): mehrere Fotos auf einmal (Auswahl oder Drag & Drop), je Foto Bildunterschrift und Zuschnitt vor dem Hochladen, nachträglich Bildunterschrift, Aufnahmedatum und „Ausschnitt ändern“ (auch für Gäste-Fotos; unter Gäste-Fotos steht „von <Name>“). Spalten `bildunterschrift`/`aufgenommen` und die Update-Policy: `schema/14_galerie_beschriftung.sql`. Während Ablage oder Bearbeiten offen sind, setzt das Live-Neuladen der Verwaltung aus. Gäste schneiden ihr Foto ebenfalls zu; `galerie-hochladen` nimmt dafür optional `ausschnitt` (JSON) und `basis` (unbeschnittenes Foto, nur wenn wirklich beschnitten) an und legt einen Eintrag in `bild_ausschnitte` an; `galerie-loeschen` räumt Basisbild und Eintrag mit weg.
@@ -86,7 +86,7 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Stellen, und „Bist du das?“ bietet sie niemand anderem mehr an. Bis dahin wird sie über den Rufnamen gefunden.
 - **Zurückhaltung (Wunsch Niels):** Dolden nur dort, wo ohnehin ein Name steht; klein, still, höchstens einmal groß pro Seite.
 - **Grenze:** Fremde Dolden stehen nie an einer Note oder einem Kommentar, denn wer was vergeben hat, sehen nur Braumeister.
-- **Braumeister** sehen die Dolden in der Verwaltung unter „Teilnehmer“ und löschen eine durch Antippen.
+- **Braumeister** sehen die Dolden auf der Leitungsseite unter „Am Tisch“; löschen geht, indem man den Gast antippt.
 - **Datenbank:** Tabelle `dolden`, Spalte `teilnehmer.dolde_id`, Funktionen `vk_tisch`, `vk_dolde_suchen`, `vk_dolde_setzen`
   (`schema/21_dolden.sql`), `vk_runde` (`schema/22_runde.sql`). Fehlen sie, läuft die Verkostung ohne Dolden weiter.
 
@@ -160,8 +160,8 @@ erratbar zu werden. Ein späteres Umbenennen ändert den Code nicht mehr.
 
 - **Felder:** `verkostungen.uhrzeit` und `verkostungen.einladungstext` (max. 1000 Zeichen), beide freiwillig, im
   Formular „Bearbeiten“. Beides ist öffentlich lesbar (Ankündigungsseite).
-- **Verwaltung:** Box „Gäste einladen“ mit Vorschau der Nachricht und „Einladung teilen“ (`einladungTeilen()` in
-  `common.js`: `navigator.share`, sonst Zwischenablage). Die bisherige QR-Box heißt „Mitmachen am Abend“.
+- **Leitungsseite:** Blatt „Gäste einladen“ mit Vorschau der Nachricht und „Einladung teilen“ (`einladungTeilen()` in
+  `common.js`: `navigator.share`, sonst Zwischenablage).
 - **Link in der Einladung** = Ankündigung, nicht Mitmachen: auf kolding.de `/verkostung/<id>/` (Vorschauseite
   mit WhatsApp-Bild aus `scripts/build-previews.mjs`, Ziel `verkostung.html?a=<id>`), lokal direkt `?a=<id>`
   (`ankuendigungLink()`). Neue Verkostungen haben bis zum nächsten Build (spätestens 4 h) noch keine
@@ -431,7 +431,7 @@ Ziel: ein lustigerer Abschluss. Drei Bausteine, bewusst klein gehalten – der N
   mit Gewicht, der Kronkorken dreht sich ein, und das Konfetti startet erst nach der Landung. Bei „Bewegung reduzieren“
   nur ein kurzes Überblenden, die Note steht sofort da. Aufgeklappte Biere in der Rangliste blenden ihre Details ein.
 
-**Verwaltung:** „Abschließen und aufdecken“ öffnet den Zwischenschritt „Abschluss vorbereiten“ (`zusammenfassungen()`
+**Verwaltung:** „Abschließen und aufdecken“ öffnet das Blatt „Aufdecken“ (`zusammenfassungen()`
 in `admin.js`): Rangfolge mit Titeln und einem Textfeld je Bier, darunter der automatische Text, solange das Feld leer ist, „Texte neu laden“ (holt
 neue Texte aus der Datenbank, ohne selbst Geändertes zu überschreiben), „Jetzt aufdecken“ (speichert und schließt
 ab). Aufdecken geht auch ohne Texte. Bei abgeschlossenen Verkostungen öffnet „Zusammenfassungen“ dasselbe Blatt zum
@@ -451,12 +451,19 @@ Ergebnisseite); Zitate nur wörtlich aus den Kommentaren; ausgeblendete Bewertun
 erfinden. Die Spalte `proben.zusammenfassung_test` enthält nur noch sechs alte Testtexte (mit Namen, veraltete
 Noten) als Sicherung und wird nirgends angezeigt.
 
-## Knöpfe in Verwaltung und Ergebnis (01.01.2027)
+## Leitungsseite und Ergebnis (seit 01.01.2027)
 
-- **Vor dem Abschluss** ist `?id=` die Seite der Verkostung: Hauptknopf „Verkostung starten“ bzw. „Abschließen und
-  aufdecken“, oben rechts der Stift, für Admins dazu die drei Punkte mit „Löschen“.
+Vorher stand in jeder Phase alles untereinander. Jetzt zeigt `?id=` je Phase nur, was gerade dran ist (`detailZeigen` in
+`admin.js`); alles Seltene öffnet sich als Blatt.
+
+- **Vorbereitung:** Biere, „Gäste einladen“ (Blatt mit Vorschau), „Verkostung starten“. Drei Punkte: Titelbild, Löschen.
+- **Läuft:** „Selbst mitbewerten“ bzw. „Weiter bewerten“, QR-Code (antippen: groß, mit Code und Link), „Am Tisch“ mit dem
+  Stand je Gast, „Abschließen und aufdecken“. Drei Punkte: Zwischenstand, Biere ändern, Fotos und Titelbild, Gäste einladen,
+  Löschen. Einen Gast antippen: Dolde löschen oder (Admin) entfernen.
+- **Nichts verraten:** Die Leitung bewertet oft auf demselben Handy mit. Darum stehen am Abend weder Biernamen noch Noten auf
+  der Seite, und im Blatt „Aufdecken“ sind die Texte zugeklappt („Texte lesen und ändern“).
 - **Danach** ist die Ergebnisseite `?e=` die einzige Anlaufstelle: Hauptknopf „Siegerehrung ansehen“, hinter den drei
   Punkten Bearbeiten, Zusammenfassungen, „Noten, Gäste und Fotos“, Wieder öffnen, Löschen (`ergebnisAktionen` in
-  `admin.js`). „Noten, Gäste und Fotos“ ist die alte Verwaltungsseite `?id=`; sie führt nur zurück zum Ergebnis.
-- Der QR-Code wird beim Antippen groß, Link und Code haben je ein Kopier-Symbol, „Selbst mitbewerten“ fehlt nach dem
-  Abschluss.
+  `admin.js`). „Noten, Gäste und Fotos“ ist `?id=` nach dem Abschluss, ohne QR-Code; sie führt nur zurück zum Ergebnis.
+- **Weggefallen, weil nie benutzt:** Biervorschläge von Gästen (Tabelle `vorschlaege` und `vk_vorschlagen` bleiben in der
+  Datenbank), „Eigenes Foto als Vorschau“, Hochladen von Galerie-Fotos auf dieser Seite. Fotos kommen beim Mitbewerten dazu.
