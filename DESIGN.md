@@ -88,8 +88,8 @@ components:
   input:
     backgroundColor: "{colors.papier}"
     textColor: "{colors.schaum}"
-    rounded: "{rounded.feld}"
-    padding: "8px 10px"
+    rounded: "{rounded.karte}"
+    padding: "8px 14px"
   card:
     backgroundColor: "{colors.papier}"
     textColor: "{colors.schaum}"
@@ -207,7 +207,7 @@ Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel �
 
 ## Shapes
 
-Zwei Formfamilien. Die Bedienung ist rund: Knöpfe, Chips, Menü und Status sind Pillen (999px), die Suche hat 14px Ecken, Kreisknöpfe fürs Schließen. Die Inhalte sind weich-eckig: Karten, Hinweise und Dialoge 10px, Felder und Fotos 8px, das Konto-Panel 16px. Dazu kommen die Bier-Formen: der gezackte Kronkorken als Clip-Pfad für Fotos (`.kb-zack`), die Flasche im Hochformat 3:4, die eckigen Bierdeckel und die Logo-Flasche.
+Zwei Formfamilien. Die Bedienung ist rund: Knöpfe, Chips, Menü und Status sind Pillen (999px), die Suche hat 14px Ecken, Kreisknöpfe fürs Schließen. Die Inhalte sind weich-eckig: Karten, Hinweise und Dialoge und Felder 10px, Fotos 8px, das Konto-Panel 16px. Dazu kommen die Bier-Formen: der gezackte Kronkorken als Clip-Pfad für Fotos (`.kb-zack`), die Flasche im Hochformat 3:4, die eckigen Bierdeckel und die Logo-Flasche.
 
 ## Components
 
@@ -238,7 +238,10 @@ Handfest, knapp, pillenförmig.
 - **Internal Padding:** 16px 18px, 12px Abstand innen.
 
 ### Inputs / Fields
-- **Style:** Papier, 1px Fuge, 8px Ecken, 8px 10px, mindestens 16px Schrift. Beschriftung darüber in Treber, 0.8rem, bleibt sichtbar.
+- **Style:** Papier, 1px Fuge, 10px Ecken, 48px hoch, 8px 14px, mindestens 16px Schrift. Beschriftung darüber in Treber, 0.9rem, bleibt sichtbar. Dieselben Maße wie in Elia, die Farben sind eigen.
+- **Zeilenlisten (Malz, Hopfen, Rasten):** Felder und Löschen-Knopf 44px hoch, 8px 10px, Mini-Beschriftung 0.8rem.
+- **Ankreuzfelder:** 22px, die Zeile ist mindestens 44px hoch und ganz antippbar.
+- **Knöpfe in Formularen:** mindestens 44px hoch.
 - **Focus:** globaler Würze-Ring.
 - **Error:** Sudrot-Text darunter (`.err`).
 

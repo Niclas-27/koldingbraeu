@@ -240,26 +240,30 @@ select.sort{border:1px solid var(--line);background:var(--surface);border-radius
 form{display:flex;flex-direction:column;gap:22px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 legend{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--amber-text);margin-bottom:6px;padding:0}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 @media (max-width:480px){.grid2{grid-template-columns:1fr}}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);min-width:0}
+/* Felder in denselben Maßen wie in Elia (seit 01.01.2027): einzeln 48px hoch, in Zeilenlisten 44px, 10px Ecken */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted);min-width:0}
 /* font-size mindestens 16px (1rem): iOS Safari zoomt sonst beim Fokussieren eines
    Eingabefelds automatisch in die Seite hinein (u. a. beim Antippen von E-Mail/
    Passwort im Konto-Panel) – sichtbar als „Panel wird breiter“/seitliches Scrollen,
    bis man wieder manuell herauszoomt. */
-label.f input[type=date],label.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;max-width:100%;min-height:2.6rem;text-align:left}
+label.f input[type=date],label.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;max-width:100%;text-align:left}
 label.f input[type=date]::-webkit-date-and-time-value,label.f input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
-label.f input,label.f select,label.f textarea,.rowlist input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-size:1rem;color:var(--ink);width:100%;min-width:0}
+label.f input,label.f select,label.f textarea,.rowlist :is(input,select){border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:48px;padding:8px 14px;font-size:1rem;color:var(--ink);width:100%;min-width:0}
+label.f textarea{padding:11px 14px}
+.rowlist :is(input,select){min-height:44px;padding:8px 10px}
 textarea{resize:vertical;min-height:70px}
 .rowlist{display:flex;flex-direction:column;gap:6px}
-.rowlist .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) 36px;gap:6px;align-items:end}
-.rowlist .r.one{grid-template-columns:minmax(0,1fr) 36px}
+.rowlist .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) 44px;gap:8px 6px;align-items:end}
+.rowlist .r.one{grid-template-columns:minmax(0,1fr) 44px}
 /* rf = ein Eingabefeld samt dauerhaft sichtbarer Mini-Beschriftung (siehe rf() in brews.js) –
    anders als der Platzhaltertext im Feld verschwindet die Beschriftung nicht nach dem Ausfüllen. */
 .rowlist .r .rf{display:flex;flex-direction:column;gap:3px;min-width:0}
-.rowlist .r .rf span{font-size:.72rem;color:var(--muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x{border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer;color:var(--muted)}
-.add{align-self:flex-start;border:1px dashed var(--line);background:transparent;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.rowlist .r .rf span{font-size:.8rem;color:var(--muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:10px;cursor:pointer;color:var(--muted)}
+.add{align-self:flex-start;border:1px dashed var(--line);background:transparent;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:.9rem;color:var(--muted)}
+:is(form,.sheet-foot,.edit-fuss) .btn{min-height:44px}
 .err{color:var(--warn);font-size:.85rem}
 /* Liegt eine feste Knopfleiste unten (Sud bearbeiten, Assistent, offenes Seitenblatt), rückt die Meldung darüber,
    statt den Weiter-/Speichern-Knopf zu verdecken. */
@@ -280,8 +284,8 @@ a{color:var(--amber-text)}
 .hint{color:var(--muted);font-size:.88rem;margin:0}
 .ok{color:var(--blau);font-size:.9rem}
 .linkbtn{background:none;border:0;padding:0;color:var(--amber-text);cursor:pointer;font:inherit;font-size:.88rem;text-decoration:underline;align-self:flex-start}
-.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;cursor:pointer}
-.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--amber)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:.92rem;cursor:pointer}
+.check input{flex:none;margin:0;width:22px;height:22px;accent-color:var(--amber)}
 /* --- Kennzeichnung öffentlich / intern --- */
 .tag.intern{border-color:var(--warn);color:var(--warn)}
 .tag.pub{border-color:var(--blau);color:var(--blau)}
