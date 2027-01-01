@@ -164,6 +164,14 @@ async def main():
             await pg.goto(BASE + "index.html"); await pg.click(".leiste a[data-seite=liga]"); await pg.wait_for_url("**/liga.html")
             pruefe(f"{art}: Tipp auf Liga öffnet die Liga und markiert sie", "Liga" in await pg.inner_text(".leiste a[aria-current=page]"))
         await seite("bm", "index.html", "sude_ipad_quer", leiste_ipad, 1180, 820, True)
+        async def felder(pg):
+            await pg.goto(BASE + "rezepte.html?id=r1"); await pg.click("#rzEdit, .akt-knopf >> nth=0"); await pg.wait_for_selector(".rowlist.rz5")
+            masse = await pg.evaluate("""(() => { const da = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent && !["checkbox", "radio", "file"].includes(e.type));
+                const hoch = s => Math.min(...da(s).map(e => e.getBoundingClientRect().height));
+                return [hoch("label.f input, label.f select"), hoch(".rowlist input, .rowlist select"), hoch(".rowlist .x"), Math.min(...da("input, select, textarea").map(e => parseFloat(getComputedStyle(e).fontSize)))]; })()""")
+            pruefe("Handy: Felder 48px, Zeilenlisten samt Löschen-Knopf 44px hoch, Schrift mindestens 16px (sonst zoomt iOS)", masse[0] >= 48 and masse[1] >= 44 and masse[2] >= 44 and masse[3] >= 16)
+            pruefe("Handy: Rezept bearbeiten ragt nicht seitlich hinaus", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        await seite("bm", "index.html", "felder_handy", felder, 390, 844)
         await seite("bm", "index.html", "sude_ipad_hoch", leiste_ipad, 820, 1180, True)
 
         print("Verkostungen")

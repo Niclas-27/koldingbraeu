@@ -112,21 +112,20 @@
 .hops span{color:var(--muted);font-family:var(--font-data);font-size:.82rem}
 .lock{font-size:.7rem;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 6px;line-height:1.5}
 /* Strukturierte Eingabe: Malz (Sorte, Gramm, EBC), Hopfen (Sorte, Gramm, Alpha, Minuten, Art) */
-.rowlist.m3 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.7fr) 36px}
-.rowlist.h5 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) 36px}
-.rowlist.h5 select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 6px;font-size:.9rem;min-width:0}
+.rowlist.m3 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.7fr) 44px}
+.rowlist.h5 .r{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr) 44px}
 /* Mobil: Sorte oben über die volle Breite, darunter Gramm/%Alpha/Minuten nebeneinander, darunter
    Art + Löschen – feste Zuordnung über grid-template-areas statt Auto-Flow, da die Kind-Elemente
    jetzt rf-Wrapper sind (Label + Feld) und nicht mehr bloße <input>/<select> (siehe rf() in brews.js). */
 @media (max-width:560px){
   /* Malz/Zwischenmessungen: erstes Feld (Sorte/Bezeichnung) oben über die volle Breite, damit die Zahlenfelder
      darunter breit genug für vierstellige Werte sind (vorher wurde "4000" Gramm abgeschnitten). */
-  .rowlist.m3 .r{grid-template-columns:1fr 1fr 36px;grid-template-areas:"a a a" "b c del"}
+  .rowlist.m3 .r{grid-template-columns:1fr 1fr 44px;grid-template-areas:"a a a" "b c del"}
   .rowlist.m3 .r .rf:nth-child(1){grid-area:a}
   .rowlist.m3 .r .rf:nth-child(2){grid-area:b}
   .rowlist.m3 .r .rf:nth-child(3){grid-area:c}
   .rowlist.m3 .r .x{grid-area:del}
-  .rowlist.h5 .r{grid-template-columns:1fr 1fr 1fr 36px;grid-template-areas:"sorte sorte sorte sorte" "gramm alpha zeit del" "art art art art"}
+  .rowlist.h5 .r{grid-template-columns:1fr 1fr 1fr 44px;grid-template-areas:"sorte sorte sorte sorte" "gramm alpha zeit del" "art art art art"}
   .rowlist.h5 .r .rf:nth-child(1){grid-area:sorte}
   .rowlist.h5 .r .rf:nth-child(2){grid-area:gramm}
   .rowlist.h5 .r .rf:nth-child(3){grid-area:alpha}
@@ -282,9 +281,9 @@ button.wahl-k:hover{border-color:var(--muted)}
 }
 
 /* Zwischenmessungen mit Messdatum (seit 07.12.2026): Datum | Bezeichnung | °P | °Brix | ✕ */
-.rowlist.m4 .r{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) 36px}
+.rowlist.m4 .r{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) 44px}
 @media (max-width:560px){
-  .rowlist.m4 .r{grid-template-columns:1fr 1fr 36px;grid-template-areas:"dat bez bez" "p b del"}
+  .rowlist.m4 .r{grid-template-columns:1fr 1fr 44px;grid-template-areas:"dat bez bez" "p b del"}
   .rowlist.m4 .r .rf:nth-child(1){grid-area:dat}
   .rowlist.m4 .r .rf:nth-child(2){grid-area:bez}
   .rowlist.m4 .r .rf:nth-child(3){grid-area:p}
