@@ -133,7 +133,7 @@ Seit 31.12.2026 gibt es nur noch die dunkle Fassung: Braun, Bernstein und wenige
 
 ### Primary
 - **Würze** (`wuerze`, `--amber`): der einzige Akzent. Links, Fokusring, Abschnittsüberschriften, Kronkorken im Logo, Bierpegel der Ladeflasche und die mittlere Note (g2).
-- **Dunkle Würze** (`wuerze-soft`, `--amber-soft`): Fläche für Auswahl und Hervorhebung (aktiver Menüpunkt, „Zuletzt gebraut“, Avatar, Hinweise).
+- **Dunkle Würze** (`wuerze-soft`, `--amber-soft`): Fläche für Auswahl und Hervorhebung (aktiver Menüpunkt, Avatar, Hinweise). „Zuletzt gebraut“ nimmt stattdessen einen dunklen Ton des Kronkorkens an (feste Helligkeit, damit die Schrift lesbar bleibt) und fällt ohne Farbe auf Dunkle Würze zurück.
 
 ### Secondary
 - **Dolde** (`dolde`, `--gut`): gute Note (g1), sonst nichts.

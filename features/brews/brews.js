@@ -101,9 +101,47 @@ function renderStats(){
 function renderZuletzt(){
   const nachDatum=state.brews.filter(b=>b.datum&&b.status!=="entwurf").sort((a,c)=>c.datum.localeCompare(a.datum));
   const gaert=nachDatum.find(b=>b.status==="gaerung"),b=gaert||nachDatum[0];
-  $("#zuletzt").innerHTML=!b?"":`<a class="zuletzt" href="index.html?sud=${esc(b.id)}">
-    <span class="zl-text"><span class="kicker">${gaert?"Gärt gerade":"Zuletzt gebraut"}</span><b>${esc(title(b))}</b><span class="hint">${esc(fmtDateLong(b.datum))}</span>
-    <span class="num">${esc([fmtNum(b.stammwuerze,"°P"),b.flaschen?b.flaschen+" Fl.":null].filter(Boolean).join(" · "))}</span></span>${sudBild(b)}</a>`;
+  if(!b){$("#zuletzt").innerHTML="";return;}
+  const flasche=b.bild_flasche||b.bild_etikett,bild=sudBild(b);
+  $("#zuletzt").innerHTML=`<a class="zuletzt" href="index.html?sud=${esc(b.id)}">
+    <span class="zl-kopf"><span class="zl-text"><span class="kicker">${gaert?"Gärt gerade":"Zuletzt gebraut"}</span><b>${esc(title(b))}</b><span class="hint">${esc(fmtDateLong(b.datum))}</span></span>${
+      flasche?`<span class="zl-flasche"><img src="${esc(Bilder.url(flasche,true))}" alt="">${bild}</span>`:bild}</span>${steckbrief(b)}</a>`;
+  kartenfarbe(b);
+}
+/* Werte und Zutaten der Karte. Was nicht eingetragen ist oder sich nicht sauber rechnen lässt, fehlt einfach. */
+function steckbrief(b){
+  const hopfen=(b.hopfen||[]).map(hopfenNeu),malz=b.malz||[],einmalig=l=>[...new Set(l.filter(Boolean))].join(", ");
+  // Bittere nur, wenn jede gekochte Gabe Menge und Alpha hat, Farbe nur, wenn jedes Malz eine Farbe hat – sonst wäre die Zahl zu niedrig
+  const gekocht=hopfen.filter(h=>h.typ!=="Stopfen");
+  const ibu=b.stammwuerze!=null&&gekocht.length&&gekocht.every(h=>Bz.zahl(h.gramm)&&Bz.zahl(h.alpha)&&(h.typ!=="Kochen"||h.zeit!=null))?Bz.ibu({...b,hopfen},b.stammwuerze):null;
+  const ebc=malz.length&&malz.every(m=>Bz.zahl(m.gramm)&&(Bz.zahl(m.ebc)??Bz.malzEbc(m.sorte))!=null)?sudFarbe(b):null;
+  const werte=[[fmtNum(b.alkohol,"%"),"Alkohol",b.alkohol_geschaetzt?"Berechnet aus Stammwürze und Restextrakt":""],[fmtNum(b.stammwuerze,"°P"),"Stammwürze"],
+    [ibu?Bz.fmtZahl(ibu,0):null,"Bittere (IBU)","Berechnet aus den Hopfengaben"],[ebc?Bz.fmtZahl(ebc,0):null,"Farbe (EBC)","Berechnet aus der Schüttung"]].filter(w=>w[0]!=null);
+  const abgefuellt=[b.abgefuellt?fmtDateLong(b.abgefuellt):null,b.flaschen?`${b.flaschen} Flaschen`:fmtNum(b.biermenge,"Liter")].filter(Boolean).join(", ");
+  const zeilen=[["malz","Malz",einmalig(malz.map(m=>m.sorte))],["hopfen","Hopfen",einmalig(hopfen.map(h=>h.sorte))||b.hopfensorten],["hefe","Hefe",b.hefe],["flasche","Abgefüllt",abgefuellt]].filter(z=>z[2]);
+  return (werte.length?`<span class="zl-werte">${werte.map(([w,l,t])=>`<span${t?` title="${esc(t)}"`:""}><b>${esc(w)}</b><small>${esc(l)}</small></span>`).join("")}</span>`:"")
+    +(zeilen.length?`<span class="zl-zeilen">${zeilen.map(([z,l,t])=>`<span>${Symbole.zeichen(z,{klein:true})}<small>${l}</small><span>${esc(t)}</span></span>`).join("")}</span>`:"");
+}
+/* Karte im dunklen Ton des Kronkorkens: aus dem hochgeladenen Bild, sonst aus der Korkenfarbe. Graue Töne
+   (Silber, Weiß, Schwarz) und Sude ohne Angabe behalten die Dunkle Würze. */
+const bildfarben={};
+async function kartenfarbe(b){
+  const k=b.bild_kronkorken,hex=CAPS[b.etikett];
+  const rgb=k?await(bildfarben[k]??=Bilder.hauptfarbe(k)):hex?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):null;
+  const el=$("#zuletzt .zuletzt"),f=rgb&&dunklerTon(rgb);
+  if(!el||!f||!el.href.endsWith(b.id))return; // inzwischen neu gezeichnet
+  el.style.setProperty("--zl-flaeche",f.flaeche);el.style.setProperty("--zl-rand",f.rand);el.style.setProperty("--zl-linie",f.linie);
+}
+/* Farbton behalten, Helligkeit fest (OKLCH), damit die Schrift auf jeder Farbe gleich gut lesbar ist */
+function dunklerTon(rgb){
+  const [r,g,b]=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const a=1.9779984951*l-2.428592205*m+.4505937099*s,bb=.0259040371*l+.7827717662*m-.808675766*s,c=Math.hypot(a,bb);
+  if(c<.025)return null;
+  const ton=(L,C)=>{const k=C/c,x=a*k,y=bb*k,l3=(L+.3963377774*x+.2158037573*y)**3,m3=(L-.1055613458*x-.0638541728*y)**3,s3=(L-.0894841775*x-1.291485548*y)**3;
+    return `rgb(${[4.0767416621*l3-3.3077115913*m3+.2309699292*s3,-1.2684380046*l3+2.6097574011*m3-.3413193965*s3,-.0041960863*l3-.7034186147*m3+1.7076147010*s3]
+      .map(v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)))).join(",")})`;};
+  return{flaeche:ton(.29,Math.min(c*.62,.085)),linie:ton(.41,Math.min(c*.6,.08)),rand:ton(.5,Math.min(c*.75,.11))};
 }
 function renderChart(){
   const pts=state.brews.filter(b=>b.datum&&b.bewertung!=null).map(b=>({b,t:new Date(b.datum+"T12:00:00").getTime(),v:+b.bewertung})).sort((a,c)=>a.t-c.t);
