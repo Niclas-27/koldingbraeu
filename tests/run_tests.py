@@ -204,6 +204,8 @@ async def main():
             pruefe("Abend ohne Dolden: nur die Namen, kein Gruppenbild", await pg.locator(".dt-platz, #gastGalerie .dolde").count() == 0)
             await pg.evaluate("localStorage.setItem('test_runde','1'); localStorage.setItem('kb_meine_v9', JSON.stringify({b2: 9})); localStorage.setItem('kb_dolde', JSON.stringify({token:'x', name:'Jan', profil:{farbe:1, frisur:'bob', haar:3}}))"); await pg.reload(); await pg.wait_for_timeout(700)
             pruefe("Gruppenbild auf der Ergebnisseite, kleine Dolden an den Fotos", await pg.locator("#rundeBtn .dt-platz").count() == 3 and await pg.locator("#gastGalerie .gg-raster .dolde").count() == 2)
+            ecke = await pg.evaluate("[...document.querySelectorAll('#gastGalerie .gg-raster button')].map(b => { const d = b.querySelector('.dolde').getBoundingClientRect(), f = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('small span').getBoundingClientRect(); return d.left >= 0 && d.left < f.left && d.top < f.bottom && d.bottom > f.bottom && t.left >= d.right; })")
+            pruefe("Dolde lehnt an der Fotoecke und verdeckt den Namen nicht", ecke == [True, True])
             await pg.click("#rundeBtn"); await pg.wait_for_timeout(200)
             pruefe("Antippen zeigt die Runde mit Namen", "Carsten" in await pg.inner_text(".dt-liste")); await pg.click("#closeBtn")
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)

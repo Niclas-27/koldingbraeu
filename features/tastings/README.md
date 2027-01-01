@@ -79,7 +79,7 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
 - **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
-- **Fotos vom Abend:** kleine Dolde neben „von <Name>“, wenn der Name in der Runde eindeutig ist.
+- **Fotos vom Abend:** Wer geknipst hat, lehnt als Dolde unten links an der Ecke des Fotos (seit 01.01.2027), wenn der Name in der Runde eindeutig ist.
 - **Konto oben rechts (seit 31.12.2026):** Angemeldete sehen auf allen Seiten ihre Dolde statt der Initialen (`avatarSetzen` in
   `core/core.js`). Seit 01.01.2027 lässt sie sich auf der Kontoseite gestalten und gehört dann fest zum Konto
   (`supabase/konto_dolde.sql`): Angemeldet sitzt sie beim Beitreten ohne Nachfrage am Tisch, Änderungen gelten an beiden

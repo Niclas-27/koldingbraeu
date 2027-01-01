@@ -107,7 +107,7 @@ async function rundeLaden(id){
   try{ const {data, error} = await sb.rpc("vk_runde", {p_id: id});
     runde = !error && Array.isArray(data) && data.some(l => l.profil) ? data : null; }catch(_){ runde = null; }
 }
-/* Kleine Dolde neben „von Anna“ an den Fotos. Nur, wenn der Name in der Runde eindeutig ist. */
+/* Dolde an der Ecke der Fotos, neben „von Anna“. Nur, wenn der Name in der Runde eindeutig ist. */
 function doldeAmFoto(f){
   const da = (runde || tisch || []).filter(l => l.name && (f.mein && l.ich || gleicherName(l.name, f.von)));
   return da.length === 1 ? Dolden.dolde({...gruppeProfil(da[0]), krug: false}) : "";
