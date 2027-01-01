@@ -4,7 +4,7 @@ async function listeLaden(){
   stopTimer();
   const archiv = await sb.rpc("vk_archiv");
   let h = `<div class="vk-head"><div><h2>Verkostungen</h2><p class="hint">Biere nebeneinander probieren, bewerten und am Ende das Ranking aufdecken.</p></div>
-    ${isBM()?`<div class="top-actions"><a class="btn" href="bierkeller.html">Bierkeller</a><button class="btn primary neu-knopf" id="neuBtn">+ Neue Verkostung</button></div>`:""}</div>
+    ${isBM()?`<div class="top-actions"><a class="btn" href="bierkeller.html">Bierkeller</a>${KB.darf("verkostungen")?`<button class="btn primary neu-knopf" id="neuBtn">+ Neue Verkostung</button>`:""}</div>`:""}</div>
     <form id="codeForm" class="vk-card codebox" novalidate>
       <label class="f" for="c_code">Code von der Einladung<input id="c_code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="z. B. herbstrunde-q7x2pmz4"></label>
       <button class="btn" type="submit">Mitmachen</button>
@@ -20,10 +20,10 @@ async function listeLaden(){
         sb.from("teilnehmer").select("verkostung_id").in("verkostung_id", ids),
       ]);
       const zaehlen = (rows, id) => (rows||[]).filter(r=>r.verkostung_id===id).length;
-      h += sec("In Vorbereitung und laufend", `<div class="vk-list">${data.map(v=>`<a class="vk-item" href="verkostung.html?id=${esc(v.id)}">
+      h += sec("In Vorbereitung und laufend", `<div class="vk-list">${data.map(v=>`<${KB.darf("verkostungen")?`a href="verkostung.html?id=${esc(v.id)}"`:"div"} class="vk-item">
         <span class="d num">${esc(fmtDateLong(v.datum))}</span>
         <span class="t"><b>${esc(v.titel)}</b><small>${esc([v.ort, zaehlen(pr.data,v.id)+" Biere", zaehlen(tn.data,v.id)+" Teilnehmer", v.blind?"blind":""].filter(Boolean).join(" · "))}</small></span>
-        ${statusTag(v.status)}</a>`).join("")}</div>`);
+        ${statusTag(v.status)}</${KB.darf("verkostungen")?"a":"div"}>`).join("")}</div>`);
     }
   } else {
     // Öffentliche Ankündigung für nicht angemeldete Gäste: zeigt an, dass etwas kommt, ohne Code oder Teilnehmernamen zu verraten.
@@ -62,6 +62,6 @@ async function listeLaden(){
       }).join("")}</div>`);
   main().innerHTML = h;
   $("#codeForm").onsubmit = e => { e.preventDefault(); const c = $("#c_code").value.trim().toLowerCase().replace(/.*[?&]v=/, "").replace(/[^a-z0-9-]/g, ""); if(c) location.href = "verkostung.html?v="+encodeURIComponent(c); };
-  if(isBM()){ $("#neuBtn").onclick = () => vkForm(null); }
+  if($("#neuBtn")){ $("#neuBtn").onclick = () => vkForm(null); }
 }
 

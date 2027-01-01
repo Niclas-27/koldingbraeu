@@ -30,6 +30,7 @@ let D = null; // {v, proben, teilnehmer, bewertungen, vorschlaege}
 
 async function detailLaden(){
   if(!isBM()){ stopTimer(); main().innerHTML = `<p class="empty">Diese Ansicht ist nur für angemeldete Braumeister.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+  if(!KB.darf("verkostungen")){ stopTimer(); main().innerHTML = `<p class="empty">Verkostungen leiten ist für dich nicht freigeschaltet. Mitmachen kannst du mit dem Code vom Abend.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
   const [v, pr, tn, vs, gb, dl] = await Promise.all([
     sb.from("verkostungen").select("*").eq("id", detailId).maybeSingle(),
     sb.from("proben").select("id,nummer,bier_id,zusammenfassung,biere(id,name,brauerei,eigen,alkohol,stil_id,sud_id,bild_kronkorken,bild_flasche,bierstile(name))").eq("verkostung_id", detailId).order("nummer"),

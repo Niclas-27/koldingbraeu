@@ -300,12 +300,37 @@ a{color:var(--amber-text)}
 .tag.intern{border-color:var(--warn);color:var(--warn)}
 .tag.pub{border-color:var(--blau);color:var(--blau)}
 /* --- Verwaltung --- */
-.people{display:flex;flex-direction:column}
-.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.person .pn{min-width:0}
-.person .pn b{display:block}
-.person .pn span{display:block;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
-.person select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px}
+/* core/verwaltung.js: Übersicht mit Zeilen, jede öffnet eine Unterseite */
+.sheet-foot:empty{display:none}
+.vw{display:flex;flex-direction:column;gap:22px}
+.vw-z{width:22px;height:22px;flex:none;color:var(--amber-text)}
+.vw-liste{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.vw-liste li+li{border-top:1px solid var(--line)}
+.vw-liste li>:is(button,a){display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+.vw-liste li>:is(button,a):focus-visible{outline-offset:-2px}
+.vw-liste .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.vw-liste .name small{display:block;color:var(--muted);font-size:.82rem;font-weight:400;line-height:1.35}
+.vw-liste li>* .vw-z:last-child{width:18px;height:18px;color:var(--muted)}
+.vw-liste .role{flex:none}
+.role.zu{border-color:var(--warn);color:var(--warn)}
+.vw-tun{flex:none;color:var(--amber-text);font-size:.84rem}
+.vw-zurueck{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0 -12px -6px;padding:0 10px 0 0;border:0;background:none;color:var(--amber-text);font-weight:600;font-size:.9rem;cursor:pointer}
+.vw-kopf{display:flex;align-items:center;gap:14px}
+.vw-kopf b{display:block;font-size:1.1rem}
+.vw-kopf div>span{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.vw-rollen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.vw-rollen button{min-height:44px;padding:0 4px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:600;font-size:.88rem;cursor:pointer}
+.vw-rollen button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+/* Ein- und Ausschalter: an = Bernstein und Knopf rechts, die Lage trägt die Bedeutung mit */
+.schalter i{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:var(--line)}
+.schalter i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted)}
+.schalter[aria-checked="true"] i{background:var(--amber)}
+.schalter[aria-checked="true"] i::after{transform:translateX(18px);background:var(--bg)}
+.schalter:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:no-preference){.schalter i,.schalter i::after{transition:background .18s,transform .18s}}
+.vw-stil{display:flex;flex-direction:row;align-items:flex-end;gap:10px}
+.vw-stil label.f{flex:1}
+.vw-liste .vw-stil{padding:12px 14px}
 .meta-line{color:var(--muted);font-size:.8rem}
 /* --- Fußzeile --- */
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.85rem}
