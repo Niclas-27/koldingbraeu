@@ -20,6 +20,7 @@ ein globales Objekt an. Die Bereiche binden sie per `<script>` ein. `lib/` greif
 - `Dolden.dolde(profil, geste)` liefert SVG-Text; Gesten: `prosten`, `schaum`, `kuss`, `zwinkern`, `verliebt`, `huepfen`.
 - `Dolden.warten(profil, szene)` liefert eine Warteszene in Schleife: `umschauen`, `denken`, `ruehren`, `einschenken`, `schreiben`, `einnicken`, `fertig`.
 - `Dolden.baukasten({titel, text, profil, knopf, speichern})` öffnet den Baukasten im Seitenblatt.
+- `Dolden.auswahl({bild, reiter, mitte}, profil, {aendern, punkte})` zeichnet dieselbe Auswahl in eigene Elemente, ohne Blatt und Speichern-Knopf (Kontoseite, `core/konto.js`).
 - `Dolden.ausName(name)` liefert ein schlichtes Profil, das sich aus dem Namen ergibt (für alle ohne eigene Dolde).
 - `Dolden.gemerkt()` / `Dolden.merken({token, name, profil})`: die Dolde dieses Geräts (`kb_dolde`).
 

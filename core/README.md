@@ -47,6 +47,9 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 
 - Ein Tipp auf die eigene Dolde oben rechts öffnet die Kontoseite im Seitenblatt: Dolde und Name, dann Brauerei, Für dich,
   Als Admin, Abmelden. „Brauerei“ steht oben, weil Bierkeller und Nasenspiel am Handy nur dort zu finden sind.
+- Gestalten (`Dolden.auswahl`): Dolde und Name bleiben an derselben Stelle stehen, darunter Reiter und Auswahl. Jede Wahl
+  gilt sofort, gespeichert wird gesammelt im Hintergrund. Auch ein Tipp auf die Dolde selbst führt dorthin.
+- Oben links steht statt des Kreuzes der Weg zurück, auf der Kontoseite zum Bereich, aus dem man kam.
 - Jede Zeile öffnet eine Unterseite mit Zurück-Knopf. Neue Einstellungen gehören auf eine Unterseite.
 - Die Dolde gehört fest zum Konto (`profile.dolde_id`, `supabase/konto_dolde.sql`) und gilt auch am Verkostungstisch. Beim
   ersten Gestalten fragt die Seite „Ist das deine?“, wenn es Dolden mit demselben Vornamen gibt.

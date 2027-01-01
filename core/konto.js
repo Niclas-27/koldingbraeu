@@ -21,14 +21,19 @@ const text = (titel, zusatz) => `<span class="name">${esc(titel)}${zusatz ? `<sm
 const zeile = (ziel, bild, titel, zusatz) => `<li><button type="button" data-ziel="${ziel}">${bild}${text(titel, zusatz)}${PFEIL}</button></li>`;
 const link = (href, bild, titel, zusatz, rest = "") => `<li${rest}><a href="${esc(href)}">${bild}${text(titel, zusatz)}${PFEIL}</a></li>`;
 const klicks = (attr, f) => $("#sheetBody").querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => f(b.dataset[attr], b));
-/* Eine Seite im Blatt zeigen. zurueck = [Beschriftung, Funktion] für die Unterseiten */
-function seite(titel, inhalt, zurueck) {
-  sheet(titel, `${zurueck ? `<button type="button" class="vw-zurueck" id="vwZurueck">${ZURUECK}${esc(zurueck[0])}</button>` : ""}<div class="vw">${inhalt}</div>`);
-  if (zurueck) { $("#vwZurueck").onclick = zurueck[1]; $("#vwZurueck").focus({preventScroll: true}); }
+/* Eine Seite im Blatt zeigen. Statt des Schließen-Knopfs steht oben links der Weg zurück: [Beschriftung, Funktion],
+   von der Kontoseite aus zurück zu dem Bereich, in dem man war. */
+function seite(titel, inhalt, zurueck, opts) {
+  sheet(titel, `<div class="vw">${inhalt}</div>`, "", opts);
+  const [wohin, tun] = zurueck || [document.querySelector('.menu a[aria-current="page"]')?.textContent || "Zurück", () => closeSheet()];
+  $(".sheet-head").insertAdjacentHTML("afterbegin", `<button type="button" class="vw-zurueck" id="vwZurueck">${ZURUECK}${esc(wohin)}</button>`);
+  $("#vwZurueck").onclick = tun; if (zurueck) $("#vwZurueck").focus({preventScroll: true});
 }
 
 /* --- Kontoseite --- */
-const offen = () => !$("#sheet").hidden && !!$("#ktKopf");
+const offen = () => !$("#sheet").hidden && !!$("#ktAdmin");
+/* Dolde und Name stehen auf der Kontoseite und beim Gestalten an derselben Stelle */
+const kopf = bild => `<div class="kt-kopf" id="ktKopf">${bild}<div id="ktName"></div></div>`, BILD = `<span class="avatar avatar-xl" id="ktDolde"></span>`;
 async function oeffnen() {
   start();
   if (!isAdmin()) return;
@@ -53,9 +58,9 @@ function brauerei() {
 function start() {
   const p = state.profile;
   if (!state.session || !p) return;
-  seite("Dein Konto", `<div class="kt-kopf" id="ktKopf"><span class="avatar avatar-xl" id="ktDolde"></span><div id="ktName"></div></div>
+  seite("Dein Konto", `${kopf(isBM() ? `<button type="button" class="kt-dolde" data-ziel="dolde" aria-label="Dolde gestalten">${BILD}</button>` : BILD)}
     ${brauerei()}
-    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Dolde gestalten", "Farbe, Gesicht, Haare, Bart") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
+    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Dolde gestalten", "Farbe, Gesicht, Haare, Bart, Extras") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
     <div id="ktAdmin"></div>
     <button type="button" class="btn ghost danger kt-ab" id="ktAbmelden">Abmelden</button>`);
   KB.avatarSetzen(p); name();
@@ -64,7 +69,7 @@ function start() {
   $("#ktAbmelden").onclick = async e => { e.currentTarget.disabled = true; await KB.sb.auth.signOut(); closeSheet(true); toast("Abgemeldet"); };
   if (isAdmin() && KB.verwaltung) adminTeil();
 }
-const zurueck = () => ["Konto", start];
+const zurueck = () => ["Konto", () => { sichern(); start(); }];
 
 /* --- Name: Stift daneben, ändern an Ort und Stelle --- */
 function name(fokus) {
@@ -122,20 +127,35 @@ async function setzen(werte) {
   state.profile.dolde_id = data.id; const q = state.people.find(x => x.id === state.profile.id); if (q) q.dolde_id = data.id;
   // Dieses Handy merkt sie sich auch ohne Anmeldung, außer es gehört gerade der Dolde von jemand anderem
   const g = Dolden.gemerkt(); if (!g || KB.rufname(g.name) === KB.rufname(state.profile.name)) Dolden.merken({token: data.token, name: state.profile.name || data.name, profil: data.profil});
-  KB.avatarNeu(data.profil); if (KB.verwaltung) KB.verwaltung.laden();
   return {data};
 }
+/* Jede Wahl gilt sofort: gleich zeichnen, kurz danach speichern. Wer weitertippt, schickt nur den letzten Stand. */
+let wartet = null, uhr = 0, laeuft = null;
+function merken(profil) { wartet = profil; KB.avatarNeu(profil); clearTimeout(uhr); uhr = setTimeout(sichern, 400); }
+function sichern() {
+  clearTimeout(uhr);
+  return laeuft = laeuft || (async () => {
+    while (wartet) {
+      const p = wartet; wartet = null;
+      const {fehler} = await setzen({p_profil: p}).catch(() => ({fehler: fehlertext({message: "network"})}));
+      if (fehler && !wartet) { toast(`Deine Dolde ist nicht gespeichert. ${fehler}`); KB.avatarNeu(); }
+    }
+    laeuft = null; if (KB.verwaltung) KB.verwaltung.laden();
+  })();
+}
+addEventListener("pagehide", sichern);
 async function dolde() {
-  const knopf = $("#sheetBody [data-ziel=dolde]"); knopf.disabled = true;
+  const knopf = $("#ktDolde"); await laeuft;
   const [{data, error}] = await Promise.all([KB.sb.rpc("konto_dolde"), KB.doldenLaden().catch(() => {})]);
   if (!knopf.isConnected) return;
-  knopf.disabled = false;
   if (error || typeof Dolden === "undefined") { toast(fehlertext(error || {message: "network"})); return; }
-  if (data.eigene) bauen(data.eigene.profil); else if (data.auswahl.length) auswahl(data.auswahl); else neu();
+  if (data.eigene) gestalten(data.eigene.profil); else if (data.auswahl.length) auswahl(data.auswahl); else neu();
 }
-const neu = () => bauen(Dolden.ausName(KB.rufname(state.profile.name)), "Ab jetzt gehört sie zu deinem Konto.");
-function bauen(profil, text) {
-  Dolden.baukasten({titel: "Deine Hopfendolde", text, profil, speichern: async p => (await setzen({p_profil: p})).fehler, zu: start});
+const neu = () => gestalten(Dolden.ausName(KB.rufname(state.profile.name)));
+function gestalten(profil) {
+  seite("Dolde gestalten", `${kopf(BILD)}<div class="db"><div class="db-reiter" id="dbReiter"></div><div id="dbMitte"></div></div>`, zurueck(), {onClose: sichern});
+  name(); $("#ktDolde").classList.add("mit-dolde");
+  Dolden.auswahl({bild: $("#ktDolde"), reiter: $("#dbReiter"), mitte: $("#dbMitte")}, profil, {aendern: merken, punkte: true});
 }
 function auswahl(liste) {
   seite("Ist das deine?", `<p class="hint">Tippe deine Dolde an, dann gehört sie fest zu deinem Konto. Danach kannst du sie umbauen.</p>
@@ -146,7 +166,7 @@ function auswahl(liste) {
     b.disabled = true;
     const {data, fehler} = await setzen({p_dolde: id});
     if (!b.isConnected) return;
-    if (fehler) { b.disabled = false; $("#dwErr").textContent = fehler; } else bauen(data.profil, "Gehört jetzt zu deinem Konto.");
+    if (fehler) { b.disabled = false; $("#dwErr").textContent = fehler; } else { KB.avatarNeu(data.profil); gestalten(data.profil); toast("Gehört jetzt zu deinem Konto"); }
   });
 }
 
