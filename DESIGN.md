@@ -193,7 +193,7 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 
 ## Elevation & Depth
 
-Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf am Handy. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster.
+Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf am Handy. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite bleiben oben 16px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
 
 ### Shadow Vocabulary
 - **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Konto-Panel oben rechts.
