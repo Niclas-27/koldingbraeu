@@ -177,6 +177,21 @@ async def main():
         print("Verkostungen")
         t = await seite("anon", "verkostung.html", "vk_uebersicht"); pruefe("Übersicht zeigt Karten mit Teilnehmern", "Frühjahrsrunde" in t and "mit Niels" in t)
         t = await seite("bm", "verkostung.html", "vk_uebersicht_bm"); pruefe("Braumeister sieht laufende Verkostung", "Herbstrunde" in t)
+        pruefe("Ohne anstehenden Abend keine Karte und kein Code-Feld", "Code" not in await seite("anon", "verkostung.html", "vk_uebersicht_ruhig", w=390, h=844))
+        async def abend_bm(pg):
+            pruefe("Karte am Abend: Mitbewerten und Leiten, kein Code-Feld", await pg.locator(".abend .btn").all_inner_texts() == ["Mitbewerten", "Leiten"] and await pg.locator("#codeForm").count() == 0)
+            pruefe("Karte ragt am Handy nicht hinaus", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            await pg.click("text=Mitbewerten"); await pg.wait_for_selector("#joinForm")
+            pruefe("„Mitbewerten“ führt ohne Code-Eingabe zum Beitreten", "v=abc234defg" in pg.url)
+        await seite("bm", "verkostung.html", "vk_abend_bm", abend_bm, 390, 844)
+        async def abend_gast(pg):
+            await pg.evaluate("localStorage.setItem('test_angekuendigt','1')"); await pg.reload(); await pg.wait_for_selector(".abend")
+            pruefe("Gast: Karte verrät den Code nicht", "abc234defg" not in await pg.content())
+            await pg.click("text=Mit Code mitmachen"); await pg.wait_for_selector("#ank_c"); await pg.wait_for_timeout(300)
+            pruefe("Gast landet direkt beim Code-Feld", await pg.evaluate("(() => { const r = document.querySelector('#ank_c').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; })()"))
+            await pg.fill("#ank_c", "ABC234defg"); await pg.click("#ankCode button"); await pg.wait_for_selector("#joinForm")
+            pruefe("Code eintippen führt zum Beitreten", "v=abc234defg" in pg.url)
+        await seite("anon", "verkostung.html", "vk_abend_gast", abend_gast, 390, 844)
         async def ergebnis(pg):
             # Seit 10.11.2026 kein Podest: alle Biere in einer einheitlichen Rangliste, ohne Medaillen/Hervorhebung
             pruefe("Kein Podest mehr", await pg.locator(".podium, .stufe, .medaille").count() == 0)
@@ -986,7 +1001,7 @@ async def main():
             await pg.click("#mehrBtn")
             pruefe("Nur Rezepte gesperrt: Sud anlegen bleibt, Bearbeiten fehlt", await pg.locator("#sudAnlegen").count() == 1 and await pg.locator("#rzEdit, #rzKlon, #rzPub").count() == 0)
         await gesperrt(["rezepte"], "rezepte.html?id=r1", "rechte_rezept", g_rzd)
-        async def g_vk(pg): pruefe("Ohne Recht: laufende Verkostung steht da, aber ohne Link und Plus", await pg.locator("div.vk-item").count() == 1 and await pg.locator("#neuBtn, a.vk-item").count() == 0)
+        async def g_vk(pg): pruefe("Ohne Recht: laufende Verkostung steht da, nur „Mitbewerten“, kein Leiten und kein Plus", await pg.locator(".abend .btn").all_inner_texts() == ["Mitbewerten"] and await pg.locator("#neuBtn").count() == 0)
         await gesperrt(alle, "verkostung.html", "rechte_verkostungen", g_vk)
         async def g_vkd(pg): pruefe("Ohne Recht: Verkostung leiten ist zu", "nicht freigeschaltet" in await pg.inner_text("main"))
         await gesperrt(alle, "verkostung.html?id=v1", "rechte_verkostung", g_vkd)

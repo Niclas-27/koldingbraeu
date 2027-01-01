@@ -1,16 +1,24 @@
 /* Koldingbräu – Verkostungen: Übersicht (ohne Parameter): bisherige Verkostungen als Karten, für Braumeister zusätzlich laufende/geplante */
 "use strict";
+/* Karten für laufende und geplante Abende, laufende zuerst; knoepfe(v) liefert die Knöpfe */
+function abendKarten(liste, knoepfe){
+  const t = new Date(), heute = [t.getFullYear(), t.getMonth()+1, t.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  const wann = v => v.datum !== heute ? wannWo(v) : ["Heute" + (v.uhrzeit && v.status !== "laeuft" ? `, ${String(v.uhrzeit).slice(0,5)} Uhr` : ""), v.ort].filter(Boolean).join(" · ");
+  const was = v => [v.anzahlProben ? `${v.anzahlProben} ${v.anzahlProben===1?"Bier":"Biere"}` : "Noch keine Biere", v.blind ? "blind" : "", v.teilnehmer ? `${v.teilnehmer} am Tisch` : ""].filter(Boolean).join(" · ");
+  return [...liste].sort((a, b) => (b.status==="laeuft") - (a.status==="laeuft")).map(v => `<section class="vk-card abend">
+      <div class="abend-text"><div class="abend-kopf"><h3>${esc(v.titel)}</h3>${statusTag(v.status)}</div><p>${esc(wann(v))}<br>${esc(was(v))}</p></div>
+      <div class="abend-knoepfe">${knoepfe(v)}</div>
+    </section>`).join("");
+}
 async function listeLaden(){
   stopTimer();
   const archiv = await sb.rpc("vk_archiv");
   let h = `<div class="vk-head"><h2>Verkostungen</h2>
-    ${isBM()?`<div class="top-actions"><a class="btn" href="bierkeller.html">Bierkeller</a>${KB.darf("verkostungen")?`<button class="btn primary neu-knopf" id="neuBtn">+ Neue Verkostung</button>`:""}</div>`:""}</div>
-    <form id="codeForm" class="vk-card codebox" novalidate>
-      <label class="f" for="c_code">Code von der Einladung<input id="c_code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="z. B. herbstrunde-q7x2pmz4"></label>
-      <button class="btn" type="submit">Mitmachen</button>
-    </form>`;
+    ${isBM()?`<div class="top-actions"><a class="btn" href="bierkeller.html">Bierkeller</a>${KB.darf("verkostungen")?`<button class="btn primary neu-knopf" id="neuBtn">+ Neue Verkostung</button>`:""}</div>`:""}</div>`;
+  // Oben steht nur etwas, wenn ein Abend ansteht oder läuft (seit 01.01.2027, vorher immer das Code-Feld).
+  // Den Code tippen Gäste auf der Ankündigungsseite ein (?a=), Braumeister brauchen ihn nicht.
   if(isBM()){
-    const {data, error} = await sb.from("verkostungen").select("id,titel,datum,ort,blind,status").neq("status","abgeschlossen").order("datum",{ascending:false}).order("angelegt",{ascending:false});
+    const {data, error} = await sb.from("verkostungen").select("id,titel,datum,uhrzeit,ort,blind,status,code").neq("status","abgeschlossen").order("datum").order("angelegt");
     if(error) h += `<p class="empty">${esc(fehlertext(error))}</p>`;
     else if(data.length){
       const ids = data.map(v=>v.id);
@@ -20,26 +28,18 @@ async function listeLaden(){
         sb.from("teilnehmer").select("verkostung_id").in("verkostung_id", ids),
       ]);
       const zaehlen = (rows, id) => (rows||[]).filter(r=>r.verkostung_id===id).length;
-      h += sec("In Vorbereitung und laufend", `<div class="vk-list">${data.map(v=>`<${KB.darf("verkostungen")?`a href="verkostung.html?id=${esc(v.id)}"`:"div"} class="vk-item">
-        <span class="d num">${esc(fmtDateLong(v.datum))}</span>
-        <span class="t"><b>${esc(v.titel)}</b><small>${esc([v.ort, zaehlen(pr.data,v.id)+" Biere", zaehlen(tn.data,v.id)+" Teilnehmer", v.blind?"blind":""].filter(Boolean).join(" · "))}</small></span>
-        ${statusTag(v.status)}</${KB.darf("verkostungen")?"a":"div"}>`).join("")}</div>`);
+      h += abendKarten(data.map(v => ({...v, anzahlProben: zaehlen(pr.data, v.id), teilnehmer: zaehlen(tn.data, v.id)})), v => {
+        const leiten = KB.darf("verkostungen"), id = encodeURIComponent(v.id);
+        if(v.status === "laeuft") return `<a class="btn primary" href="verkostung.html?v=${encodeURIComponent(v.code)}">Mitbewerten</a>${leiten ? `<a class="btn" href="verkostung.html?id=${id}">Leiten</a>` : ""}`;
+        return leiten ? `<a class="btn" href="verkostung.html?id=${id}">Vorbereiten</a>` : `<a class="btn" href="verkostung.html?a=${id}">Einladung ansehen</a>`;
+      });
     }
   } else {
     // Öffentliche Ankündigung für nicht angemeldete Gäste: zeigt an, dass etwas kommt, ohne Code oder Teilnehmernamen zu verraten.
     const {data, error} = await sb.rpc("vk_angekuendigt");
-    if(!error && data && data.length){
-      h += sec("Demnächst", `<div class="ankuendigungen">${data.map(v => `<div class="vk-card">
-          ${v.bild_titel ? `<div class="ank-bild"><img src="${esc(Bilder.url(v.bild_titel, true))}" alt="" loading="lazy"></div>` : (v.blind ? `<div class="ank-bild">${Bilder.titelPlatzhalter()}</div>` : (v.proben.length ? `<div class="ank-bild ank-deckel">${Bilder.deckelVorschau(v)}</div>` : ""))}
-          <div class="ank-inhalt">
-            <div class="vk-head"><div><b><a href="verkostung.html?a=${esc(v.id)}">${esc(v.titel)}</a></b><p class="hint">${esc(wannWo(v))}</p></div>${statusTag(v.status)}</div>
-            <p class="hint">${v.status==="laeuft" ? "Läuft schon – mit dem Code oder QR-Code vor Ort kannst du noch mitmachen." : "Bald geht’s los – den Code zum Mitmachen gibt es am Abend vor Ort."}</p>
-            ${v.blind
-              ? `<p class="hint">${v.anzahlProben} ${v.anzahlProben===1?"Bier steht":"Biere stehen"} bereit – welche, wird erst am Ende verraten.</p>`
-              : (v.proben.length ? `<ul class="plain">${v.proben.map(p=>`<li><b class="kz">${probeKz(p.nummer)}</b> ${esc(p.name)} <small class="hint">${esc(bierZeile(p))}</small></li>`).join("")}</ul>` : "")}
-          </div>
-        </div>`).join("")}</div>`);
-    }
+    if(!error && data) h += abendKarten(data, v => v.status === "laeuft"
+      ? `<a class="btn" href="verkostung.html?a=${encodeURIComponent(v.id)}#ankCode">Mit Code mitmachen</a>`
+      : `<a class="btn" href="verkostung.html?a=${encodeURIComponent(v.id)}">Einladung ansehen</a>`);
   }
   if(archiv.error) h += `<p class="empty">${esc(fehlertext(archiv.error))}</p>`;
   else if(!archiv.data.length) h += `<p class="empty">${isBM()?"Noch keine abgeschlossene Verkostung. Leg über das Plus eine an.":"Noch keine abgeschlossenen Verkostungen."}</p>`;
@@ -61,7 +61,6 @@ async function listeLaden(){
         : `<a class="vk-tile" href="verkostung.html?e=${esc(v.id)}">${inhalt}</a>`;
       }).join("")}</div>`);
   main().innerHTML = h;
-  $("#codeForm").onsubmit = e => { e.preventDefault(); const c = $("#c_code").value.trim().toLowerCase().replace(/.*[?&]v=/, "").replace(/[^a-z0-9-]/g, ""); if(c) location.href = "verkostung.html?v="+encodeURIComponent(c); };
   if($("#neuBtn")){ $("#neuBtn").onclick = () => vkForm(null); }
 }
 

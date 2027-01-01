@@ -82,7 +82,7 @@ erst gelöscht, wenn kein Ausschnitt es mehr braucht.
   „Fotos vom Brautag“ (`features/brews/brews.js`) und der Verkostungs-Galerie (`features/tastings/admin.js`).
   `beschaeftigt()` sagt, ob gerade etwas offen ist (dann kein automatisches Neuladen).
 - `zeigen`: Großansicht mit Wischgeste, von allen Galerien genutzt.
-- `platzhalter`, `titelPlatzhalter`, `bier`: gezeichnete Kronkorken und Titel, wenn kein Foto da ist.
+- `platzhalter`, `bier`: gezeichnete Kronkorken, wenn kein Foto da ist.
 - `exifDatum` (eigener kleiner EXIF-Parser), `alsJpegDatei` (HEIC → JPEG; lädt dafür einmalig `heic2any` von
   einem CDN – die einzige externe Laufzeit-Abhängigkeit).
 

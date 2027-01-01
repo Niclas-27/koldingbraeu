@@ -102,7 +102,7 @@ const rpcs={
  vk_admin_bewerten(a){window.__admin=a;let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===a.p_teilnehmer);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:a.p_teilnehmer,ausgeblendet:false,nachgetragen:true};db.bewertungen.push(w);}else{w.original_note=w.original_note??w.note;}Object.assign(w,{note:a.p_note,kommentar:a.p_kommentar,admin_geaendert:"2026-10-18T11:00:00Z"});return {data:{ok:true},error:null};},
  vk_admin_teilnehmer(a){const t={id:"tx"+Math.random(),verkostung_id:a.p_verkostung,name:a.p_name};db.teilnehmer.push(t);return {data:t.id,error:null};},
  vk_vorschlagen(){return {data:{ok:true},error:null};},
- vk_angekuendigt(){return {data:[],error:null};},
+ vk_angekuendigt(){return {data:localStorage.getItem("test_angekuendigt")==="1"?db.verkostungen.filter(v=>v.status!=="abgeschlossen").map(({code,...v})=>({...v,teilnehmer:2,anzahlProben:3,proben:[]})):[],error:null};},
  vk_ankuendigung({p_id}){const v=db.verkostungen.find(x=>x.id===p_id);if(!v)return {data:null,error:{code:"P0002",message:"Diese Verkostung gibt es nicht (mehr)."}};
    if(v.status==="abgeschlossen")return {data:{id:v.id,status:v.status},error:null};
    const pr=db.proben.filter(p=>p.verkostung_id===v.id).sort((a,b)=>a.nummer-b.nummer);
