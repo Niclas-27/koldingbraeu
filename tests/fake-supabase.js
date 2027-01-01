@@ -135,6 +135,7 @@ const rpcs={
 window.supabase={createClient(){return {
  from:q,
  rpc(n,a){log.push(["rpc",n,a]);return Promise.resolve(rpcs[n](a||{}));},
+ channel(name){const k=window.__kanal={name,gesendet:[],on(a,f,cb){k.empfangen=p=>cb({payload:p});return k;},subscribe(){return k;},send(n){k.gesendet.push(n.payload);return Promise.resolve("ok");}};return k;},
  auth:{getSession:()=>Promise.resolve({data:{session:rolle==="anon"?null:{user:{id:uid,email:"n@x.de"}}}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};},signInWithPassword:()=>Promise.resolve({error:null}),signOut:()=>{window.__abgemeldet=true;return Promise.resolve({});},updateUser(u){window.__passwort=u.password;return Promise.resolve({error:null});}},
  functions:{invoke(n,o){log.push(["fn",n]);window.__invoke=n;
   if(n==="bier-lesen"){(window.__bierLesen=window.__bierLesen||[]).push(o.body);const t=o.body.text||"";

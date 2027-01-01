@@ -33,9 +33,11 @@ function gruppeSatz(leute){
   const namen = leute.slice().sort((a, b) => !!b.ich - !!a.ich).map(l => esc(l.ich ? "Du" : l.name)), n = namen.length;
   return namen.slice(0, 3).join(", ") + ` und <span class="dt-mehr">${n - 3} weitere</span>`;
 }
-/* Alle einzeln mit Namen, nach dem Antippen des Gruppenbilds */
-function gruppeListe(titel, leute){
-  sheet(`${titel} · ${leute.length}`, `<ul class="dt-liste">${leute.map((l, i) => `<li>${Dolden.dolde({...gruppeProfil(l, i), krug: !!l.fertig})}<b>${esc(l.ich ? "Du" : l.name)}</b>${l.fertig ? "<small>alles bewertet</small>" : ""}</li>`).join("")}</ul>`);
+/* Alle einzeln mit Namen, nach dem Antippen des Gruppenbilds. antippen(i) macht aus allen anderen Leuten Knöpfe. */
+function gruppeListe(titel, leute, antippen){
+  const person = (l, i) => `${Dolden.dolde({...gruppeProfil(l, i), krug: !!l.fertig})}<b>${esc(l.ich ? "Du" : l.name)}</b>${l.fertig ? "<small>alles bewertet</small>" : ""}`;
+  sheet(`${titel} · ${leute.length}`, `<ul class="dt-liste">${leute.map((l, i) => `<li>${antippen && !l.ich ? `<button type="button" data-i="${i}">${person(l, i)}</button>` : person(l, i)}</li>`).join("")}</ul>`);
+  if(antippen) $("#sheetBody").querySelectorAll(".dt-liste button").forEach(b => b.onclick = () => antippen(+b.dataset.i));
 }
 
 /* Alle am Tisch. Namen liefert die Datenbank nur an Teilnehmer; ohne Namen gibt es auch nichts zum Antippen.
@@ -51,7 +53,51 @@ function tischBewegen(){
   const p = [...main().querySelectorAll(".dt-platz")];
   if(tischGesehen) p.filter(e => +e.dataset.i >= tischGesehen).forEach(e => e.classList.add("neu"));
   tischGesehen = p.length;
-  const b = $("#tischBtn"); if(b) b.onclick = () => gruppeListe("Am Tisch", tisch);
+  const b = $("#tischBtn");
+  // Eine fremde Dolde antippen stößt mit ihr an (Easteregg), alles andere öffnet die Liste
+  if(b) b.onclick = e => {
+    const i = e.target.closest(".dt-platz")?.dataset.i;
+    if(i != null && tisch[i] && !tisch[i].ich) zuprosten(+i); else gruppeListe("Am Tisch", tisch, j => { closeSheet(true); zuprosten(j); });
+  };
+  if(b && meinPlatz()) prostVerbinden();
+}
+
+/* Zuprosten (Easteregg, seit 01.01.2027): Dolde am Tisch antippen, auf beiden Handys klirren die Krüge. Läuft als
+   flüchtige Nachricht über Supabase Realtime (Broadcast), nichts davon wird gespeichert. Verschickt werden nur die zwei
+   Plätze in der Reihenfolge von vk_tisch; die Namen setzt jedes Handy aus seinem eigenen Tisch ein. */
+const PROST_PAUSE = 15000;                         // so oft höchstens vom selben Gast, damit niemand nervt
+let prostKanal = null, prostOffen = [];            // prostOffen: wartet, bis Blatt oder Karte zu ist
+const prostZuletzt = new Map();
+function prostVerbinden(){
+  if(prostKanal) return;
+  try{
+    prostKanal = sb.channel("tisch-" + code);
+    prostKanal.on("broadcast", {event: "prost"}, n => prostEmpfangen(n.payload)).subscribe();
+    new MutationObserver(prostZeigen).observe($("#sheet"), {attributes: true, attributeFilter: ["hidden"]});
+  }catch(_){ prostKanal = prostKanal || {send(){}}; }
+}
+function zuprosten(i){
+  const an = tisch && tisch[i], von = (tisch || []).findIndex(l => l.ich);
+  if(!an || von < 0 || document.querySelector(".prost")) return;
+  try{ Promise.resolve(prostKanal?.send({type: "broadcast", event: "prost", payload: {von, an: i}})).catch(() => {}); }catch(_){}
+  prostKarte(an, i, `Prost, ${esc(an.name)}!`, "Ihr habt angestoßen.");
+}
+async function prostEmpfangen(n){
+  if(!n || !Number.isInteger(n.von) || !Number.isInteger(n.an)) return;
+  if(!tisch?.[n.von] || !tisch[n.an]) await tischLaden();    // gerade erst dazugekommen
+  if(!tisch?.[n.an]?.ich || !tisch[n.von]?.name || n.von === n.an) return;
+  if(Date.now() - (prostZuletzt.get(n.von) ?? -Infinity) < PROST_PAUSE) return;
+  prostZuletzt.set(n.von, Date.now());
+  prostOffen.push(n.von); prostZeigen();
+}
+function prostZeigen(){
+  if(!prostOffen.length || !$("#sheet").hidden || document.querySelector(".willkommen")) return;
+  const i = prostOffen.shift(), l = tisch?.[i];
+  if(l?.name) prostKarte(l, i, `Prost von ${esc(l.name)}!`, "Zurückprosten? Tipp die Dolde am Tisch an."); else prostZeigen();
+}
+function prostKarte(l, i, titel, text){
+  const ich = meinPlatz(), krug = p => Dolden.dolde({...p, krug: true}, "prosten");
+  karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost");
 }
 
 /* Ergebnisseite: die Runde des Abends (vk_runde, schema/22). null = nicht verfügbar oder niemand hatte eine Dolde;
@@ -72,14 +118,17 @@ const meinPlatz = () => (tisch || []).find(l => l.ich);
    selbst. Sie kommt erst, wenn feststeht, welche Dolde es ist, also nach „Bist du das?“ oder dem Baukasten. */
 const WILLKOMMEN_ZUEGE = ["prosten", "huepfen", "zwinkern", "schaum"];
 function willkommen(name, wieder){
-  document.querySelector(".willkommen")?.remove();
   const g = Dolden.gemerkt(), eigene = g && gleicherName(g.name, name);
   const zug = WILLKOMMEN_ZUEGE[Math.floor(Math.random() * WILLKOMMEN_ZUEGE.length)];
-  const k = document.createElement("div"); k.className = "willkommen"; k.setAttribute("role", "status");
-  document.body.appendChild(k);
-  k.innerHTML = `${Dolden.dolde(eigene ? g.profil : Dolden.ausName(name), zug)}<span><b>Willkommen, ${esc(name)}!</b><small>${
-    !eigene ? "Schön, dass du dabei bist." : wieder ? "Deine Dolde hat dir den Platz freigehalten." : "Du sitzt jetzt mit am Tisch."}</small></span>`;
-  const weg = () => { clearTimeout(uhr); k.classList.add("geht"); setTimeout(() => k.remove(), 300); };
+  karteUnten(`${Dolden.dolde(eigene ? g.profil : Dolden.ausName(name), zug)}<span><b>Willkommen, ${esc(name)}!</b><small>${
+    !eigene ? "Schön, dass du dabei bist." : wieder ? "Deine Dolde hat dir den Platz freigehalten." : "Du sitzt jetzt mit am Tisch."}</small></span>`);
+}
+/* Die Karte selbst, auch fürs Zuprosten: geht von allein oder beim Antippen, danach kommt das nächste wartende „Prost“. */
+function karteUnten(html, klasse = ""){
+  document.querySelector(".willkommen")?.remove();
+  const k = document.createElement("div"); k.className = "willkommen " + klasse; k.setAttribute("role", "status");
+  document.body.appendChild(k); k.innerHTML = html;
+  const weg = () => { clearTimeout(uhr); k.classList.add("geht"); setTimeout(() => { k.remove(); prostZeigen(); }, 300); };
   const uhr = setTimeout(weg, 6600);
   k.onclick = weg;
 }
