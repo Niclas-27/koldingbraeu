@@ -158,3 +158,10 @@
 @keyframes g-krone{0%,17%{opacity:0;transform:translateY(12px)}22%{opacity:1}60%{opacity:1;transform:translateY(.6px)}70%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
 @keyframes f-korken{0%{opacity:0;transform:translateY(-3px)}6%,15%{opacity:1;transform:none}17%{transform:translateY(-1px)}40%{opacity:1;transform:translate(3px,-15px) rotate(300deg)}62%{opacity:1;transform:translate(6px,-4px) rotate(520deg)}72%,100%{opacity:0;transform:translate(7px,8px) rotate(640deg)}}
 @keyframes f-spritz{0%,16%{opacity:0;transform:scale(.2)}24%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:none}82%,100%{opacity:0;transform:scale(.8)}}
+/* „Bist du das?“ am Tisch und „Ist das deine?“ auf der Kontoseite */
+.dolden-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-block:14px}
+.dolden-wahl button{display:grid;justify-items:center;align-content:start;gap:8px;padding:14px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer}
+.dolden-wahl button:hover:not(:disabled){border-color:var(--amber)}
+.dolden-wahl button:disabled{opacity:.5;cursor:default}
+.dolden-wahl svg{height:100px;width:auto}
+.dolden-wahl small{color:var(--muted)}

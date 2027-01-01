@@ -37,7 +37,7 @@
       </nav>
       <div class="header-actions" id="headerActions">
         <div class="account-wrap" id="accountWrap">
-          <button type="button" class="account-toggle ist-gast" id="accountToggle" aria-haspopup="true" aria-expanded="false" aria-label="Anmelden" title="Anmelden">
+          <button type="button" class="account-toggle ist-gast" id="accountToggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Anmelden" title="Anmelden">
             <span id="accToggleLabel" hidden></span>
             <span class="avatar mit-dolde" id="accToggleAvatar"></span>
           </button>
@@ -51,17 +51,6 @@
                 <span class="err" id="loginErr"></span>
                 <button class="btn primary" id="doLogin" type="submit">Anmelden</button>
               </form>
-            </div>
-            <div id="loggedInView" hidden>
-              <div class="acc-who">
-                <span class="avatar avatar-lg" id="accAvatarBig"></span>
-                <div class="acc-who-txt"><b id="accNameTxt"></b><span class="role" id="accRoleTxt" hidden></span></div>
-              </div>
-              <div class="acc-actions">
-                <button class="btn" id="adminBtn" hidden>Verwaltung</button>
-                <button class="btn ghost" id="accountBtn">Mein Konto</button>
-                <button class="btn ghost danger" id="logoutQuickBtn">Abmelden</button>
-              </div>
             </div>
             <div id="accPanelExtra" hidden></div>
           </div>

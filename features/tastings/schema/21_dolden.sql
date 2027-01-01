@@ -3,6 +3,8 @@
 -- Nur hinzufügend: neue Tabelle, neue Spalte, neue Funktionen. Kann vor dem Veröffentlichen laufen; ohne diese Datei
 -- zeigt die Oberfläche einfach keine Dolden. Ausgeführt am 27.12.2026 (Migration „dolden“).
 --
+-- Seit 01.01.2027 ersetzt supabase/konto_dolde.sql vk_dolde_suchen und vk_dolde_setzen (Dolden von Konten).
+--
 -- Eine Dolde gehört zu keinem Konto. Wer an einer Verkostung teilnimmt, findet sie über den eigenen Namen wieder
 -- (Entscheidung Niels, 27.12.2026: der Name reicht). Das eigene Handy merkt sich dazu den Schlüssel (token).
 

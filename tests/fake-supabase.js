@@ -85,12 +85,18 @@ const rpcs={
  vk_tisch({p_token}){const alle=db.teilnehmer.filter(t=>t.verkostung_id==="v1"),ich=alle.find(t=>t.token&&t.token===p_token);
    return {data:alle.map(t=>({name:ich?t.name:null,profil:(db.dolden.find(d=>d.id===t.dolde_id)||{}).profil||null,ich:t===ich,fertig:db.bewertungen.filter(w=>w.teilnehmer_id===t.id).length>=db.proben.length})),error:null};},
  vk_dolde_suchen({p_token}){const t=db.teilnehmer.find(x=>x.token===p_token),ruf=n=>n.trim().split(" ")[0].toLowerCase();
-   return {data:db.dolden.filter(d=>ruf(d.name)===ruf(t.name)).map(d=>({id:d.id,name:d.name,profil:d.profil,besetzt:db.teilnehmer.some(q=>q!==t&&q.dolde_id===d.id)})),error:null};},
+   return {data:db.dolden.filter(d=>ruf(d.name)===ruf(t.name)&&!db.profile.some(p=>p.dolde_id===d.id&&(rolle==="anon"||p.id!==uid))).map(d=>({id:d.id,name:d.name,profil:d.profil,besetzt:db.teilnehmer.some(q=>q!==t&&q.dolde_id===d.id)})),error:null};},
  vk_dolde_setzen({p_token,p_profil,p_dolde,p_schluessel}){const t=db.teilnehmer.find(x=>x.token===p_token);
    let d=p_schluessel?db.dolden.find(x=>x.token===p_schluessel):p_dolde?db.dolden.find(x=>x.id===p_dolde):db.dolden.find(x=>x.id===t.dolde_id);
    if(d&&!p_schluessel&&!p_dolde)d.profil=p_profil;
    if(!d){d={id:"d"+Math.random(),token:"dtok"+Math.random(),name:t.name,profil:p_profil};db.dolden.push(d);}
    t.dolde_id=d.id;return {data:{token:d.token,name:d.name,profil:d.profil},error:null};},
+ // Dolde des Kontos: Regeln wie in supabase/konto_dolde.sql
+ konto_dolde(){const p=db.profile.find(x=>x.id===uid),e=db.dolden.find(d=>d.id===p.dolde_id),ruf=n=>n.trim().split(" ")[0].toLowerCase();
+   return {data:{eigene:e||null,auswahl:e?[]:db.dolden.filter(d=>ruf(d.name)===ruf(p.name)&&!db.profile.some(x=>x.dolde_id===d.id)).map(({token,...d})=>d)},error:null};},
+ konto_dolde_setzen({p_profil,p_dolde}){const p=db.profile.find(x=>x.id===uid);let d=db.dolden.find(x=>x.id===(p_dolde||p.dolde_id));
+   if(p_profil){if(d)d.profil=p_profil;else{d={id:"dk1",token:"dtokk",name:p.name,profil:p_profil};db.dolden.push(d);}}
+   p.dolde_id=d.id;merken();return {data:{...d},error:null};},
  vk_bewerten(a){const t=db.teilnehmer.find(x=>x.token===a.p_token);let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===t.id);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:t.id,ausgeblendet:false};db.bewertungen.push(w);}Object.assign(w,{note:a.p_note,merkmale:a.p_merkmale,geruch:a.p_geruch,fehler:a.p_fehler,nochmal:a.p_nochmal,kommentar:a.p_kommentar});window.__letzte=a;return {data:{ok:true},error:null};},
  rezept_sude(a){return {data:db.sude.filter(s=>s.rezept_id===a.p_rezept).map(s=>({id:s.id,nr:s.nr,datum:s.datum,oeffentlich:s.oeffentlich})),error:null};},
  vk_admin_bewerten(a){window.__admin=a;let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===a.p_teilnehmer);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:a.p_teilnehmer,ausgeblendet:false,nachgetragen:true};db.bewertungen.push(w);}else{w.original_note=w.original_note??w.note;}Object.assign(w,{note:a.p_note,kommentar:a.p_kommentar,admin_geaendert:"2026-10-18T11:00:00Z"});return {data:{ok:true},error:null};},
@@ -129,7 +135,7 @@ const rpcs={
 window.supabase={createClient(){return {
  from:q,
  rpc(n,a){log.push(["rpc",n,a]);return Promise.resolve(rpcs[n](a||{}));},
- auth:{getSession:()=>Promise.resolve({data:{session:rolle==="anon"?null:{user:{id:uid,email:"n@x.de"}}}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};},signInWithPassword:()=>Promise.resolve({error:null}),signOut:()=>Promise.resolve({})},
+ auth:{getSession:()=>Promise.resolve({data:{session:rolle==="anon"?null:{user:{id:uid,email:"n@x.de"}}}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};},signInWithPassword:()=>Promise.resolve({error:null}),signOut:()=>{window.__abgemeldet=true;return Promise.resolve({});},updateUser(u){window.__passwort=u.password;return Promise.resolve({error:null});}},
  functions:{invoke(n,o){log.push(["fn",n]);window.__invoke=n;if(n==="galerie-ansehen"){const b=o.body,V9="00000000-0000-4000-8000-000000000009";const nein={data:null,error:{context:{json:async()=>({fehler:"Nur für Teilnehmer dieser Verkostung."})}}};
    if(b.code){const t=db.teilnehmer.find(x=>x.token&&x.token===b.token);if(!t)return Promise.resolve(nein);window.__ggAnfragen=(window.__ggAnfragen||0)+1;
      return Promise.resolve({data:{code:b.code,token:t.token,name:t.name,fotos:db.verkostung_bilder.filter(g=>g.verkostung_id==="v1").map(g=>({gross:"https://x.supabase.co/storage/v1/object/public/sig/"+g.pfad,klein:"https://x.supabase.co/storage/v1/object/public/sig/"+g.pfad,von:(db.teilnehmer.find(x=>x.id===g.teilnehmer_id)||{}).name||null,mein:g.teilnehmer_id===t.id}))},error:null});}

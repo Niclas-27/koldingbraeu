@@ -87,6 +87,12 @@ function willkommen(name, wieder){
 /* Direkt nach dem Beitreten: dasselbe Handy setzt seine Dolde ohne Nachfrage hin, sonst „Bist du das?“ oder gewürfelt */
 async function doldeMitbringen(name){
   if(!tisch){ toast("Willkommen, " + name + "!"); return; }
+  // Angemeldet mit eigener Dolde: die des Kontos sitzt ohne Nachfrage am Tisch, auf jedem Gerät
+  const p = KB.state.profile;
+  if(KB.isBM() && p.dolde_id && KB.rufname(p.name) === KB.rufname(name)){
+    const {data} = await sb.rpc("konto_dolde");
+    if(data && data.eigene && !await doldeSetzen({p_schluessel: data.eigene.token})){ willkommen(name, true); return; }
+  }
   const bekannt = Dolden.gemerkt();
   if(bekannt && gleicherName(bekannt.name, name)){ await doldeSetzen({p_schluessel: bekannt.token, p_profil: bekannt.profil}); willkommen(name, true); return; }
   const {data, error} = await doldeRpc("vk_dolde_suchen", {p_token: gast().token});
@@ -111,7 +117,7 @@ function doldeAuswahl(liste, name){
     gewaehlt = true; closeSheet(true); gastLaden();
   });
 }
-const doldeSpeichern = async profil => { const fehler = await doldeSetzen({p_profil: profil}); if(!fehler) gastLaden(); return fehler; };
+const doldeSpeichern = async profil => { const fehler = await doldeSetzen({p_profil: profil}); if(!fehler){ gastLaden(); KB.avatarNeu(); } return fehler; };
 function doldeNeu(zu){
   Dolden.baukasten({titel: "Deine Hopfendolde", text: "Frisch gewürfelt. Nimm sie so oder bau sie um, ändern geht jederzeit.", profil: Dolden.wuerfeln(), knopf: "Passt!", speichern: doldeSpeichern, zu});
 }
