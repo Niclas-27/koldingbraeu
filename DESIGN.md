@@ -185,7 +185,7 @@ Seit 31.12.2026 gibt es nur noch die dunkle Fassung: Braun, Bernstein und wenige
 
 ## Layout
 
-Eine Spalte, max. 1040px breit, mittig, mit 28px Abstand zwischen Abschnitten und mindestens 16px Seitenrand (plus Safe-Area). Die Seite „Sude“ hat ab 900px zwei Spalten: links Titel, „Zuletzt gebraut“ und Kennzahlen, rechts Suche und Liste. Am Handy (bis 760px) stehen die vier Bereiche in einer Leiste unten, Zweispalten-Raster (`.vk-grid`) fallen auf eine Spalte, Formularpaare (`.grid2`) ab 480px. Kennzahlen-Leisten mit vier Werten gehen am Handy auf 2 × 2.
+Eine Spalte, max. 1040px breit, mittig, mit 28px Abstand zwischen Abschnitten und mindestens 16px Seitenrand (plus Safe-Area). Die Seite „Sude“ hat ab 900px zwei Spalten: links Titel, „Zuletzt gebraut“ und Kennzahlen, rechts Suche und Liste. An Handy und iPad stehen die vier Bereiche in einer Leiste unten. Am Handy (bis 760px) fallen Zweispalten-Raster (`.vk-grid`) auf eine Spalte, Formularpaare (`.grid2`) ab 480px. Kennzahlen-Leisten mit vier Werten gehen am Handy auf 2 × 2.
 
 Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit Haarlinie, Körper scrollt). Bearbeiten-Ansichten und der Bewertungsbogen haben eine feste Knopfleiste unten; Meldungen (Toast) rücken dann darüber. Abstände folgen grob 6 / 10 / 16 / 22 / 28px.
 
@@ -193,7 +193,7 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 
 ## Elevation & Depth
 
-Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf am Handy. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite und auf allen Geräten mit Touch (iPad quer) bleiben oben 34px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
+Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf an Handy und iPad. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite und auf allen Geräten mit Touch (iPad quer) bleiben oben 34px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
 
 ### Shadow Vocabulary
 - **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Anmelden oben rechts.
@@ -216,7 +216,7 @@ Handfest, knapp, pillenförmig.
 - **Shape:** Pille (999px), 600er Gewicht, 0.9rem, Abstand 9px 16px.
 - **Standard:** Papier mit Fuge-Rahmen; Hover zieht den Rahmen auf Treber.
 - **Primary:** Schaum-Fläche mit dunkler Schrift; Hover 90 % Deckkraft. Eine pro Ansicht.
-- **Neu (`.neu-knopf`):** „+ Neuer Sud“, „+ Neue Verkostung“ und die übrigen Anlegen-Knöpfe der Übersichten. Am Rechner ein Primärknopf mit Text, am Handy ein runder Plus-Knopf (58px) in Würze unten rechts über der Leiste. Der Text bleibt im Knopf für Vorleseprogramme.
+- **Neu (`.neu-knopf`):** „+ Neuer Sud“, „+ Neue Verkostung“ und die übrigen Anlegen-Knöpfe der Übersichten. Am Rechner ein Primärknopf mit Text, an Handy und iPad ein runder Plus-Knopf (58px) in Würze unten rechts über der Leiste. Der Text bleibt im Knopf für Vorleseprogramme.
 - **Aktionen einer Detailseite (`KB.aktionenZeile`):** Auf der Seite steht höchstens ein Primärknopf (`.akt-haupt`, am Handy volle Breite). Oben rechts neben „← Alle …“ der Stift und drei Punkte, 44px, am Handy rund und nur mit Symbol. Hinter den drei Punkten liegt alles Übrige als Zeilen mit Symbol und kurzer Erklärung, Löschen abgesetzt ganz unten.
 - **Danger:** Sudrot-Schrift und -Rahmen; als Ghost ohne Rahmen.
 - **Ghost:** ohne Rahmen und Fläche, für Nebenaktionen.
@@ -243,9 +243,9 @@ Handfest, knapp, pillenförmig.
 - **Error:** Sudrot-Text darunter (`.err`).
 
 ### Navigation
-- **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
+- **Rechner (ab 981px, ohne Touch):** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
 - **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet. Ein Tipp auf die eigene Dolde öffnet die Kontoseite im Seitenblatt (`core/konto.js`): Dolde groß, Name mit Stift, darunter Karten mit Zeilen.
-- **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es am Handy kein Hamburger-Menü: Bierkeller und Nasenspiel stehen für Braumeister auf der Kontoseite (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`[data-leiste]`). Das Hamburger-Menü gibt es nur zwischen 761 und 980px.
+- **Handy und iPad (bis 980px Breite und alle Geräte mit Touch):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es kein zweites Menü, auch keinen Hamburger: Bierkeller und Nasenspiel stehen für Braumeister auf der Kontoseite (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`[data-leiste]`).
 
 ### Rangliste
 Das Herz der Ergebnisse. Liegt auf Papier und beginnt mit 2px Schaum-Linie, Zeilen mit Fuge-Haarlinie. Platz in Treber links, Name fett, Note rechts in Mono, darunter ein 4px-Balken in der Notenfarbe. Die Zeilen klappen auf zu Geschmacksprofil, Zitaten (kursiv, Würze-Linie links) und Einzelnoten.

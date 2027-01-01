@@ -12,8 +12,7 @@ body.ns-gast .wrap{max-width:560px}
 
 /* Spieler ohne Konto: kein Login und kein Menü, damit am Abend niemand versehentlich woanders landet (wie bei Verkostungen) */
 body.ns-gast .account-toggle:not(.is-avatar){display:none}
-body.ns-gast:has(.account-toggle:not(.is-avatar)) .site-header .menu,
-body.ns-gast:has(.account-toggle:not(.is-avatar)) .menu-toggle{display:none!important}
+body.ns-gast:has(.account-toggle:not(.is-avatar)) .site-header .menu{display:none!important}
 body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:none}
 
 /* Gegenstände */
