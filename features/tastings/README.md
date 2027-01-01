@@ -436,9 +436,12 @@ Ergebnisseite); Zitate nur wörtlich aus den Kommentaren; ausgeblendete Bewertun
 erfinden. Die Spalte `proben.zusammenfassung_test` enthält nur noch sechs alte Testtexte (mit Namen, veraltete
 Noten) als Sicherung und wird nirgends angezeigt.
 
-## Knöpfe in der Verwaltung (01.01.2027)
+## Knöpfe in Verwaltung und Ergebnis (01.01.2027)
 
-Auf der Seite steht nur der nächste Schritt: „Verkostung starten“, „Abschließen und aufdecken“ oder „Ergebnis ansehen“.
-Oben rechts liegt der Rest (`KB.aktionenZeile`): vor dem Abschluss der Stift, danach alles hinter den drei Punkten
-(Bearbeiten, Zusammenfassungen, Wieder öffnen, Löschen). Der QR-Code wird beim Antippen groß, Link und Code haben je ein
-Kopier-Symbol, „Selbst mitbewerten“ fehlt nach dem Abschluss.
+- **Vor dem Abschluss** ist `?id=` die Seite der Verkostung: Hauptknopf „Verkostung starten“ bzw. „Abschließen und
+  aufdecken“, oben rechts der Stift, für Admins dazu die drei Punkte mit „Löschen“.
+- **Danach** ist die Ergebnisseite `?e=` die einzige Anlaufstelle: Hauptknopf „Siegerehrung ansehen“, hinter den drei
+  Punkten Bearbeiten, Zusammenfassungen, „Noten, Gäste und Fotos“, Wieder öffnen, Löschen (`ergebnisAktionen` in
+  `admin.js`). „Noten, Gäste und Fotos“ ist die alte Verwaltungsseite `?id=`; sie führt nur zurück zum Ergebnis.
+- Der QR-Code wird beim Antippen groß, Link und Code haben je ein Kopier-Symbol, „Selbst mitbewerten“ fehlt nach dem
+  Abschluss.

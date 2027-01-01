@@ -21,30 +21,36 @@ function vkForm(v){
     const {data, error} = await q.select("id").single();
     if(error){ $("#vSave").disabled = false; $("#vErr").textContent = fehlertext(error); return; }
     closeSheet();
-    if(v){ toast("Gespeichert"); detailLaden(); } else location.href = "verkostung.html?id="+data.id;
+    if(v){ toast("Gespeichert"); KB.seite.laden(); } else location.href = "verkostung.html?id="+data.id;
   };
 }
 
 
 let D = null; // {v, proben, teilnehmer, bewertungen, vorschlaege}
 
-async function detailLaden(){
-  if(!isBM()){ stopTimer(); main().innerHTML = `<p class="empty">Diese Ansicht ist nur für angemeldete Braumeister.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
-  if(!KB.darf("verkostungen")){ stopTimer(); main().innerHTML = `<p class="empty">Verkostungen leiten ist für dich nicht freigeschaltet. Mitmachen kannst du mit dem Code vom Abend.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+/* Alles zu einer Verkostung nach D holen; gibt im Fehlerfall den Text dazu zurück */
+async function datenLaden(id){
   const [v, pr, tn, vs, gb, dl] = await Promise.all([
-    sb.from("verkostungen").select("*").eq("id", detailId).maybeSingle(),
-    sb.from("proben").select("id,nummer,bier_id,zusammenfassung,biere(id,name,brauerei,eigen,alkohol,stil_id,sud_id,bild_kronkorken,bild_flasche,bierstile(name))").eq("verkostung_id", detailId).order("nummer"),
-    sb.from("teilnehmer").select("id,name,angelegt").eq("verkostung_id", detailId).order("angelegt"),
-    sb.from("vorschlaege").select("*").eq("verkostung_id", detailId).order("angelegt"),
-    sb.from("verkostung_bilder").select("id,pfad,teilnehmer_id,bildunterschrift,aufgenommen,angelegt").eq("verkostung_id", detailId).order("angelegt"),
+    sb.from("verkostungen").select("*").eq("id", id).maybeSingle(),
+    sb.from("proben").select("id,nummer,bier_id,zusammenfassung,biere(id,name,brauerei,eigen,alkohol,stil_id,sud_id,bild_kronkorken,bild_flasche,bierstile(name))").eq("verkostung_id", id).order("nummer"),
+    sb.from("teilnehmer").select("id,name,angelegt").eq("verkostung_id", id).order("angelegt"),
+    sb.from("vorschlaege").select("*").eq("verkostung_id", id).order("angelegt"),
+    sb.from("verkostung_bilder").select("id,pfad,teilnehmer_id,bildunterschrift,aufgenommen,angelegt").eq("verkostung_id", id).order("angelegt"),
     // Eigene Abfrage: fehlt schema/21 noch, bleibt nur die Dolde weg, nicht die Teilnehmerliste
-    sb.from("teilnehmer").select("id,dolden(id,profil)").eq("verkostung_id", detailId),
+    sb.from("teilnehmer").select("id,dolden(id,profil)").eq("verkostung_id", id),
   ]);
-  if(v.error || !v.data){ stopTimer(); main().innerHTML = `<p class="empty">${v.error?esc(fehlertext(v.error)):"Diese Verkostung gibt es nicht (mehr)."}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+  if(v.error || !v.data) return v.error ? esc(fehlertext(v.error)) : "Diese Verkostung gibt es nicht (mehr).";
   const ids = (pr.data||[]).map(p=>p.id);
   const bw = ids.length ? await sb.from("bewertungen").select("*").in("probe_id", ids) : {data: []};
   D = {v: v.data, proben: (pr.data||[]).map(p=>({...p, bier: {...p.biere, stil: p.biere?.bierstile?.name}})), teilnehmer: tn.data||[], bewertungen: bw.data||[], vorschlaege: vs.data||[], galerie: gb.data||[],
     dolden: new Map((dl.data||[]).filter(t => t.dolden).map(t => [t.id, t.dolden]))};
+}
+
+async function detailLaden(){
+  if(!isBM()){ stopTimer(); main().innerHTML = `<p class="empty">Diese Ansicht ist nur für angemeldete Braumeister.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+  if(!KB.darf("verkostungen")){ stopTimer(); main().innerHTML = `<p class="empty">Verkostungen leiten ist für dich nicht freigeschaltet. Mitmachen kannst du mit dem Code vom Abend.</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+  const fehler = await datenLaden(detailId);
+  if(fehler){ stopTimer(); main().innerHTML = `<p class="empty">${fehler}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
   detailZeigen();
   if(D.v.status === "laeuft") { if(!timer) startTimer(() => { if(!(galerieM && galerieM.beschaeftigt())) detailLaden(); }); } else stopTimer();
 }
@@ -128,8 +134,34 @@ function zusammenfassungen(aufdecken){
     $("#zfOk").disabled = true;
     if(!await speichern()){ $("#zfOk").disabled = false; return; }
     closeSheet();
-    if(aufdecken) aufdecken(); else { toast("Gespeichert"); detailLaden(); }
+    if(aufdecken) aufdecken(); else { toast("Gespeichert"); KB.seite.laden(); }
   };
+}
+
+async function statusSetzen(v, s){ const {error} = await sb.from("verkostungen").update({status: s}).eq("id", v.id); if(error){ toast(fehlertext(error)); return; } toast({laeuft:"Verkostung läuft",abgeschlossen:"Abgeschlossen – Ergebnis ist aufgedeckt",vorbereitung:"Zurück in Vorbereitung"}[s]);
+  if(s === "abgeschlossen") { stopTimer(); location.href = "verkostung.html?e="+encodeURIComponent(v.id)+"&ehrung=1"; return; }  // wie bei den Gästen: direkt aufs Ergebnis, beginnend mit der Siegerehrung
+  if(ansicht === "ergebnis"){ location.href = "verkostung.html?id="+encodeURIComponent(v.id); return; }   // wieder offen: das Ergebnis gibt es nicht mehr
+  detailLaden();
+}
+const loeschenFragen = () => { const {v, bewertungen} = D; bestaetigen("Verkostung löschen?", `„${v.titel}“ mit allen ${bewertungen.length} Bewertungen wird endgültig gelöscht. Die Biere selbst bleiben erhalten.`, "Endgültig löschen", async () => {
+  const {data, error} = await sb.from("verkostungen").delete().eq("id", v.id).select("id");
+  if(error || !data?.length){ toast(error ? fehlertext(error) : "Löschen ist nur dem Admin erlaubt."); return; }
+  await Promise.all([v.bild_titel].filter(Boolean).map(p => Bilder.loeschen(p)));
+  await Promise.all(D.galerie.map(g => Bilder.galerieLoeschen(g.pfad)));
+  location.href = "verkostung.html";
+}, true); };
+const wiederOeffnen = () => bestaetigen("Wieder öffnen?", "Die Gäste können dann wieder bewerten. Das Ergebnis verschwindet so lange aus der öffentlichen Liga.", "Wieder öffnen", () => statusSetzen(D.v, "laeuft"));
+/* Abgeschlossene Verkostung: Alle Aktionen liegen im Menü der Ergebnisseite (Niels, 01.01.2027: nicht zwischen Ergebnis
+   und Verwaltung hin und her schicken). Die Daten der Verwaltung lädt erst, wer etwas antippt. */
+function ergebnisAktionen(id){
+  const dann = f => async () => { const fehler = await datenLaden(id); if(fehler) toast(fehler); else f(); };
+  return [
+    {id:"vkEdit", zeichen:"stift", titel:"Bearbeiten", zusatz:"Titel, Datum, Ort", tun:dann(() => vkForm(D.v))},
+    {id:"zfOpen", zeichen:"text", titel:"Zusammenfassungen", zusatz:"Texte der Siegerehrung", tun:dann(() => zusammenfassungen())},
+    {id:"vkMehr", zeichen:"liste", titel:"Noten, Gäste und Fotos", zusatz:"Nachsehen, korrigieren, Link teilen", tun:() => { location.href = "verkostung.html?id="+encodeURIComponent(id); }},
+    {id:"stWieder", zeichen:"oeffnen", titel:"Wieder öffnen", zusatz:"Gäste können dann wieder bewerten", tun:dann(wiederOeffnen)},
+    isAdmin() && {id:"vkDel", zeichen:"loeschen", titel:"Verkostung löschen", gefahr:true, tun:dann(loeschenFragen)},
+  ];
 }
 
 const kopierKnopf = (id, titel) => `<button type="button" class="vk-kopie" id="${id}" aria-label="${titel}" title="${titel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9"/></svg></button>`;
@@ -142,22 +174,11 @@ function detailZeigen(){
   if(v.status==="vorbereitung") aktion = `<button class="btn primary akt-haupt" id="stStart"${proben.length?"":" disabled title=\"Erst Biere hinzufügen\""}>Verkostung starten</button>`;
   if(v.status==="laeuft") aktion = `<button class="btn primary akt-haupt" id="stEnde">Abschließen und aufdecken</button>`;
   const fertig = v.status==="abgeschlossen";
-  if(fertig) aktion = `<a class="btn primary akt-haupt" href="verkostung.html?e=${esc(v.id)}">Ergebnis ansehen</a>`;
-  const wiederOeffnen = () => bestaetigen("Wieder öffnen?", "Die Gäste können dann wieder bewerten. Das Ergebnis verschwindet so lange aus der öffentlichen Liga.", "Wieder öffnen", () => setStatus("laeuft"));
-  const loeschen = () => bestaetigen("Verkostung löschen?", `„${v.titel}“ mit allen ${bewertungen.length} Bewertungen wird endgültig gelöscht. Die Biere selbst bleiben erhalten.`, "Endgültig löschen", async () => {
-    const {data, error} = await sb.from("verkostungen").delete().eq("id", v.id).select("id");
-    if(error || !data?.length){ toast(error ? fehlertext(error) : "Löschen ist nur dem Admin erlaubt."); return; }
-    await Promise.all([v.bild_titel].filter(Boolean).map(p => Bilder.loeschen(p)));
-    await Promise.all(D.galerie.map(g => Bilder.galerieLoeschen(g.pfad)));
-    location.href = "verkostung.html";
-  }, true);
-  let h = `${KB.aktionenZeile(["verkostung.html", "Alle Verkostungen"], v.titel, [
-    {id:"vkEdit", zeichen:"stift", titel:"Bearbeiten", zusatz:"Titel, Datum, Ort, Einladung", direkt:!fertig, tun:() => vkForm(v)},
-    fertig && {id:"zfOpen", zeichen:"text", titel:"Zusammenfassungen", zusatz:"Texte der Siegerehrung", tun:() => zusammenfassungen()},
-    fertig && {id:"stWieder", zeichen:"oeffnen", titel:"Wieder öffnen", zusatz:"Gäste können dann wieder bewerten", tun:wiederOeffnen},
-    isAdmin() && {id:"vkDel", zeichen:"loeschen", titel:"Verkostung löschen", gefahr:true, tun:loeschen},
+  let h = `${KB.aktionenZeile(fertig ? ["verkostung.html?e="+encodeURIComponent(v.id), "Zum Ergebnis"] : ["verkostung.html", "Alle Verkostungen"], v.titel, fertig ? [] : [
+    {id:"vkEdit", zeichen:"stift", titel:"Bearbeiten", direkt:true, tun:() => vkForm(v)},
+    isAdmin() && {id:"vkDel", zeichen:"loeschen", titel:"Verkostung löschen", gefahr:true, tun:loeschenFragen},
   ])}
-    <div class="vk-head"><div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
+    <div class="vk-head"><div><p class="kicker">${fertig?"Noten, Gäste und Fotos":"Verkostung"}</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum)+(v.uhrzeit?`, ${v.uhrzeit.slice(0,5)} Uhr`:""), v.ort, v.blind?"blind":"offen", teilnehmer.length+" Teilnehmer"].filter(Boolean).join(" · "))}</p></div>
       ${statusTag(v.status)}</div>
     ${aktion?`<div class="top-actions">${aktion}</div>`:""}
@@ -200,9 +221,7 @@ function detailZeigen(){
     return `<span class="tag tn-tag">${dolde?`<button type="button" class="tn-dolde" data-dolde-del="${esc(t.id)}" aria-label="Dolde von ${esc(t.name)} löschen">${Dolden.dolde(dolde.profil)}</button>`:""}${esc(t.name)} · ${n} von ${proben.length} bewertet${isAdmin()?`<button type="button" class="tn-x" data-tn-del="${esc(t.id)}" aria-label="${esc(t.name)} entfernen">✕</button>`:""}</span>`;}).join("")}</div>`);
   main().innerHTML = h;
 
-  const setStatus = async s => { const {error} = await sb.from("verkostungen").update({status: s}).eq("id", v.id); if(error){ toast(fehlertext(error)); return; } toast({laeuft:"Verkostung läuft",abgeschlossen:"Abgeschlossen – Ergebnis ist aufgedeckt",vorbereitung:"Zurück in Vorbereitung"}[s]);
-    if(s === "abgeschlossen") { stopTimer(); location.href = "verkostung.html?e="+encodeURIComponent(v.id)+"&ehrung=1"; return; }  // wie bei den Gästen: direkt aufs Ergebnis, beginnend mit der Siegerehrung
-    detailLaden(); };
+  const setStatus = s => statusSetzen(v, s);
   $("#stStart") && ($("#stStart").onclick = () => setStatus("laeuft"));
   // Seit 14.11.2026 führt „Abschließen und aufdecken“ erst in die Vorschau „Abschluss vorbereiten“ (Texte und Titel
   // prüfen); aufgedeckt wird dort mit „Jetzt aufdecken“. Vorher frisch laden, damit Noten und Texte aktuell sind.

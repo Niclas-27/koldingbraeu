@@ -578,6 +578,7 @@ img.bb{object-fit:cover;background:var(--surface)}
 .akt-menue::backdrop{background:transparent}
 .akt-innen{display:flex;flex-direction:column;gap:12px;padding:12px}
 .akt-innen h3{font-size:1.2rem;font-weight:800;font-stretch:82%;overflow-wrap:anywhere}
+.akt-innen h3:focus{outline:none}
 .akt-zu{display:none}
 .vw-liste.gefahr :is(button,svg){color:var(--warn)}
 @media (max-width:760px){
