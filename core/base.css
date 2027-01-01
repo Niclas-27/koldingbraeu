@@ -620,6 +620,16 @@ img.bb{object-fit:cover;background:var(--surface)}
 .bf-leiste .search{flex:none;width:100%;box-sizing:border-box}
 .bf-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bf-chips select{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font-size:.84rem;max-width:100%}
+/* Bier-Import über dem Formular „Neues Bier“ (lib/bierimport.js) */
+.bi-import{display:flex;flex-direction:column;gap:10px;max-width:420px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.bi-import textarea{min-height:64px}
+.bi-wege{display:flex;flex-wrap:wrap;gap:8px}
+.bi-wege .btn{position:relative;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto}
+.bi-datei{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.bi-wege label.btn:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+.bi-wege label.btn:has(:disabled){opacity:.5}
+.bi-wege .laeuft{border-color:var(--amber);font-variant-numeric:tabular-nums}
+.bi-import .err{margin:0}.bi-import .err:empty,.bi-import .hint:empty{display:none}
 
 /* Ladeanimation (seit 08.11.2026): Flasche aus dem Logo – wackelt, staucht sich, Korken schießt hoch, Bier wird
    ausgetrunken, schnell wieder aufgefüllt, Korken landet wieder. Endlosschleife, solange geladen wird.

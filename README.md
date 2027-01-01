@@ -34,7 +34,7 @@ features/
   recipes/   Rezepte: MMuM-Import, Umrechnen, Stammbaum
 lib/         eigene Hilfsbausteine ohne Bereichsbezug (qr.js, brau.js = Brau-Rechnungen und MMuM-Format,
              bilder.js = Fotos wählen, zuschneiden, verkleinern, hochladen, Großansicht, gezeichnete Platzhalter)
-supabase/    bereichsübergreifende Datenbank (Profile, Rollen) und Edge Functions „einladen“, „galerie-hochladen“,
+supabase/    bereichsübergreifende Datenbank (Profile, Rollen) und Edge Functions „einladen“, „bier-lesen“, „galerie-hochladen“,
              „galerie-loeschen“
 scripts/     assets.sh = Bibliothek und Schriften holen, build-previews.mjs = Vorschauseiten für geteilte Links, muster.mjs = zeichnet assets/muster.svg
 tests/       Klicktests mit Test-Attrappe statt echter Datenbank

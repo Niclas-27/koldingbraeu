@@ -12,6 +12,12 @@ ein globales Objekt an. Die Bereiche binden sie per `<script>` ein. `lib/` greif
 | `qr.js` | `QR` | QR-Codes im Browser, ohne fremden Dienst |
 | `bierform.js` | `BierForm` | Biere laden (inkl. wie oft/wann zuletzt verkostet), Suche + Filter-Chips, Formular zum Anlegen/Bearbeiten. Genutzt vom Bierkeller und von „Bier hinzufügen“ in der Verkostung |
 
+## bierimport.js
+
+Kasten „Automatisch ausfüllen“ über dem Formular „Neues Bier“ (`BierImport`): Link, Text, Foto oder Sprache gehen an die
+Edge Function `bier-lesen`, das Ergebnis füllt das Formular vor. Gespeichert wird erst mit dem Formular. Ein Foto wird
+zugleich Flaschenbild (`Bilder.mittig`), ein Link landet als Quelle in der internen Notiz.
+
 ## dolden.js
 
 `dolden-daten.js` enthält die Zeichnungen, `dolden.js` setzt sie zusammen. Ein Profil ist ein kleines Objekt
