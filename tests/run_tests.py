@@ -112,6 +112,7 @@ async def main():
             await pg.reload(); await pg.wait_for_selector(".zuletzt"); t = await pg.inner_text(".zuletzt")
             pruefe("Fehlt ein Alphawert, fehlt die Bittere statt zu niedrig zu sein", "Bittere" not in t and "Farbe" in t)
         async def gast_kopf(pg):
+            pruefe("iPad quer (breit, Touch): Logo, Menü und Dolde stehen unter dem weichgezeichneten Streifen (37px)", min([(await pg.locator(x).bounding_box())["y"] for x in (".brand-logo", ".site-header .menu", "#accToggleAvatar")]) >= 40)
             pruefe("Gast sieht oben rechts die graue Dolde statt „Login“", await pg.get_by_role("button", name="Anmelden", exact=True).is_visible() and "Login" not in await pg.inner_text(".site-header"))
             await pg.click("#accountToggle"); pruefe("Die graue Dolde öffnet das Anmelden", await pg.locator("#l_email").is_visible()); await pg.click("#accountToggle")
         await seite("bm", "index.html", "sude_zuletzt_logo", zuletzt_logo)
