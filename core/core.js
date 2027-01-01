@@ -79,7 +79,7 @@ function bestaetigen(titel,text,knopf,ok,gefahr=true){
   d.querySelector('[data-f="ja"]').onclick=async e=>{e.currentTarget.disabled=true;zu();await ok();};
   document.addEventListener("keydown",esc_);document.body.appendChild(d);d.querySelector('[data-f="nein"]').focus();
 }
-function sheet(titleText,body,foot,opts){sheetGuard=null;$("#sheetTitle").textContent=titleText;$("#sheetBody").innerHTML=body;$("#sheetFoot").innerHTML=foot||"";onClose=(opts&&opts.onClose)||null;openSheet();$("#sheetBody").scrollTop=0;}
+function sheet(titleText,body,foot,opts){sheetGuard=null;$(".sheet-head .vw-zurueck")?.remove();$("#sheetTitle").textContent=titleText;$("#sheetBody").innerHTML=body;$("#sheetFoot").innerHTML=foot||"";onClose=(opts&&opts.onClose)||null;openSheet();$("#sheetBody").scrollTop=0;}
 function kv(pairs){const p=pairs.filter(([,v])=>v!=null&&v!=="");if(!p.length)return"";return`<dl class="kv">${p.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;}
 function sec(h,inner){return inner?`<section class="sec"><h3>${esc(h)}</h3>${inner}</section>`:"";}
 
@@ -138,7 +138,8 @@ function backToMain(){
    Klappt etwas nicht, stehen die Initialen da. */
 const VERSION=(document.currentScript&&new URL(document.currentScript.src).search)||""; // ?v=… vom Veröffentlichen
 const rufname=n=>String(n||"").trim().split(/\s+/)[0].toLowerCase();
-let doldenLib=null,kontoDolde=null; // kontoDolde: {id, svg} zum angemeldeten Konto
+let doldenLib=null,kontoDolde=null; // zum angemeldeten Konto: {id, profil, svg, gross}, groß auf der Kontoseite mit Bierkrug
+const doldeZuKonto=(id,profil)=>({id,profil,svg:Dolden.dolde({...profil,krug:false}),gross:Dolden.dolde(profil)});
 function doldenLaden(){
   if(typeof Dolden!=="undefined")return Promise.resolve();
   return doldenLib=doldenLib||new Promise((ok,fehler)=>{
@@ -147,11 +148,11 @@ function doldenLaden(){
     skript("lib/dolden-daten.js",()=>skript("lib/dolden.js",ok));
   });
 }
-function avatarZeichnen(html,dolde){
-  [$("#accToggleAvatar"),$("#ktDolde")].forEach(e=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=html;}});
+function avatarZeichnen(html,dolde,gross=html){
+  [[$("#accToggleAvatar"),html],[$("#ktDolde"),gross]].forEach(([e,h])=>{if(e){e.classList.toggle("mit-dolde",dolde);e.innerHTML=h;}});
 }
 async function avatarSetzen(p){
-  if(kontoDolde&&kontoDolde.id===p.id){avatarZeichnen(kontoDolde.svg,true);return;}
+  if(kontoDolde&&kontoDolde.id===p.id){avatarZeichnen(kontoDolde.svg,true,kontoDolde.gross);return;}
   avatarZeichnen("",true); // kurz leer statt erst Initialen, dann Dolde
   try{
     const ruf=rufname(p.name);if(!ruf)throw new Error("ohne Name");
@@ -162,15 +163,15 @@ async function avatarSetzen(p){
       profil=doldeFinden(data,p);
     }
     if(!state.profile||state.profile.id!==p.id)return; // inzwischen abgemeldet
-    kontoDolde={id:p.id,svg:Dolden.dolde({...(profil||Dolden.ausName(ruf)),krug:false})};
-    avatarZeichnen(kontoDolde.svg,true);
+    kontoDolde=doldeZuKonto(p.id,profil||Dolden.ausName(ruf));
+    avatarZeichnen(kontoDolde.svg,true,kontoDolde.gross);
   }catch(_){if(state.profile&&state.profile.id===p.id)avatarZeichnen(esc(accInitials(p)),false);}
 }
 
 /* Nach einer Änderung neu zeichnen: mit dem neuen Profil oder, ohne Angabe, frisch gesucht */
 function avatarNeu(profil){
   const p=state.profile;if(!p)return;
-  kontoDolde=profil?{id:p.id,svg:Dolden.dolde({...profil,krug:false})}:null;
+  kontoDolde=profil?doldeZuKonto(p.id,profil):null;
   avatarSetzen(p);
 }
 /* Passende Dolde zu einer Person aus der Tabelle dolden (neueste zuerst): die des Kontos, sonst ganzer Name vor Rufname */

@@ -303,11 +303,17 @@ a{color:var(--amber-text)}
 /* --- Kontoseite und Verwaltung --- */
 /* core/konto.js, core/verwaltung.js: Zeilen, jede öffnet eine Unterseite. Auf der Kontoseite steht der Name unter der Dolde,
    die Überschrift des Blatts bleibt nur für Vorleseprogramme. */
-.sheet:has(.kt-kopf) .sheet-head{border:0;justify-content:flex-end;padding-bottom:0}
+.sheet:has(.vw){background:url("../assets/muster.svg") 50% 0/300px 300px,linear-gradient(172deg,var(--bg),var(--bg-licht) 22%,var(--bg) 60%,#1d150d)}
+.sheet:has(.vw) .sheet-head{flex-wrap:wrap;justify-content:flex-start;gap:4px;border:0;padding-bottom:8px}
+.sheet:has(.vw) #closeBtn{display:none}
+.sheet:has(.vw) #sheetTitle{width:100%}
+.sheet:has(.vw) .sheet-body{padding-top:8px}
 .sheet:has(.kt-kopf) #sheetTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sheet:has(.kt-kopf) .sheet-body{padding-top:0}
 .kt-kopf{display:grid;justify-items:center;gap:10px;text-align:center}
-.kt-kopf>.avatar{min-height:96px}
+.kt-kopf .avatar{min-height:96px}
+.kt-kopf .avatar.mit-dolde{display:flex;height:148px;min-width:112px}
+.vw .db-reiter{margin-bottom:16px}
+.kt-dolde{padding:0;border:0;border-radius:24px;background:none;cursor:pointer}
 #ktName{width:min(100%,360px)}
 #ktName>span{display:block;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
 .kt-name{display:inline-flex;align-items:center;gap:10px;max-width:100%;min-height:44px;padding:0 8px;border:0;background:none;color:var(--ink);cursor:pointer}
@@ -329,7 +335,7 @@ a{color:var(--amber-text)}
 .vw-liste .role{flex:none}
 .role.zu{border-color:var(--warn);color:var(--warn)}
 .vw-tun{flex:none;color:var(--amber-text);font-size:.84rem}
-.vw-zurueck{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0 -12px -6px;padding:0 10px 0 0;border:0;background:none;color:var(--amber-text);font-weight:600;font-size:.9rem;cursor:pointer}
+.vw-zurueck{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-left:-6px;padding:0 10px 0 0;border:0;background:none;color:var(--muted);font-weight:600;font-size:1rem;cursor:pointer}
 .vw-kopf{display:flex;align-items:center;gap:14px}
 .vw-kopf b{display:block;font-size:1.1rem}
 .vw-kopf div>span{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
