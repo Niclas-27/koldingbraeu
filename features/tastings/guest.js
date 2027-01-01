@@ -49,7 +49,7 @@ function gastZeigen(){
   const meine = ich ? meineBewertungen() : new Map();   // inkl. eben gespeicherter, auch wenn gData noch alt ist
   const dabei = ich && v.status !== "abgeschlossen", laeuft = v.status === "laeuft";
   fokus(dabei || laeuft);
-  let h = dabei ? gastKopf(v, ich) : laeuft ? `<div class="vk-head"><div><p class="kicker">Koldingbräu · Verkostung</p><h2>${esc(v.titel)}</h2></div></div>` : `<div class="vk-head">
+  let h = dabei ? `<div class="gast-kopf"><h2>${esc(v.titel)}</h2>${tischHtml()}</div>` : laeuft ? `<div class="vk-head"><div><p class="kicker">Koldingbräu · Verkostung</p><h2>${esc(v.titel)}</h2></div></div>` : `<div class="vk-head">
       <div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort].filter(Boolean).join(" · "))}${v.blind?" · blind":""} · ${d.teilnehmer} Teilnehmer</p></div>
       ${statusTag(v.status)}
@@ -79,13 +79,13 @@ function gastZeigen(){
   }
 
   if(v.status === "laeuft" && ich){
-    const fertig = d.proben.filter(p=>meine.has(p.id)).length;
+    const fertig = d.proben.filter(p=>meine.has(p.id)).length, dran = d.proben.find(p=>!meine.has(p.id));   // das nächste offene Bier bekommt einen richtigen Knopf
     h += sec(`Deine Bewertungen · ${fertig} von ${d.proben.length}`, `<div class="proben">${d.proben.map(p=>{
       const m = meine.get(p.id);
       return `<button class="probe${m?" done":""}" data-p="${esc(p.id)}">
         ${offen?Bilder.bier(p.bier):`<span class="pn">${probeKz(p.nummer)}</span>`}
         <span class="pt"><b>${offen?esc(p.bier.name):"Probe "+probeKz(p.nummer)}</b>${offen?`<small>${esc(bierZeile(p.bier))}</small>`:""}</span>
-        <span class="pg">${m?`<span class="vh">deine Note </span><span class="grade ${gradeCls(m.note)}">${m.note}</span><span class="aendern" aria-hidden="true">ändern</span>`
+        <span class="pg${p === dran ? " dran" : ""}">${m?`<span class="vh">deine Note </span><span class="grade ${gradeCls(m.note)}">${m.note}</span><span class="aendern" aria-hidden="true">ändern</span>`
           : entwurfDa(p.id) ? "weitermachen" : "bewerten"}</span>
       </button>`;}).join("")}</div>${fertig && fertig === d.proben.length
         ? `<p class="hint alle-bewertet">Alle bewertet – wenn die Braumeister aufdecken, springt diese Seite von selbst zur Siegerehrung.</p>` : ""}`);
@@ -99,8 +99,7 @@ function gastZeigen(){
     h += sec("Ergebnis", rangTabelle(zeilen));
   }
   if(v.status === "abgeschlossen" && !ich) h += `<p class="hint">Diese Verkostung ist abgeschlossen.</p>`;
-  // Der Tisch steht unter den Bieren: erst bewerten, dann gucken, wer da ist
-  if(dabei) h += `${tisch && tisch.length ? `<section class="sec"><h3>Am Tisch · ${tisch.length}</h3>${tischHtml()}</section>` : ""}
+  if(dabei) h += `<button type="button" class="fotos-knopf" id="fotosBtn">${KAMERA_SVG}<span>Fotos</span></button>
     <p class="hint gast-ende">Du bist dabei als <b>${esc(ich.name)}</b>. <button type="button" class="linkbtn" id="notMe">Nicht du?</button></p>`;
   gastFotosAuffrischen();
   // Die Seite fragt während der Verkostung alle 5–15 s nach (gastLaden). Seit 20.11.2026: Hat sich nichts geändert,
@@ -124,8 +123,6 @@ function gastZeigen(){
       await doldeMitbringen(data.name); gastLaden();
     };
   }
-  const db = $("#doldeBtn"); if(db) db.onclick = doldeAendern;
-  const dw = $("#doldeWurf"); if(dw) dw.onclick = doldeNeuWuerfeln;
   // Seit 19.11.2026 mit Rückfrage: Austragen nimmt dem Handy den Schlüssel – die eigenen Bewertungen sind hier danach
   // nicht mehr zu sehen, und wer neu beitritt, wird ein zweiter Teilnehmer.
   const nm = $("#notMe");
@@ -137,18 +134,8 @@ function gastZeigen(){
   const fk = $("#fotosBtn"); if(fk) fk.onclick = gastFotosZeigen;
 }
 
-/* Kopf für alle, die dabei sind: eigene Dolde, Titel, Fotos. Mehr steht nicht über den Bieren. */
-function gastKopf(v, ich){
-  const platz = tisch && meinPlatz(), wurf = nochGewuerfelt();
-  const knoepfe = !tisch ? "" : wurf
-    ? `<button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeBtn">Anpassen</button>`
-    : `<button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button>`;
-  return `<div class="ich-zeile${wurf ? " wurf" : ""}">${platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<h2>${esc(v.titel)}</h2>
-    <button type="button" class="fotos-knopf" id="fotosBtn">${KAMERA_SVG}<span>Fotos</span></button>${knoepfe ? `<div class="wurf-knoepfe">${knoepfe}</div>` : ""}</div>`;
-}
-
 /* Fotos vom Abend (max. MAX_FOTOS je Gast, sehen können sie nur Teilnehmer) liegen seit 02.01.2027 in einem eigenen Blatt
-   hinter der Kamera oben rechts. Solange es offen ist, zieht jedes Nachfragen der Seite es mit nach. */
+   hinter dem festen Knopf unten rechts. Solange es offen ist, zieht jedes Nachfragen der Seite es mit nach. */
 function gastFotosHtml(ich){
   const n = ich.bilder || 0, c = gastGalerieAusCache({code, token: gast().token});
   return (n < MAX_FOTOS
@@ -202,6 +189,7 @@ document.addEventListener("click", e => { const z = e.target.closest(".ende-note
 
 function bogen(probeId){
   const d = gData, p = d.proben.find(x=>x.id===probeId); if(!p) return;
+  document.querySelector(".wk-neu")?.remove();
   const offen = !d.verkostung.blind || d.verkostung.status === "abgeschlossen";
   const pre = entwurfPrefix();
   // Nur eine schon gegebene Note geändert (seit 20.11.2026): knapp „Note geändert · 6 → 7“ statt Zwischenstand bzw.

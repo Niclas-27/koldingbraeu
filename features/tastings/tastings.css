@@ -36,7 +36,8 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 /* Mitten in der Verkostung (seit 02.01.2027, gesetzt in guest.js): nur sie zählt. Kein Logo, die Fußzeile schrumpft auf die zwei
    Pflichtlinks, der Hinweis für angemeldete Braumeister rückt ans Ende. Oben bleibt der Streifen frei, den iOS weichzeichnet. */
 body.verkostet .site-header{display:none}
-body.verkostet .wrap{gap:18px;padding-block:18px 28px}
+body.verkostet .wrap{gap:18px;padding-block:18px calc(28px + env(safe-area-inset-bottom,0px))}
+body.verkostet:has(.fotos-knopf) .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body.verkostet .vk{gap:18px}
 body.verkostet .notice{order:1;padding:0;background:none;color:var(--muted);font-size:.85rem}
 body.verkostet .foot{order:2;border:0;padding:0;font-size:.8rem}
@@ -584,18 +585,20 @@ button.dolden-tisch{cursor:pointer}
 .dt-liste b{max-width:100%;overflow-wrap:anywhere}
 .dt-liste small{color:var(--muted)}
 .dt-liste .dolde{height:58px;width:auto}
-/* Kopf beim Verkosten: Dolde, Titel, Fotos; darunter neu würfeln und anpassen */
-.ich-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
-.ich-zeile .dolde{height:72px;width:auto;grid-row:1/3}
-.ich-zeile h2{font-size:1.4rem;font-weight:800;font-stretch:80%;line-height:1.1;overflow-wrap:anywhere;grid-column:2}
-.ich-zeile:not(:has(.dolde)) :is(h2,.wurf-knoepfe){grid-column-start:1}
-.fotos-knopf{display:grid;justify-items:center;gap:2px;min-width:48px;min-height:44px;padding:4px;border:0;background:none;color:var(--amber-text);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;grid-column:3}
-.fotos-knopf .kamera{width:24px;height:24px}
-.wurf-knoepfe{display:flex;flex-wrap:wrap;gap:8px;grid-column:2/4}
-.wurf-knoepfe .btn{min-height:44px}
-.wurf-knoepfe .linkbtn{padding:13px 8px;margin:-13px -8px}
+/* Kopf beim Verkosten: Titel und der Tisch */
+.gast-kopf h2{font-size:1.5rem;font-weight:800;font-stretch:80%;line-height:1.1;overflow-wrap:anywhere}
+.gast-kopf .dolden-tisch{margin-top:12px}
+/* Fotos: fester Knopf unten rechts, wie die Anlegen-Knöpfe der anderen Bereiche */
+.fotos-knopf{position:fixed;z-index:12;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 17px;border:0;border-radius:27px;background:var(--amber);color:#1b140c;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
+body:has(.fotos-knopf) .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.probe .pg.dran{padding:8px 13px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
+/* Willkommenskarte mit frisch gewürfelter Dolde */
+.willkommen.wk-neu{flex-wrap:wrap;gap:12px 22px;cursor:default}
+.wk-neu > span{flex:1}
+.wk-knoepfe{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.wk-knoepfe .btn{flex:1 0 auto;justify-content:center;min-height:46px;padding-inline:10px}
+@media (max-width:359px){.willkommen.wk-neu{column-gap:10px;padding-inline:12px}.wk-knoepfe{gap:6px}.wk-knoepfe .btn{padding-inline:8px;font-size:.88rem}}
 .gast-ende{font-size:.85rem}
-@media (max-width:359px){.ich-zeile{column-gap:12px}.ich-zeile .dolde{height:64px}.wurf-knoepfe .btn{padding-inline:13px}}
 .vk-head > div:has(.dolden-tisch){flex:1 1 320px;min-width:0}
 .vk-head .dolden-tisch{margin-block:14px 8px}
 .mm-dolde{display:grid;justify-items:center;gap:10px;text-align:center}

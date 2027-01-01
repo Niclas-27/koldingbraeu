@@ -58,9 +58,10 @@ QR-Codes erzeugt `lib/qr.js` im Browser – ohne fremden Dienst.
 ## Gästeseite während der Verkostung (seit 02.01.2027)
 
 Solange die Verkostung läuft, zählt nur sie (`body.verkostet`, gesetzt in `gastZeigen`): kein Logo, keine Zeile mit Datum, Ort
-und Teilnehmern, kein Titelbild, kein „läuft“. Oben stehen die eigene Dolde, der Titel und die Kamera, direkt darunter die Biere,
-danach der Tisch. Fotos ansehen und hochladen liegt hinter der Kamera in einem Blatt (`gastFotosZeigen`); das ist am Abend der
-einzige Ort zum Hochladen, auch für Braumeister. Von der Fußzeile bleiben nur Impressum und Datenschutz.
+und Teilnehmern, kein Titelbild, kein „läuft“. Oben stehen der Titel und der Tisch als Gruppenbild, dann die Biere. Das nächste
+offene Bier hat einen gefüllten Knopf „bewerten“. „Fotos“ ist ein fester Knopf unten rechts und öffnet ein Blatt zum Ansehen und
+Hochladen (`gastFotosZeigen`); das ist am Abend der einzige Ort zum Hochladen, auch für Braumeister. Die eigene Dolde steht nicht
+noch einmal extra da, sie sitzt am Tisch. Von der Fußzeile bleiben nur Impressum und Datenschutz.
 
 ## Hopfendolden (seit 27.12.2026)
 
@@ -71,8 +72,8 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
   Rufnamen (erstes Wort, „Niels“ findet „Niels F.“) und fragt „Bist du das?“. Der Name genügt bewusst als Ausweis: Es geht
   nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
 - **Neu dabei (seit 01.01.2027 ohne Zwischenschritt):** Beitreten würfelt eine Dolde und setzt sie gleich an den Tisch, denn viele
-  Gäste wollen nur mitspielen. Auf der Seite stehen dann „Neu würfeln“ und „Anpassen“ (Baukasten). Nach dem ersten Anpassen
-  bleibt nur „Dolde ändern“, damit ein Tipp keine selbst gebaute überschreibt (`gewuerfelt` in `kb_dolde`).
+  Gäste wollen nur mitspielen. Die Willkommenskarte zeigt sie einmal groß mit „Neu würfeln“, „Anpassen“ (Baukasten) und „Passt“
+  (`willkommenNeu`); sie bleibt, bis man tippt oder ein Bier öffnet. Später: Tisch antippen → „Meine Dolde ändern“.
 - **Willkommen:** Nach dem Beitreten kommt unten kurz eine Karte ins Bild, die eigene Dolde macht darin eine zufällige Geste
   (`willkommen`), und zwar erst, wenn feststeht, welche Dolde es ist. Antippen schließt sie.
 - **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als
