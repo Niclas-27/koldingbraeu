@@ -228,8 +228,7 @@ kurz darunter („Kein Konto nötig …“). In der Gästeansicht (`body.gast-an
 Anmeldung im Kopf (seit 01.01.2027 eine graue Dolde), weil sie Erstgäste glauben ließ, sie bräuchten ein Konto. Angemeldete Braumeister sehen ihren
 Avatar wie überall; abgemeldet melden sie sich auf jeder anderen Seite an.
 
-**Geschlossener Raum (seit 19.11.2026):** Gäste ohne Anmeldung sehen in der Gästeansicht auch kein Menü (kein
-Hamburger), und das Logo führt nicht von der Verkostung weg, damit ein versehentlicher Tipp am Abend nicht auf den
+**Geschlossener Raum (seit 19.11.2026):** Gäste ohne Anmeldung sehen in der Gästeansicht auch kein Menü, und das Logo führt nicht von der Verkostung weg, damit ein versehentlicher Tipp am Abend nicht auf den
 Sud-Seiten landet. Es bleiben Logo und Impressum/Datenschutz im Fuß. Angemeldete Braumeister
 behalten Menü und Logo-Link. Nach dem Aufdecken landen alle auf der Ergebnisseite mit normaler Navigation.
 

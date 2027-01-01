@@ -250,7 +250,7 @@ function renderChrome(){
   if(inn&&state.profile&&!bm)notice("Dein Konto hat noch keine Freigabe als Braumeister. Bitte wende dich an den Admin.");
   if(KB.seite&&KB.seite.chrome)KB.seite.chrome();
 }
-/* Untere Leiste am Handy (Aussehen und Ausnahmen in base.css bei .leiste): dieselben vier Bereiche wie im Menü oben */
+/* Untere Leiste an Handy und iPad (Aussehen und Ausnahmen in base.css bei .leiste): dieselben vier Bereiche wie im Menü oben */
 const LEISTE_ZEICHEN={
   sude:'<path d="M4.500 10h15v7.500a2.500 2.500 0 0 1-2.500 2.500H7a2.500 2.500 0 0 1-2.500-2.500zM3 10h18M7 10c0-3 2.200-4 5-4s5 1 5 4M12 6V3.500M8.500 13.500v3"/>',
   rezepte:'<path d="M5 4.500h11.500A2.500 2.500 0 0 1 19 7v13H7.500A2.500 2.500 0 0 1 5 17.500zM5 17.500A2.500 2.500 0 0 1 7.500 15H19M9 8.500h6M9 11.500h4"/>',
@@ -263,31 +263,13 @@ function leisteBauen(){
   if(!links.length)return;
   const nav=document.createElement("nav");nav.className="leiste";nav.setAttribute("aria-label","Bereiche, unten");
   nav.innerHTML=links.map(a=>`<a href="${esc(a.getAttribute("href"))}" data-seite="${esc(a.dataset.seite)}">${leisteZeichen(a.dataset.seite)}${esc(a.textContent)}</a>`).join("");
-  /* Am Handy gibt es kein zweites Menü daneben: Was nicht in die Leiste passt (Bierkeller, Nasenspiel), steht auf der
+  /* Daneben gibt es kein zweites Menü: Was nicht in die Leiste passt (Bierkeller, Nasenspiel), steht auf der
      Kontoseite. Wo die Leiste fehlt (Verkosten, Nasenspiel, Bearbeiten), stehen dort alle Bereiche. Sichtbarkeit in base.css. */
   document.body.append(nav);document.body.classList.add("mit-leiste");
 }
 function markMenu(){
   const s=document.body.dataset.seite;
   document.querySelectorAll(".menu a[data-seite],.leiste a[data-seite]").forEach(a=>{if(a.dataset.seite===s)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-}
-function wireMenu(){
-  const btn=$("#menuToggle");
-  if(!btn)return;
-  const header=btn.closest(".site-header");
-  btn.onclick=()=>{
-    const open=header.classList.toggle("open");
-    btn.setAttribute("aria-expanded",open?"true":"false");
-    btn.setAttribute("aria-label",open?"Menü schließen":"Menü öffnen");
-    if(!open)closePanel();
-  };
-  document.querySelectorAll(".menu a[data-seite]").forEach(a=>{
-    a.addEventListener("click",()=>{
-      header.classList.remove("open");
-      btn.setAttribute("aria-expanded","false");
-      btn.setAttribute("aria-label","Menü öffnen");
-    });
-  });
 }
 function wireAccountPanel(){
   const toggle=$("#accountToggle"),panel=$("#accountPanel"),wrap=$("#accountWrap");
@@ -402,7 +384,6 @@ async function boot(){
   ladeFuellen();
   leisteBauen();
   markMenu();
-  wireMenu();
   wireAccountPanel();
   if(!window.supabase||!window.supabase.createClient){notice("Die Seite konnte nicht geladen werden. Bitte neu laden.");return;}
   sb=window.supabase.createClient(CONFIG.url,CONFIG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});

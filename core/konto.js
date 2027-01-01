@@ -46,7 +46,7 @@ function adminTeil() {
   $("#ktAdmin").innerHTML = abschnitt("Als Admin", KB.verwaltung.zeilen());
   $("#ktAdmin").querySelectorAll("[data-ziel]").forEach(b => b.onclick = () => KB.verwaltung.zeigen(b.dataset.ziel));
 }
-/* Bierkeller und Nasenspiel immer; die vier Bereiche der unteren Leiste nur, wo sie am Handy fehlt (.nur-ohne-leiste) */
+/* Bierkeller und Nasenspiel immer; die vier Bereiche der unteren Leiste nur, wo sie an Handy und iPad fehlt (.nur-ohne-leiste) */
 function brauerei() {
   const bereiche = [...document.querySelectorAll(".menu a[data-seite]")], eigene = (isBM() && KB.seite && KB.seite.konto) || [];
   const als = (a, rest) => link(a.getAttribute("href"), ZEICHEN[a.dataset.seite] || KB.leisteZeichen(a.dataset.seite), a.textContent, ZUSATZ[a.dataset.seite], rest);

@@ -80,8 +80,9 @@ def pruefe(name, bedingung):
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch()
-        async def seite(rolle, url, name, aktion=None, w=1200, h=900):
-            ctx = await br.new_context(viewport={"width": w, "height": h}, has_touch=True)
+        async def seite(rolle, url, name, aktion=None, w=1200, h=900, touch=None):
+            # Ohne Angabe: schmal = Handy mit Touch, breit = Rechner ohne (Touch blendet die untere Leiste ein)
+            ctx = await br.new_context(viewport={"width": w, "height": h}, has_touch=w <= 980 if touch is None else touch)
             await ctx.route("**/vendor/supabase.js", lambda r: r.fulfill(body=FAKE, content_type="text/javascript"))
             await ctx.route("**/fonts/*.woff2", lambda r: r.fulfill(status=204, body=""))
             await ctx.route("**/storage/v1/object/public/**", lambda r: r.fulfill(body=FOTO_BYTES, content_type="image/jpeg", headers={"Access-Control-Allow-Origin": "*"}))
@@ -112,11 +113,11 @@ async def main():
             await pg.reload(); await pg.wait_for_selector(".zuletzt"); t = await pg.inner_text(".zuletzt")
             pruefe("Fehlt ein Alphawert, fehlt die Bittere statt zu niedrig zu sein", "Bittere" not in t and "Farbe" in t)
         async def gast_kopf(pg):
-            pruefe("iPad quer (breit, Touch): Logo, Menü und Dolde stehen unter dem weichgezeichneten Streifen (37px)", min([(await pg.locator(x).bounding_box())["y"] for x in (".brand-logo", ".site-header .menu", "#accToggleAvatar")]) >= 40)
+            pruefe("iPad quer (breit, Touch): Logo und Dolde stehen unter dem weichgezeichneten Streifen (37px)", min([(await pg.locator(x).bounding_box())["y"] for x in (".brand-logo", "#accToggleAvatar")]) >= 40)
             pruefe("Gast sieht oben rechts die graue Dolde statt „Login“", await pg.get_by_role("button", name="Anmelden", exact=True).is_visible() and "Login" not in await pg.inner_text(".site-header"))
             await pg.click("#accountToggle"); pruefe("Die graue Dolde öffnet das Anmelden", await pg.locator("#l_email").is_visible()); await pg.click("#accountToggle")
         await seite("bm", "index.html", "sude_zuletzt_logo", zuletzt_logo)
-        t = await seite("anon", "index.html", "sude_gast", gast_kopf); pruefe("Gast sieht öffentlichen Sud", "Kölsch" in t); pruefe("Gast sieht keinen internen Sud", "IPA" not in t)
+        t = await seite("anon", "index.html", "sude_gast", gast_kopf, touch=True); pruefe("Gast sieht öffentlichen Sud", "Kölsch" in t); pruefe("Gast sieht keinen internen Sud", "IPA" not in t)
         async def sud_liste(pg):
             pruefe("Sud-Liste zeigt gezeichnete Kronkorken, wenn kein Kronkorken-Logo da ist", await pg.locator(".brew .sud-bild svg.ph-kronkorken").count() == 2)
             # Seit 31.12.2026: Jahr nur als Überschrift, in der Zeile nur ohne Jahrgänge („Beste Note zuerst“)
@@ -140,7 +141,7 @@ async def main():
                    and await pg.get_by_role("button", name="Neuer Sud").count() == 1)
             oben = [(await pg.locator(x).bounding_box())["y"] for x in (".brand-logo", "#accToggleAvatar")]
             pruefe("Handy: Logo und Dolde stehen unter dem Streifen, den iOS weichzeichnet (37px)", min(oben) >= 40)
-            pruefe("Handy: kein Hamburger neben der Leiste", not await pg.locator("#menuToggle").is_visible())
+            pruefe("Handy: kein zweites Menü neben der Leiste", not await pg.locator(".site-header .menu").is_visible())
             zeilen = lambda: pg.locator("#sheetBody .sec >> nth=0 >> li:visible .name").all_inner_texts()
             await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf")
             pruefe("Handy: Kontoseite beginnt mit Brauerei, die vier Bereiche nicht doppelt", [z.split("\n")[0] for z in await zeilen()] == ["Bierkeller", "Nasenspiel", "Sude als CSV sichern"])
@@ -151,6 +152,19 @@ async def main():
             pruefe("CSV sichern lädt die Tabelle und schließt das Blatt", (await dl.value).suggested_filename.endswith(".csv") and await pg.locator("#sheet").is_hidden())
             pruefe("Handy: Seite ragt nicht seitlich hinaus", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth")); await pg.set_viewport_size({"width": 1100, "height": 900})
         t = await seite("bm", "index.html", "sude_braumeister", sud_liste); pruefe("Braumeister sieht „Neuer Sud“", "Neuer Sud" in t)
+        async def leiste_ipad(pg):
+            art = "iPad quer" if pg.viewport_size["width"] > 980 else "iPad hochkant"
+            pruefe(f"{art}: Leiste unten mit vier Bereichen, Sude ist markiert, kein zweites Menü", await pg.locator(".leiste a:visible").count() == 4
+                   and "Sude" in await pg.inner_text(".leiste a[aria-current=page]") and not await pg.locator(".site-header .menu").is_visible())
+            knopf = await pg.locator("#newBtn").bounding_box(); leiste = await pg.locator(".leiste").bounding_box()
+            pruefe(f"{art}: runder Plus-Knopf über der Leiste, Leiste bündig unten", knopf["width"] == knopf["height"] == 58 and knopf["y"] + 58 < leiste["y"] and leiste["y"] + leiste["height"] == pg.viewport_size["height"])
+            pruefe(f"{art}: Seite ragt nicht seitlich hinaus", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf")
+            pruefe(f"{art}: Bierkeller und Nasenspiel stehen auf der Kontoseite", await pg.locator("#sheetBody a[href='bierkeller.html']").is_visible() and await pg.locator("#sheetBody a[href='nasenspiel.html']").is_visible())
+            await pg.goto(BASE + "index.html"); await pg.click(".leiste a[data-seite=liga]"); await pg.wait_for_url("**/liga.html")
+            pruefe(f"{art}: Tipp auf Liga öffnet die Liga und markiert sie", "Liga" in await pg.inner_text(".leiste a[aria-current=page]"))
+        await seite("bm", "index.html", "sude_ipad_quer", leiste_ipad, 1180, 820, True)
+        await seite("bm", "index.html", "sude_ipad_hoch", leiste_ipad, 820, 1180, True)
 
         print("Verkostungen")
         t = await seite("anon", "verkostung.html", "vk_uebersicht"); pruefe("Übersicht zeigt Karten mit Teilnehmern", "Frühjahrsrunde" in t and "mit Niels" in t)

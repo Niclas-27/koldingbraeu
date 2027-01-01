@@ -119,41 +119,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .site-header .menu{flex:0 0 auto}
 .site-header .header-actions{flex:1 1 0%;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.menu-toggle{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;padding:0;flex:none}
-.menu-toggle span{display:block;height:2px;width:18px;margin:0 auto;background:var(--ink);border-radius:1px;transition:transform .2s ease,opacity .15s ease}
-.site-header.open .menu-toggle span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
-.site-header.open .menu-toggle span:nth-child(2){opacity:0}
-.site-header.open .menu-toggle span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
-.menu-toggle:focus-visible{outline-offset:-2px}
 /* --- Anmelden: Container oben rechts --- */
 .account-wrap{position:relative;flex:none;display:flex}
 #doLogin{justify-content:center}
 @media (max-width:980px){
-  .menu-toggle{display:flex}
   .site-header .inner{position:relative;min-height:58px}
   .site-header .brand-mini{position:absolute;left:16px;top:29px;transform:translateY(-50%)}
   .site-header .brand-logo{height:28px}
-  .site-header .menu{display:none;width:100%}
   /* top+height statt top+transform:translateY(-50%) zum Zentrieren: ein transform auf
      diesem Element würde einen eigenen Bezugsrahmen für fixed-positionierte Kindelemente
      aufspannen (hier .account-panel, siehe dort) und sie so an diese schmale Box statt an
-     den echten Viewport binden. Eine feste height statt bottom, weil .inner bei
-     aufgeklapptem Menü (.site-header.open) viel höher wird – mit bottom statt height
-     würde diese Leiste über die ganze (dann sehr hohe) .inner-Box gestreckt und ihr
-     Inhalt dadurch mittig ins aufgeklappte Menü hinein verrutschen, statt oben stehen
-     zu bleiben. */
+     den echten Viewport binden. */
   .site-header .header-actions{position:absolute;right:16px;top:9px;height:40px;display:flex;align-items:center;flex:none}
   /* account-wrap darf hier NICHT selbst positioniert sein: sonst verankert sich
-     .account-panel (right:0) am Login-Button statt am rechten Rand der Kopfzeile,
-     weil rechts davon noch der Hamburger-Button sitzt. Das lässt das Panel links
-     aus dem Viewport ragen. Diese Regel muss nach der obigen .account-wrap-Regel
+     .account-panel (right:0) am schmalen Login-Button statt an der Kopfzeile und
+     kann links aus dem Viewport ragen. Diese Regel muss nach der obigen .account-wrap-Regel
      stehen, damit sie in der Kaskade gewinnt – nicht weiter unten in der Datei
      verschieben. */
   .account-wrap{position:static}
-  .site-header.open .inner{padding-top:62px}
-  .site-header.open .menu{display:flex}
-  .site-header .menu{flex-direction:column;border-radius:16px;padding:6px;gap:4px;max-width:none;overflow:visible}
-  .site-header .menu a{width:100%;white-space:normal}
 }
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.9rem;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
@@ -189,7 +172,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .account-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 110px));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:16px;z-index:40;display:flex;flex-direction:column;gap:20px}
 /* Auf dem Handy ist der nächste positionierte Vorfahre von .account-panel
    .header-actions (siehe .account-wrap{position:static} oben) – die selbst nur
-   so breit wie ihr Inhalt ist (Login-Knopf + Menü-Knopf), also viel schmaler
+   so breit wie ihr Inhalt ist (Login-Knopf), also viel schmaler
    als der Bildschirm. Die obige, auf 100vw basierende Breite kann dadurch (und
    durch bekannte Abweichungen von 100vw zur tatsächlich sichtbaren Breite auf
    iOS Safari) über den linken Bildschirmrand hinausragen und seitliches
@@ -371,11 +354,13 @@ a{color:var(--amber-text)}
 .menu a{flex:none;padding:8px 18px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.88rem;white-space:nowrap}
 .menu a:hover{color:var(--ink)}
 .menu a[aria-current="page"]{background:var(--amber-soft);color:var(--ink)}
-/* Untere Leiste am Handy (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Beim Verkosten, im laufenden Nasenspiel
+/* Untere Leiste an Handy und iPad (leisteBauen() in core.js): die vier Bereiche in Daumennähe. Das Menü oben gibt es nur am
+   Rechner. any-pointer:coarse nimmt das breite iPad dazu, auch mit Tastatur und Trackpad (seit 01.01.2027). Beim Verkosten, im laufenden Nasenspiel
    (body.ohne-leiste, setzt der Bereich) und bei der Siegerehrung fehlt sie ganz, der Platz gehört dort bis unten dem Inhalt
    (Entscheidung Niels, 31.12.2026). Sie weicht auch anderen festen Leisten (Sud bearbeiten, Assistent). */
 .leiste,.nur-ohne-leiste,[data-leiste]{display:none}
-@media (max-width:760px){
+@media (max-width:980px),(any-pointer:coarse){
+  .site-header .menu{display:none}
   .leiste{position:fixed;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);
     border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
   .leiste a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding-top:3px;color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:600;line-height:1.1}
@@ -388,15 +373,14 @@ a{color:var(--amber-text)}
   body:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .leiste{display:none}
   body.mit-leiste .wrap{padding-bottom:calc(var(--leiste) + 40px + env(safe-area-inset-bottom,0px))}
   body.mit-leiste .toast{bottom:calc(var(--leiste) + 14px + env(safe-area-inset-bottom,0px))}
-  /* „+ Neuer Sud“ und Verwandte: am Handy ein runder Plus-Knopf über der Leiste, am Rechner der Knopf mit Text.
+  /* „+ Neuer Sud“ und Verwandte: an Handy und iPad ein runder Plus-Knopf über der Leiste, am Rechner der Knopf mit Text.
      Der Text bleibt im Knopf und damit für Vorleseprogramme erhalten. */
   body.mit-leiste .neu-knopf:not([hidden]){position:fixed;z-index:12;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--leiste) + 16px + env(safe-area-inset-bottom,0px));
     width:58px;height:58px;padding:0;border:0;font-size:0;box-shadow:0 6px 18px rgba(0,0,0,.45);
     background:linear-gradient(var(--bg),var(--bg)) 50%/20px 2.5px no-repeat,linear-gradient(var(--bg),var(--bg)) 50%/2.5px 20px no-repeat,var(--amber)}
   body.mit-leiste:has(.neu-knopf:not([hidden])) .wrap{padding-bottom:calc(var(--leiste) + 96px + env(safe-area-inset-bottom,0px))}
   body.mit-leiste:has(.neu-knopf:not([hidden])) .toast{bottom:calc(var(--leiste) + 86px + env(safe-area-inset-bottom,0px))}
-  /* Kein Menü-Knopf neben der Leiste: Bierkeller und Nasenspiel stehen auf der Kontoseite, ohne Leiste auch die vier Bereiche */
-  body.mit-leiste .menu-toggle{display:none}
+  /* Kein zweites Menü neben der Leiste: Bierkeller und Nasenspiel stehen auf der Kontoseite, ohne Leiste auch die vier Bereiche */
   body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) .nur-ohne-leiste{display:block}
   body.mit-leiste:is(.ohne-leiste,:has(.edit-fuss),:has(#wzFuss),:has(.ehrung)) [data-leiste]{display:list-item}
 }

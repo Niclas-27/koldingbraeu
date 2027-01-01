@@ -37,8 +37,7 @@ body.gast-ansicht .account-toggle:not(.is-avatar){display:none}
    weg – ein versehentlicher Tipp mitten im Abend soll nicht auf den Sud-Seiten landen. Bleiben: Logo, Hell/Dunkel,
    Impressum/Datenschutz im Fuß. Nach dem Aufdecken landen alle auf der Ergebnisseite mit normaler Navigation.
    Angemeldete Braumeister (Avatar im Kopf) behalten das Menü. */
-body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .site-header .menu,
-body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .menu-toggle{display:none!important}
+body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .site-header .menu{display:none!important}
 body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:none}
 /* „Nicht du?“ (Gäste): Tippfläche auf gut 44 px vergrößert, ohne dass die Textzeile höher wird (19.11.2026) */
 #notMe{padding:13px 8px;margin:-13px -8px}

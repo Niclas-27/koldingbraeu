@@ -49,7 +49,7 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 ## Verwaltung und Rechte (seit 01.01.2027)
 
 - Ein Tipp auf die eigene Dolde oben rechts öffnet die Kontoseite im Seitenblatt: Dolde und Name, dann Brauerei, Für dich,
-  Als Admin, Abmelden. „Brauerei“ steht oben, weil Bierkeller und Nasenspiel am Handy nur dort zu finden sind.
+  Als Admin, Abmelden. „Brauerei“ steht oben, weil Bierkeller und Nasenspiel an Handy und iPad nur dort zu finden sind.
 - Gestalten (`Dolden.auswahl`): Dolde und Name bleiben an derselben Stelle stehen, darunter Reiter und Auswahl. Jede Wahl
   gilt sofort, gespeichert wird gesammelt im Hintergrund. Auch ein Tipp auf die Dolde selbst führt dorthin.
 - Oben links steht statt des Kreuzes der Weg zurück, auf der Kontoseite zum Bereich, aus dem man kam.
