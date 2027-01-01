@@ -123,7 +123,7 @@ Die Dichte ist mittel bis hoch. Der Text ist deutsch, oft lang zusammengesetzt (
 - Röstmalzbraun mit leisem Zutatenmuster als Grund, ein einziger Bernstein-Akzent, nur dunkel
 - Schmal gesetzte, schwere Grotesk-Überschriften (Bricolage Grotesque, 80 % Breite)
 - Messwerte und Zahlen immer in IBM Plex Mono mit Tabellenziffern
-- Linien und Tonflächen statt Schatten; Schatten nur für schwebende Ebenen
+- Karten mit weichem Schatten statt Kontur; Haarlinien nur innerhalb der Karten und zwischen Abschnitten
 - Pillenförmige Bedienelemente, 10px-Karten, gezackte Kronkorken als Bildform
 - Spiel und Animation in den Bier-Objekten, nie in der Bedienlogik
 
@@ -193,17 +193,18 @@ Details öffnen sich als Seitenblatt von rechts (max. 640px, Kopf und Fuß mit H
 
 ## Elevation & Depth
 
-Im Ruhezustand ist alles flach. Tiefe entsteht durch Tonflächen (Kellerdunkel → Papier) und Haarlinien in Fuge. Schatten gibt es nur für Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf an Handy und iPad. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite und auf allen Geräten mit Touch (iPad quer) bleiben oben 34px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
+Karten liegen auf Papier und heben sich durch einen weichen Schatten vom Muster ab, ohne Kontur (seit 01.01.2027). Haarlinien in Fuge gliedern nur ihr Inneres. Eigene Schatten haben die Ebenen, die über der Seite schweben: Konto-Panel, Seitenblatt, Rückfrage, Mehr-Menü, Toast, Plus-Knopf an Handy und iPad. Die Kopfzeile hat keine Fläche und keine Linie: Logo, Menü und Konto stehen frei auf dem Muster. Bis 980px Breite und auf allen Geräten mit Touch (iPad quer) bleiben oben 34px zusätzlich frei, weil iOS die Seite direkt unter der Statusleiste weich zeichnet.
 
 ### Shadow Vocabulary
+- **Karte** (`--karten-schatten`: `0 6px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.5)`): alle Karten und Listenkarten. Auf der hellen Bühne des Flunker-Finales weicher, im Druck aus (dort Fuge-Rahmen über `--karten-rand`).
 - **Panel** (`box-shadow: 0 14px 34px rgba(0,0,0,.2)`): Anmelden oben rechts.
 - **Blatt** (`box-shadow: -8px 0 30px rgba(0,0,0,.2)`): Seitenblatt von rechts.
 - **Rückfrage** (`box-shadow: 0 12px 40px rgba(0,0,0,.25)`): Bestätigungsdialog.
 - **Menü** (`box-shadow: 0 8px 24px rgba(0,0,0,.15)`): Mehr-Menü.
 - **Toast** (`box-shadow: 0 6px 20px rgba(0,0,0,.35)`): Meldung unten.
-- **Deckel** (`filter: drop-shadow(0 4px 5px rgba(0,0,0,.55))`): Bierdeckel auf dem Holztisch, das einzige Objekt mit Schatten im Inhalt.
+- **Deckel** (`filter: drop-shadow(0 4px 5px rgba(0,0,0,.55))`): Bierdeckel auf dem Holztisch.
 
-**Die Flach-bis-es-schwebt-Regel.** Karten, Knöpfe und Listen haben keinen Schatten. Ein Schatten heißt immer: Diese Ebene liegt über der Seite.
+**Die Schatten-oder-Kontur-Regel.** Karten haben Schatten und keine Kontur. Was man antippt oder ausfüllt (Knöpfe, Felder, Chips, Auswahlkacheln), und Kästen innerhalb einer Karte haben eine Kontur und keinen Schatten.
 
 ## Shapes
 
@@ -236,8 +237,8 @@ Handfest, knapp, pillenförmig.
 ### Cards / Containers
 - **Corner Style:** 10px.
 - **Background:** Papier auf Kellerdunkel.
-- **Shadow Strategy:** keiner (siehe Elevation).
-- **Border:** 1px Fuge.
+- **Shadow Strategy:** `box-shadow:var(--karten-schatten)` (siehe Elevation).
+- **Border:** `1px solid var(--karten-rand)`, also durchsichtig; Hover färbt ihn.
 - **Internal Padding:** 16px 18px, 12px Abstand innen.
 
 ### Inputs / Fields
@@ -278,7 +279,7 @@ Die Flasche aus dem Logo staucht sich, der Korken schießt heraus, das Bier läu
 
 ### Don't:
 - **Don't** einen zweiten Akzent neben Würze einführen oder Grün für etwas anderes als gute Noten verwenden.
-- **Don't** Karten, Knöpfe oder Listen mit Schatten versehen; Schatten gehören nur schwebenden Ebenen.
+- **Don't** Karten eine sichtbare Kontur geben oder Knöpfe, Felder und Kästen innerhalb einer Karte mit Schatten versehen.
 - **Don't** Bedienelemente verspielt machen (wackelnde Knöpfe, bunte Verläufe); das Spiel gehört den Objekten.
 - **Don't** Bricolage Grotesque in voller Breite oder dünn setzen.
 - **Don't** Bierfotos als nackte Rechtecke zeigen, wenn es Kronkorken- oder Flaschenform gibt.

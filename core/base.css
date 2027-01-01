@@ -24,12 +24,16 @@
   --font-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius:10px;
+  /* Karten heben sich durch einen weichen Schatten ab, nicht durch eine Kontur (seit 01.01.2027). Der Rand ist
+     durchsichtig, damit Hover ihn färben kann; im Druck ist er sichtbar. */
+  --karten-rand:transparent;
+  --karten-schatten:0 6px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5);
 }
 /* Auf Papier dunkle Schrift auf Weiß, sonst druckt jede Seite einen braunen Kasten */
 @media print{
   :root{color-scheme:light;--bg:#fff;--surface:#fff;--surface-a:#fff;--ink:#1f1a14;--muted:#6c675c;--line:#d8d2c6;
     --amber:#b8690f;--amber-soft:#f4e3c7;--amber-text:#97550a;--gut:#4e7a34;--gut-soft:#e1ecd5;--blau:#2f5f82;--blau-soft:#e1ebf2;
-    --warn:#a3402a;--warn-soft:#f5ddd5}
+    --warn:#a3402a;--warn-soft:#f5ddd5;--karten-rand:var(--line);--karten-schatten:none}
   body::before,.leiste{display:none!important}
 }
 *{box-sizing:border-box}
@@ -314,7 +318,7 @@ a{color:var(--amber-text)}
 .vw{display:flex;flex-direction:column;gap:22px}
 .vw-liste :is(a,button)>svg{width:22px;height:22px;flex:none;color:var(--amber-text)}
 .vw-z{width:22px;height:22px;flex:none;color:var(--amber-text)}
-.vw-liste{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.vw-liste{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:var(--radius);overflow:hidden}
 .vw-liste li+li{border-top:1px solid var(--line)}
 .vw-liste li>:is(button,a){display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
 .vw-liste li>:is(button,a):focus-visible{outline-offset:-2px}
@@ -416,7 +420,7 @@ a{color:var(--amber-text)}
   .kws.k4 .kw:nth-child(3){border-left:0}
   .kws.k4 .kw:nth-child(n+3){border-top:1px solid var(--line)}
 }
-.vk-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.vk-card{background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .vk-card h3{font-size:1.1rem;font-weight:700}
 .vk-card h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--amber-text);margin:6px 0 4px;font-family:var(--font-body)}
 .vk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}

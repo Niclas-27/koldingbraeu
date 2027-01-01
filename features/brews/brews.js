@@ -130,7 +130,7 @@ async function kartenfarbe(b){
   const rgb=k?await(bildfarben[k]??=Bilder.hauptfarbe(k)):hex?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)):null;
   const el=$("#zuletzt .zuletzt"),f=rgb&&dunklerTon(rgb);
   if(!el||!f||!el.href.endsWith(b.id))return; // inzwischen neu gezeichnet
-  el.style.setProperty("--zl-flaeche",f.flaeche);el.style.setProperty("--zl-rand",f.rand);el.style.setProperty("--zl-linie",f.linie);
+  el.style.setProperty("--zl-flaeche",f.flaeche);el.style.setProperty("--zl-linie",f.linie);
 }
 /* Farbton behalten, Helligkeit fest (OKLCH), damit die Schrift auf jeder Farbe gleich gut lesbar ist */
 function dunklerTon(rgb){
@@ -141,7 +141,7 @@ function dunklerTon(rgb){
   const ton=(L,C)=>{const k=C/c,x=a*k,y=bb*k,l3=(L+.3963377774*x+.2158037573*y)**3,m3=(L-.1055613458*x-.0638541728*y)**3,s3=(L-.0894841775*x-1.291485548*y)**3;
     return `rgb(${[4.0767416621*l3-3.3077115913*m3+.2309699292*s3,-1.2684380046*l3+2.6097574011*m3-.3413193965*s3,-.0041960863*l3-.7034186147*m3+1.7076147010*s3]
       .map(v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)))).join(",")})`;};
-  return{flaeche:ton(.29,Math.min(c*.62,.085)),linie:ton(.41,Math.min(c*.6,.08)),rand:ton(.5,Math.min(c*.75,.11))};
+  return{flaeche:ton(.29,Math.min(c*.62,.085)),linie:ton(.41,Math.min(c*.6,.08))};
 }
 function renderChart(){
   const pts=state.brews.filter(b=>b.datum&&b.bewertung!=null).map(b=>({b,t:new Date(b.datum+"T12:00:00").getTime(),v:+b.bewertung})).sort((a,c)=>a.t-c.t);
