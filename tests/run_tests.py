@@ -121,6 +121,8 @@ async def main():
             knopf = await pg.locator("#newBtn").bounding_box(); leiste = await pg.locator(".leiste").bounding_box()
             pruefe("Handy: „Neuer Sud“ ist ein runder Knopf rechts über der Leiste und behält seinen Namen", knopf["width"] == knopf["height"] == 58 and knopf["y"] + 58 < leiste["y"] and knopf["x"] > 195
                    and await pg.get_by_role("button", name="Neuer Sud").count() == 1)
+            oben = [(await pg.locator(x).bounding_box())["y"] for x in (".brand-logo", "#accToggleAvatar")]
+            pruefe("Handy: Logo und Dolde stehen unter dem Streifen, den iOS weichzeichnet (37px)", min(oben) >= 40)
             pruefe("Handy: kein Hamburger neben der Leiste", not await pg.locator("#menuToggle").is_visible())
             zeilen = lambda: pg.locator("#sheetBody .sec >> nth=0 >> li:visible .name").all_inner_texts()
             await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf")
