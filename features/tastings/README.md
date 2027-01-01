@@ -217,7 +217,7 @@ Rückfrage beim Schließen. Der Entwurf hängt am Schlüssel des Gastes, ein and
 **Einstieg (seit 19.11.2026, nur Gäste):** Das Mitmachen ist eine Einladung statt eines Formulars: „3 Biere warten auf
 dich“, wie viele schon dabei sind, die Frage „Wie heißt du?“, ein Knopf über die volle Breite und der Hinweis zum Namen
 kurz darunter („Kein Konto nötig …“). In der Gästeansicht (`body.gast-ansicht`, gesetzt in `common.js`) fehlt die
-„Login“-Pille im Kopf, weil sie Erstgäste glauben ließ, sie bräuchten ein Konto. Angemeldete Braumeister sehen ihren
+Anmeldung im Kopf (seit 01.01.2027 eine graue Dolde), weil sie Erstgäste glauben ließ, sie bräuchten ein Konto. Angemeldete Braumeister sehen ihren
 Avatar wie überall; abgemeldet melden sie sich auf jeder anderen Seite an.
 
 **Geschlossener Raum (seit 19.11.2026):** Gäste ohne Anmeldung sehen in der Gästeansicht auch kein Menü (kein

@@ -183,8 +183,7 @@ function renderChrome(){
     const vorname=String(state.profile.name||"").trim().split(/\s+/)[0];
     if(label){label.hidden=!vorname;label.textContent=vorname;}
     if(toggle)toggle.setAttribute("aria-label",`Konto-Menü öffnen${vorname?`, angemeldet als ${vorname}`:""}`);
-    if(av){av.hidden=false;}
-    if(toggle)toggle.classList.add("is-avatar");
+    if(toggle){toggle.classList.add("is-avatar");toggle.classList.remove("ist-gast");toggle.removeAttribute("title");}
     avatarSetzen(state.profile);
     const nm=$("#accNameTxt");if(nm)nm.textContent=state.profile.name||state.profile.email||"Mein Konto";
     const role=$("#accRoleTxt");
@@ -193,10 +192,10 @@ function renderChrome(){
       else role.hidden=true;
     }
   }else{
-    if(label){label.hidden=false;label.textContent="Login";}
-    if(toggle)toggle.setAttribute("aria-label","Login, Konto-Menü öffnen");
-    if(av)av.hidden=true;
-    if(toggle)toggle.classList.remove("is-avatar");
+    // Statt „Login“ steht dort eine graue Dolde (Bild in base.css), die nach dem Anmelden zur eigenen wird
+    if(label){label.hidden=true;label.textContent="";}
+    if(av){av.innerHTML="";av.classList.add("mit-dolde");}
+    if(toggle){toggle.classList.remove("is-avatar");toggle.classList.add("ist-gast");toggle.setAttribute("aria-label","Anmelden");toggle.title="Anmelden";}
   }
   // Solange das Konto-Menü offen ist (und kein Unterformular wie "Passwort vergessen" zeigt), passend umschalten
   const panel=$("#accountPanel"),extra=$("#accPanelExtra");

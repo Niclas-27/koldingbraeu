@@ -243,6 +243,7 @@ Handfest, knapp, pillenförmig.
 
 ### Navigation
 - **Desktop:** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
+- **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet.
 - **Handy (bis 760px):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es am Handy kein Hamburger-Menü: Bierkeller und Nasenspiel stehen für Braumeister im Konto-Menü (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`.acc-bereiche`). Das Hamburger-Menü gibt es nur zwischen 761 und 980px.
 
 ### Rangliste
