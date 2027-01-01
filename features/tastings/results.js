@@ -369,9 +369,22 @@ function siegerehrung({v, proben, titelVon, meine}){
   zeigen();
 }
 
-/* Fotos vom Abend – nur für Teilnehmer dieser Verkostung (seit 10.11.2026). Der Browser schickt alle bei sich
+/* Die Galerie direkt aus Datenbank und privatem Bucket, erlaubt per RLS nur für Braumeister (seit 01.01.2027: Seit die
+   Ergebnisseite die einzige Anlaufstelle ist, fehlten ihnen dort sonst die Fotos). Gleiche Form wie „galerie-ansehen“,
+   nur ohne Schlüssel. */
+async function galerieFuerBraumeister(vid){
+  const [b, t] = await Promise.all([
+    sb.from("verkostung_bilder").select("pfad,teilnehmer_id,angelegt").eq("verkostung_id", vid).order("angelegt"),
+    sb.from("teilnehmer").select("id,name").eq("verkostung_id", vid)]);
+  if(b.error || !b.data?.length) return null;
+  const urls = await Bilder.galerieSignierteUrls(b.data.map(z => z.pfad), 3600), name = new Map((t.data||[]).map(x => [x.id, x.name]));
+  const fotos = b.data.filter(z => urls[z.pfad]).map(z => ({...urls[z.pfad], von: z.teilnehmer_id ? name.get(z.teilnehmer_id) || null : "Braumeister", mein: false}));
+  return fotos.length ? {fotos} : null;
+}
+
+/* Fotos vom Abend – nur für Braumeister und Teilnehmer dieser Verkostung (seit 10.11.2026). Der Browser schickt alle bei sich
    gespeicherten Gast-Schlüssel; „galerie-ansehen“ prüft, ob einer zu dieser Verkostung gehört. Ohne Treffer bleibt
-   der Abschnitt einfach weg – Besucher ohne Teilnahme sehen keinen Hinweis auf die Galerie. */
+   der Abschnitt für alle außer Braumeistern weg – Besucher ohne Teilnahme sehen keinen Hinweis auf die Galerie. */
 function gastSchluessel(vid){
   const t = new Set(); const e = lsGet("kb_gast_e_"+vid); if(e) t.add(e);
   gastZugaenge().forEach(z => t.add(z.token));
@@ -379,12 +392,12 @@ function gastSchluessel(vid){
 }
 async function ergebnisGalerie(vid){
   const tokens = gastSchluessel(vid);
-  if(!tokens.length) return;
-  const d = await gastGalerieLaden({verkostung_id: vid, tokens});
+  // Angemeldete Braumeister dürfen die Galerie ohnehin sehen, auch auf einem Gerät ohne passenden Gast-Schlüssel
+  const d = (tokens.length && await gastGalerieLaden({verkostung_id: vid, tokens})) || (isBM() && await galerieFuerBraumeister(vid));
   const box = $("#gastGalerie");
   if(!d || !box || ergebnisId !== vid) return;
-  lsSet("kb_gast_e_"+vid, d.token);
-  box.innerHTML = `<section class="sec"><h3>Fotos vom Abend</h3><p class="hint">Nur für die Teilnehmer dieser Verkostung sichtbar.</p>${gastGalerieHtml(d)}</section>`;
+  if(d.token) lsSet("kb_gast_e_"+vid, d.token);
+  box.innerHTML = `<section class="sec"><h3>Fotos vom Abend</h3><p class="hint">Nur für die Teilnehmer dieser Verkostung und die Braumeister sichtbar.</p>${gastGalerieHtml(d)}</section>`;
   gastGalerieVerdrahten(box, d);
 }
 

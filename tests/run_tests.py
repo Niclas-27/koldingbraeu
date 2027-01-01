@@ -211,6 +211,16 @@ async def main():
             await pg.click(".rank.erg > li >> nth=0 >> summary"); await pg.wait_for_timeout(300)
             pruefe("Eigene Dolde nur auf der eigenen Note", await pg.locator("details[open] .stapel .dolde").count() == 1 and await pg.locator("details[open] .stapel .du .dolde").count() == 1)
         await seite("anon", "verkostung.html?e=v9", "vk_ergebnis_galerie", ergebnis_galerie, 390, 844)
+        async def galerie_bm(pg):
+            # Braumeister auf einem Gerät, das nur Schlüssel anderer Verkostungen kennt: Fotos kommen direkt über die Rechte
+            await pg.evaluate("localStorage.setItem('kb_gast_anderer', JSON.stringify({token:'00000000-0000-4000-8000-000000000001'})); sessionStorage.setItem('fake_db', JSON.stringify({teilnehmer:[{id:'t9',verkostung_id:'v9',name:'Carsten'}],verkostung_bilder:[{id:'g8',verkostung_id:'v9',pfad:'verkostungen/v9/galerie/a.jpg',teilnehmer_id:'t9'},{id:'g9',verkostung_id:'v9',pfad:'verkostungen/v9/galerie/b.jpg',teilnehmer_id:null},{id:'g1',verkostung_id:'v1',pfad:'x.jpg',teilnehmer_id:null}]}))")
+            await pg.reload(); await pg.wait_for_timeout(700); t = await pg.inner_text("#gastGalerie")
+            pruefe("Braumeister sieht die Fotos auf der Ergebnisseite auch ohne Gast-Schlüssel", await pg.locator("#gastGalerie .gg-raster img").count() == 2 and "von Carsten" in t and "von Braumeister" in t)
+            pruefe("… ohne persönlichen Link, den es hier nicht gibt", await pg.locator("#gastGalerie .zugang").count() == 0)
+            await pg.click("#gastGalerie [data-gg='0']"); pruefe("… und groß", await pg.locator(".lightbox").count() == 1); await pg.keyboard.press("Escape")
+            await pg.evaluate("localStorage.setItem('test_rolle','anon')"); await pg.reload(); await pg.wait_for_timeout(700)
+            pruefe("Abgemeldet ohne passenden Schlüssel bleiben die Fotos verborgen", await pg.locator("#gastGalerie .gg-raster").count() == 0)
+        await seite("bm", "verkostung.html?e=v9", "vk_galerie_bm", galerie_bm, 390, 844)
         async def ergebnis_meine(pg):
             await pg.evaluate("localStorage.setItem('kb_meine_v9', JSON.stringify({b2: 7})); localStorage.setItem('kb_meine_k_v9', JSON.stringify({b2: [3, 9]}))"); await pg.reload(); await pg.wait_for_timeout(600)
             pruefe("Ergebnis zeigt dem Gast seine eigene Note", "deine Note 7" in await pg.inner_text("main"))
