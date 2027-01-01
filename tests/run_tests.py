@@ -89,7 +89,10 @@ async def main():
             txt = await pg.inner_text("body"); await ctx.close(); return txt
 
         print("Sude")
-        t = await seite("anon", "index.html", "sude_gast"); pruefe("Gast sieht öffentlichen Sud", "Kölsch" in t); pruefe("Gast sieht keinen internen Sud", "IPA" not in t)
+        async def gast_kopf(pg):
+            pruefe("Gast sieht oben rechts die graue Dolde statt „Login“", await pg.get_by_role("button", name="Anmelden", exact=True).is_visible() and "Login" not in await pg.inner_text(".site-header"))
+            await pg.click("#accountToggle"); pruefe("Die graue Dolde öffnet das Anmelden", await pg.locator("#l_email").is_visible()); await pg.click("#accountToggle")
+        t = await seite("anon", "index.html", "sude_gast", gast_kopf); pruefe("Gast sieht öffentlichen Sud", "Kölsch" in t); pruefe("Gast sieht keinen internen Sud", "IPA" not in t)
         async def sud_liste(pg):
             pruefe("Sud-Liste zeigt gezeichnete Kronkorken, wenn kein Kronkorken-Logo da ist", await pg.locator(".brew .sud-bild svg.ph-kronkorken").count() == 2)
             # Seit 31.12.2026: Jahr nur als Überschrift, in der Zeile nur ohne Jahrgänge („Beste Note zuerst“)
