@@ -15,10 +15,15 @@ const MAX_FOTOS = 9; // muss zu MAX_BILDER in supabase/functions/galerie-hochlad
   }catch(_){}
 })();
 
+/* Während der Verkostung zählt nur sie (Niels, 02.01.2027): ohne Logo, Datumszeile und Fußzeile, siehe body.verkostet in
+   tastings.css. Wer schon dabei ist, sieht das Logo auch beim Laden nicht kurz aufblitzen. */
+const fokus = an => document.body.classList.toggle("verkostet", !!an);
+if(ansicht === "gast" && gast()) fokus(true);
+
 async function gastLaden(still){
   const g = gast();
   const [{data, error}] = await Promise.all([sb.rpc("vk_laden", {p_code: code, p_token: g ? g.token : null}), tischLaden()]);
-  if(error){ stopTimer(); main().innerHTML = `<div class="vk-head"><h2>Verkostung</h2></div><p class="empty">${esc(fehlertext(error))}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
+  if(error){ stopTimer(); fokus(false); main().innerHTML = `<div class="vk-head"><h2>Verkostung</h2></div><p class="empty">${esc(fehlertext(error))}</p><p class="empty"><a href="verkostung.html">Zur Übersicht</a></p>`; return; }
   if(g && !data.ich){ lsSet(gastKey(), null); eigeneGespeichert.clear(); }   // Schlüssel passt nicht (mehr) – neu beitreten
   gData = data;
   // Aufgedeckt: alle springen von selbst auf die volle Ergebnisseite (Rangliste, Bier antippen → Details). Die eigenen
@@ -42,7 +47,9 @@ async function gastLaden(still){
 function gastZeigen(){
   const d = gData, v = d.verkostung, ich = d.ich, offen = !v.blind || v.status === "abgeschlossen";
   const meine = ich ? meineBewertungen() : new Map();   // inkl. eben gespeicherter, auch wenn gData noch alt ist
-  let h = `<div class="vk-head">
+  const dabei = ich && v.status !== "abgeschlossen", laeuft = v.status === "laeuft";
+  fokus(dabei || laeuft);
+  let h = dabei ? gastKopf(v, ich) : laeuft ? `<div class="vk-head"><div><p class="kicker">Koldingbräu · Verkostung</p><h2>${esc(v.titel)}</h2></div></div>` : `<div class="vk-head">
       <div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort].filter(Boolean).join(" · "))}${v.blind?" · blind":""} · ${d.teilnehmer} Teilnehmer</p></div>
       ${statusTag(v.status)}
@@ -63,14 +70,6 @@ function gastZeigen(){
         <button class="btn primary" type="submit" id="joinBtn">Mitmachen</button>
         <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss${tisch ? " mit deiner Dolde" : ""} auf der Ergebnisseite; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deine Dolde wieder." : ""}</p>
       </form>${tischHtml()}`;
-  } else if(ich){
-    const mitDolde = tisch && v.status !== "abgeschlossen", platz = meinPlatz();
-    const wurf = mitDolde && nochGewuerfelt(), nichtDu = `<button type="button" class="linkbtn" id="notMe">Nicht du?</button>`;
-    h += wurf ? `<div class="ich-zeile wurf">${Dolden.dolde({...platz.profil, krug: false})}<div><p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>. ${nichtDu}</p>
-        <div class="wurf-knoepfe"><button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeBtn">Anpassen</button></div></div></div>`
-      : `<div class="ich-zeile">${mitDolde && platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<p class="hint">Du bist dabei als <b>${esc(ich.name)}</b>.${
-      mitDolde ? `<br><button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button> · ` : " "}${nichtDu}</p></div>`;
-    if(mitDolde && tisch.length) h += `<section class="sec"><h3>Am Tisch · ${tisch.length}</h3>${tischHtml()}</section>`;
   }
 
   if(v.status === "vorbereitung"){
@@ -85,7 +84,7 @@ function gastZeigen(){
       const m = meine.get(p.id);
       return `<button class="probe${m?" done":""}" data-p="${esc(p.id)}">
         ${offen?Bilder.bier(p.bier):`<span class="pn">${probeKz(p.nummer)}</span>`}
-        <span class="pt"><b>${offen?esc(p.bier.name):"Probe "+probeKz(p.nummer)}</b><small>${offen?esc(bierZeile(p.bier)):"blind"}</small></span>
+        <span class="pt"><b>${offen?esc(p.bier.name):"Probe "+probeKz(p.nummer)}</b>${offen?`<small>${esc(bierZeile(p.bier))}</small>`:""}</span>
         <span class="pg">${m?`<span class="vh">deine Note </span><span class="grade ${gradeCls(m.note)}">${m.note}</span><span class="aendern" aria-hidden="true">ändern</span>`
           : entwurfDa(p.id) ? "weitermachen" : "bewerten"}</span>
       </button>`;}).join("")}</div>${fertig && fertig === d.proben.length
@@ -100,25 +99,16 @@ function gastZeigen(){
     h += sec("Ergebnis", rangTabelle(zeilen));
   }
   if(v.status === "abgeschlossen" && !ich) h += `<p class="hint">Diese Verkostung ist abgeschlossen.</p>`;
-  // Fotos vom Abend: hochladen (max. MAX_FOTOS) und – seit 10.11.2026 – alle Fotos sehen, nur für Teilnehmer.
-  const darf = ich && v.status !== "abgeschlossen" && (ich.bilder||0) < MAX_FOTOS;
-  const kannLoeschen = ich && v.status !== "abgeschlossen" && (ich.bilder||0) > 0;
-  const ggAnfrage = ich ? {code, token: gast().token} : null;
-  if(ich && v.status !== "abgeschlossen") h += sec("Fotos vom Abend", (darf
-      ? `<button type="button" class="btn foto-knopf" id="fotoBtn">${fotoKnopfHtml(ich.bilder||0)}</button><span class="err" id="fotoErr"></span><p class="hint foto-hinweis">Nur Fotos, mit denen alle Abgebildeten einverstanden&nbsp;sind.</p>`
-      : `<p class="hint">Du hast alle ${MAX_FOTOS} Fotos hochgeladen – danke!</p>`)
-      + (kannLoeschen ? `<button type="button" class="linkbtn" id="fotoLoeschBtn">Zuletzt hochgeladenes Foto entfernen</button><span class="err" id="fotoLoeschErr"></span>` : "")
-      + `<div id="gastGalerie">${(() => { const c = gastGalerieAusCache(ggAnfrage); return c ? gastGalerieHtml(c) : `<p class="hint">Fotos werden geladen …</p>`; })()}</div>`);
+  // Der Tisch steht unter den Bieren: erst bewerten, dann gucken, wer da ist
+  if(dabei) h += `${tisch && tisch.length ? `<section class="sec"><h3>Am Tisch · ${tisch.length}</h3>${tischHtml()}</section>` : ""}
+    <p class="hint gast-ende">Du bist dabei als <b>${esc(ich.name)}</b>. <button type="button" class="linkbtn" id="notMe">Nicht du?</button></p>`;
+  gastFotosAuffrischen();
   // Die Seite fragt während der Verkostung alle 5–15 s nach (gastLaden). Seit 20.11.2026: Hat sich nichts geändert,
   // bleibt die Seite unangetastet – sonst flackerten die Kronkorken bei jedem Nachfragen. Ändert sich etwas (z. B. ein
   // weiterer Gast tritt bei), bleibt ein gerade getippter Name erhalten.
   const tippName = $("#j_name") ? $("#j_name").value : "", tippFokus = document.activeElement && document.activeElement.id === "j_name";
-  if(gastZeigen.zuletzt === h && main().firstElementChild){
-    if(ggAnfrage && v.status !== "abgeschlossen") galerieAuffrischen(ggAnfrage, false);
-    return;
-  }
+  if(gastZeigen.zuletzt === h && main().firstElementChild) return;
   main().innerHTML = h; gastZeigen.zuletzt = h; tischBewegen();
-  if(ggAnfrage && v.status !== "abgeschlossen") galerieAuffrischen(ggAnfrage, false);
 
   const jf = $("#joinForm");
   if(jf){
@@ -144,10 +134,45 @@ function gastZeigen(){
     "Ja, austragen", () => { entwuerfeLoeschen(); eigeneGespeichert.clear(); lsSet(gastKey(), null); Dolden.merken(null); gastLaden(); });
   main().querySelectorAll(".probe[data-p]").forEach(b => b.onclick = () => bogen(b.dataset.p));
   const tb = main().querySelector(".titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
-  const fb = $("#fotoBtn"); if(fb) fb.onclick = gastFoto;
-  // Rückfrage vor dem Löschen (seit 19.11.2026): der Link steht direkt unter dem Foto-Knopf, ein Fehltipp war endgültig
-  const flb = $("#fotoLoeschBtn"); if(flb) flb.onclick = () => bestaetigen("Foto entfernen?",
-    "Dein zuletzt hochgeladenes Foto wird aus den Fotos vom Abend gelöscht.", "Ja, entfernen", gastFotoLoeschen);
+  const fk = $("#fotosBtn"); if(fk) fk.onclick = gastFotosZeigen;
+}
+
+/* Kopf für alle, die dabei sind: eigene Dolde, Titel, Fotos. Mehr steht nicht über den Bieren. */
+function gastKopf(v, ich){
+  const platz = tisch && meinPlatz(), wurf = nochGewuerfelt();
+  const knoepfe = !tisch ? "" : wurf
+    ? `<button type="button" class="btn" id="doldeWurf">Neu würfeln</button><button type="button" class="btn" id="doldeBtn">Anpassen</button>`
+    : `<button type="button" class="linkbtn" id="doldeBtn">${platz?.profil ? "Dolde ändern" : "Dolde aussuchen"}</button>`;
+  return `<div class="ich-zeile${wurf ? " wurf" : ""}">${platz ? Dolden.dolde({...gruppeProfil(platz), krug: false}) : ""}<h2>${esc(v.titel)}</h2>
+    <button type="button" class="fotos-knopf" id="fotosBtn">${KAMERA_SVG}<span>Fotos</span></button>${knoepfe ? `<div class="wurf-knoepfe">${knoepfe}</div>` : ""}</div>`;
+}
+
+/* Fotos vom Abend (max. MAX_FOTOS je Gast, sehen können sie nur Teilnehmer) liegen seit 02.01.2027 in einem eigenen Blatt
+   hinter der Kamera oben rechts. Solange es offen ist, zieht jedes Nachfragen der Seite es mit nach. */
+function gastFotosHtml(ich){
+  const n = ich.bilder || 0, c = gastGalerieAusCache({code, token: gast().token});
+  return (n < MAX_FOTOS
+      ? `<div><button type="button" class="btn foto-knopf" id="fotoBtn">${fotoKnopfHtml(n)}</button><span class="err" id="fotoErr"></span><p class="hint foto-hinweis">Nur Fotos, mit denen alle Abgebildeten einverstanden&nbsp;sind.</p></div>`
+      : `<p class="hint">Du hast alle ${MAX_FOTOS} Fotos hochgeladen – danke!</p>`)
+    + (n ? `<button type="button" class="linkbtn" id="fotoLoeschBtn">Zuletzt hochgeladenes Foto entfernen</button><span class="err" id="fotoLoeschErr"></span>` : "")
+    + `<div id="gastGalerie">${c ? gastGalerieHtml(c) : `<p class="hint">Fotos werden geladen …</p>`}</div>`;
+}
+function gastFotosZeigen(){
+  sheet("Fotos vom Abend", `<div class="stack" id="gastFotos"></div>`);
+  gastFotosAuffrischen();
+}
+function gastFotosAuffrischen(){
+  const box = $("#gastFotos"), ich = gData?.ich;
+  if(!box || $("#sheet").hidden || !ich) return;
+  const stand = String(ich.bilder || 0);
+  if(box.dataset.stand !== stand && !$("#fotoBtn")?.disabled){
+    box.innerHTML = gastFotosHtml(ich); box.dataset.stand = stand;
+    const fb = $("#fotoBtn"); if(fb) fb.onclick = gastFoto;
+    // Rückfrage vor dem Löschen (seit 19.11.2026): der Link steht direkt unter dem Foto-Knopf, ein Fehltipp war endgültig
+    const flb = $("#fotoLoeschBtn"); if(flb) flb.onclick = () => bestaetigen("Foto entfernen?",
+      "Dein zuletzt hochgeladenes Foto wird aus den Fotos vom Abend gelöscht.", "Ja, entfernen", gastFotoLoeschen);
+  }
+  galerieAuffrischen({code, token: gast().token}, false);
 }
 
 /* Entwürfe des Bewertungsbogens (bogenZeigen, form.js) hängen am Schlüssel des Gastes – ein anderer Gast auf demselben
@@ -280,6 +305,7 @@ async function gastFoto(){
     let msg = "Hochladen fehlgeschlagen."; try{ const j = await error.context.json(); if(j && j.fehler) msg = j.fehler; }catch(_){}
     btn.disabled = false; btn.innerHTML = fotoKnopfHtml(gData?.ich?.bilder || 0); err.textContent = msg; return;
   }
+  btn.disabled = false;   // erst dann zeichnet gastFotosAuffrischen den neuen Stand
   toast("Foto hochgeladen"); await gastGalerieLaden({code, token: gast().token}, true); gastLaden();
 }
 

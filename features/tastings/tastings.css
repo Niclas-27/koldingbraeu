@@ -26,13 +26,22 @@ ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;g
    Braumeister melden sich auf jeder anderen Seite an; angemeldet sehen sie hier wie überall ihren Avatar. */
 body.gast-ansicht .account-toggle:not(.is-avatar){display:none}
 /* Geschlossener Raum (seit 19.11.2026): Gäste ohne Anmeldung sehen kein Menü, und das Logo führt nicht von der Verkostung
-   weg – ein versehentlicher Tipp mitten im Abend soll nicht auf den Sud-Seiten landen. Bleiben: Logo, Hell/Dunkel,
-   Impressum/Datenschutz im Fuß. Nach dem Aufdecken landen alle auf der Ergebnisseite mit normaler Navigation.
+   weg – ein versehentlicher Tipp mitten im Abend soll nicht auf den Sud-Seiten landen. Während der Verkostung fehlt der Kopf ganz
+   (body.verkostet weiter unten). Nach dem Aufdecken landen alle auf der Ergebnisseite mit normaler Navigation.
    Angemeldete Braumeister (Avatar im Kopf) behalten das Menü. */
 body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .site-header .menu{display:none!important}
 body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:none}
 /* „Nicht du?“ (Gäste): Tippfläche auf gut 44 px vergrößert, ohne dass die Textzeile höher wird (19.11.2026) */
 #notMe{padding:13px 8px;margin:-13px -8px}
+/* Mitten in der Verkostung (seit 02.01.2027, gesetzt in guest.js): nur sie zählt. Kein Logo, die Fußzeile schrumpft auf die zwei
+   Pflichtlinks, der Hinweis für angemeldete Braumeister rückt ans Ende. Oben bleibt der Streifen frei, den iOS weichzeichnet. */
+body.verkostet .site-header{display:none}
+body.verkostet .wrap{gap:18px;padding-block:18px 28px}
+body.verkostet .vk{gap:18px}
+body.verkostet .notice{order:1;padding:0;background:none;color:var(--muted);font-size:.85rem}
+body.verkostet .foot{order:2;border:0;padding:0;font-size:.8rem}
+body.verkostet .foot span{display:none}
+@media (max-width:980px),(any-pointer:coarse){body.verkostet .wrap{padding-top:calc(42px + env(safe-area-inset-top,0px))}}
 /* Proben (Gäste) */
 .proben{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .probe{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);background:var(--surface);border-radius:var(--radius);padding:12px 14px;cursor:pointer;min-height:64px}
@@ -575,15 +584,18 @@ button.dolden-tisch{cursor:pointer}
 .dt-liste b{max-width:100%;overflow-wrap:anywhere}
 .dt-liste small{color:var(--muted)}
 .dt-liste .dolde{height:58px;width:auto}
-.ich-zeile{display:flex;align-items:center;gap:10px}
-.ich-zeile .dolde{height:36px;width:auto;flex:none}
-.ich-zeile p{margin:0}
-/* Frisch gewürfelte Dolde: größer, mit Knöpfen zum Neuwürfeln und Anpassen */
-.ich-zeile.wurf{gap:16px}
-.ich-zeile.wurf .dolde{height:88px}
-.wurf-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Kopf beim Verkosten: Dolde, Titel, Fotos; darunter neu würfeln und anpassen */
+.ich-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.ich-zeile .dolde{height:72px;width:auto;grid-row:1/3}
+.ich-zeile h2{font-size:1.4rem;font-weight:800;font-stretch:80%;line-height:1.1;overflow-wrap:anywhere;grid-column:2}
+.ich-zeile:not(:has(.dolde)) :is(h2,.wurf-knoepfe){grid-column-start:1}
+.fotos-knopf{display:grid;justify-items:center;gap:2px;min-width:48px;min-height:44px;padding:4px;border:0;background:none;color:var(--amber-text);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;grid-column:3}
+.fotos-knopf .kamera{width:24px;height:24px}
+.wurf-knoepfe{display:flex;flex-wrap:wrap;gap:8px;grid-column:2/4}
 .wurf-knoepfe .btn{min-height:44px}
-@media (max-width:359px){.ich-zeile.wurf{gap:12px}.ich-zeile.wurf .dolde{height:72px}.wurf-knoepfe .btn{padding-inline:13px}}
+.wurf-knoepfe .linkbtn{padding:13px 8px;margin:-13px -8px}
+.gast-ende{font-size:.85rem}
+@media (max-width:359px){.ich-zeile{column-gap:12px}.ich-zeile .dolde{height:64px}.wurf-knoepfe .btn{padding-inline:13px}}
 .vk-head > div:has(.dolden-tisch){flex:1 1 320px;min-width:0}
 .vk-head .dolden-tisch{margin-block:14px 8px}
 .mm-dolde{display:grid;justify-items:center;gap:10px;text-align:center}

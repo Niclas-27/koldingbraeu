@@ -480,6 +480,11 @@ async def main():
             pruefe("Nach dem Speichern: Weiter zum nächsten offenen Bier", "Weiter zu" in await pg.inner_text("#bNaechste"))
             await pg.click("#bFertig"); await pg.wait_for_timeout(400)
             pruefe("Beim Verkosten gibt es keine untere Leiste", await pg.locator(".leiste").count() == 1 and not await pg.locator(".leiste").is_visible())
+            pruefe("Während der Verkostung: kein Logo, keine Datumszeile, im Fuß nur die Pflichtlinks", not await pg.locator(".site-header").is_visible() and "Teilnehmer" not in await pg.inner_text("#vk") and not await pg.locator(".foot span").is_visible() and await pg.get_by_role("link", name="Impressum").is_visible())
+            await pg.evaluate("document.querySelector('.willkommen')?.remove()")
+            pruefe("Biere stehen vor dem Tisch, Fotos nicht auf der Seite", await pg.evaluate("document.querySelector('.probe').getBoundingClientRect().top < document.querySelector('.dolden-tisch').getBoundingClientRect().top") and await pg.locator("#vk .gg-raster, #vk #fotoBtn").count() == 0)
+            await pg.screenshot(path=str(SHOTS / "vk_gast_fokus.png"), full_page=True)
+            await pg.click("#fotosBtn")
             pruefe("Gast sieht Foto-Knopf (0 von 9)", "0 von 9" in await pg.inner_text("#fotoBtn"))
             await pg.wait_for_timeout(300)
             pruefe("Gast sieht die Fotos vom Abend (mit Fotograf)", await pg.locator("#gastGalerie .gg-raster button").count() == 1 and "von Anna" in await pg.inner_text("#gastGalerie"))
@@ -1001,7 +1006,8 @@ async def main():
             await pg.click("#vwZurueck"); await pg.click("#vwZurueck"); pruefe("Zweimal zurück schließt die Kontoseite", await pg.locator("#sheet").is_hidden())
             await pg.evaluate("localStorage.removeItem('kb_dolde')"); await pg.goto(BASE + "verkostung.html?v=abc234defg"); await pg.wait_for_selector("#j_name"); await pg.fill("#j_name", "Niels"); await pg.click("#joinBtn"); await pg.wait_for_selector(".willkommen")
             pruefe("Am Tisch sitzt ohne Nachfrage die Dolde des Kontos", await pg.locator("#sheet").is_hidden() and "tn1" in await pg.evaluate("localStorage.getItem('kb_dolde')"))
-            await pg.click(".willkommen"); await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf"); pruefe("Beim Verkosten stehen alle sechs Bereiche auf der Kontoseite", await pg.locator("#sheetBody .sec >> nth=0 >> li:visible").count() == 6)
+            await pg.click(".willkommen"); pruefe("Mitspielender Braumeister: Weg zur Leitung bleibt auf der Seite", await pg.locator("#notice a").is_visible())
+            await pg.evaluate("document.querySelector('#accountToggle').click()"); await pg.wait_for_selector("#ktKopf"); pruefe("Ohne untere Leiste stehen alle sechs Bereiche auf der Kontoseite", await pg.locator("#sheetBody .sec >> nth=0 >> li:visible").count() == 6)
         await seite("bm", "index.html", "konto_finden", konto_finden, 390, 844)
 
         async def ohne_spalte(pg):
