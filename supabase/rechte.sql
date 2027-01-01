@@ -3,7 +3,7 @@
 --
 -- WANN: darf VOR dem Veröffentlichen laufen. Es kommt nur etwas hinzu: eine Spalte (leer = darf alles), eine Funktion und
 -- zusätzliche, einschränkende Policies. Solange niemandem ein Recht abgeschaltet ist, ändert sich für keinen etwas.
--- GELAUFEN: noch nicht.
+-- GELAUFEN: 01.01.2027, Migration „rechte_je_braumeister“.
 --
 -- Ansehen dürfen Braumeister weiterhin alles. Admins haben immer alle Rechte. Löschen von Suden, Rezepten, Bieren und
 -- Verkostungen bleibt wie bisher Admins vorbehalten.
