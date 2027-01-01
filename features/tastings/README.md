@@ -435,3 +435,10 @@ trocken-humorvoll, nicht verletzend; **keine Namen und keine Zuordnung, wer was 
 Ergebnisseite); Zitate nur wörtlich aus den Kommentaren; ausgeblendete Bewertungen nicht verwenden; nichts
 erfinden. Die Spalte `proben.zusammenfassung_test` enthält nur noch sechs alte Testtexte (mit Namen, veraltete
 Noten) als Sicherung und wird nirgends angezeigt.
+
+## Knöpfe in der Verwaltung (01.01.2027)
+
+Auf der Seite steht nur der nächste Schritt: „Verkostung starten“, „Abschließen und aufdecken“ oder „Ergebnis ansehen“.
+Oben rechts liegt der Rest (`KB.aktionenZeile`): vor dem Abschluss der Stift, danach alles hinter den drei Punkten
+(Bearbeiten, Zusammenfassungen, Wieder öffnen, Löschen). Der QR-Code wird beim Antippen groß, Link und Code haben je ein
+Kopier-Symbol, „Selbst mitbewerten“ fehlt nach dem Abschluss.

@@ -184,8 +184,8 @@ Zwischenmessungen werden beim Speichern abgeglichen (`edMessungenSpeichern`: neu
   (`altFeld()`), gekennzeichnet als „(alter Freitext)“.
 - Speichern-Leiste beim Bearbeiten auf der Detailseite bleibt unten am Bildschirm stehen (`.edit-fuss`).
 - Malz- und Messungszeilen am Handy zweizeilig (Sorte/Bezeichnung oben), damit vierstellige Grammangaben passen.
-- Detailseite: „Bearbeiten“/„Braugang-Assistent“ zuerst, dann „Kopie anlegen“ (hieß „Als Vorlage nutzen“),
-  „Als Rezept speichern“, „Löschen“. Kennzahlen am Handy 2 × 2, wenn es vier sind.
+- Detailseite (Knöpfe seit 01.01.2027 oben): Stift zum Bearbeiten, hinter den drei Punkten „Kopie anlegen“, „Als Rezept
+  speichern“, „Drucken“, „Sud löschen“. Läuft der Braugang noch, steht statt des Stifts der „Braugang-Assistent“ über dem Blatt. Kennzahlen am Handy 2 × 2, wenn es vier sind.
 
 ## Eingaben schützen und Rechnungen glätten (22.11.2026)
 

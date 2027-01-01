@@ -241,9 +241,14 @@ body.gast-ansicht:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-event
 .qrbox{align-items:flex-start}
 .qr{background:#fff;border-radius:8px;padding:4px;line-height:0;width:180px;max-width:100%}
 .qr svg{width:100%;height:auto;display:block}
+button.qr{border:0;cursor:pointer}
+.vk-kopier{display:flex;align-items:center;justify-content:space-between;gap:10px;align-self:stretch}
+.vk-kopie{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--amber-text);cursor:pointer}
+.vk-kopie:hover{background:var(--amber-soft)}
+.vk-kopie svg{width:22px;height:22px}
 .qr.gross{width:min(420px,100%);margin:0 auto}
 .linktext{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;margin:0}
-.vk-codezeile{display:flex;flex-direction:column;gap:2px;margin:12px 0 0}
+.vk-codezeile{align-self:stretch;display:flex;flex-direction:column;gap:2px;margin:12px 0 0}
 .vk-code{font-size:1.5rem;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .plist li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}

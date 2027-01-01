@@ -265,7 +265,8 @@ async def main():
         pruefe("Abschnitt-Reihenfolge auf der Sudseite wie im Assistenten (Brauwasser vor Schüttung)", list_html.index("Brauwasser") < list_html.index("Schüttung"))
 
         # Sud-Seite: derselbe Bogen über „Drucken“ bei den Braumeister-Aktionen
-        pruefe("Drucken-Knopf auf der Sud-Seite", await pg.locator(".sud-aktionen #druckBtn").is_visible())
+        await pg.click("#mehrBtn")
+        pruefe("Drucken im Menü der Sud-Seite", await pg.locator(".akt-menue #druckBtn").is_visible())
         aufrufe, seiten, text = await drucken(pg, "brauprotokoll_sudseite.pdf", "#druckBtn")
         pruefe("Sud-Seite: Drucken öffnet den Druckdialog", aufrufe == 1)
         pruefe("Sud-Seite: Brauprotokoll auf 2 Seiten", seiten == 2)

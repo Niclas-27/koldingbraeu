@@ -132,20 +132,35 @@ function zusammenfassungen(aufdecken){
   };
 }
 
+const kopierKnopf = (id, titel) => `<button type="button" class="vk-kopie" id="${id}" aria-label="${titel}" title="${titel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9"/></svg></button>`;
 function detailZeigen(){
   const {v, proben, teilnehmer, bewertungen, vorschlaege} = D;
   const link = gastLink(v.code);
   const offeneVs = vorschlaege.filter(x=>x.status==="offen");
   const tnName = id => teilnehmer.find(t=>t.id===id)?.name || "Gast";
   let aktion = "";
-  if(v.status==="vorbereitung") aktion = `<button class="btn primary" id="stStart"${proben.length?"":" disabled title=\"Erst Biere hinzufügen\""}>Verkostung starten</button>`;
-  if(v.status==="laeuft") aktion = `<button class="btn primary" id="stEnde">Abschließen und aufdecken</button>`;
-  if(v.status==="abgeschlossen") aktion = `<button class="btn" id="stWieder">Wieder öffnen</button>`;
-  let h = `<p><a class="back" href="verkostung.html">← Alle Verkostungen</a></p>
+  if(v.status==="vorbereitung") aktion = `<button class="btn primary akt-haupt" id="stStart"${proben.length?"":" disabled title=\"Erst Biere hinzufügen\""}>Verkostung starten</button>`;
+  if(v.status==="laeuft") aktion = `<button class="btn primary akt-haupt" id="stEnde">Abschließen und aufdecken</button>`;
+  const fertig = v.status==="abgeschlossen";
+  if(fertig) aktion = `<a class="btn primary akt-haupt" href="verkostung.html?e=${esc(v.id)}">Ergebnis ansehen</a>`;
+  const wiederOeffnen = () => bestaetigen("Wieder öffnen?", "Die Gäste können dann wieder bewerten. Das Ergebnis verschwindet so lange aus der öffentlichen Liga.", "Wieder öffnen", () => setStatus("laeuft"));
+  const loeschen = () => bestaetigen("Verkostung löschen?", `„${v.titel}“ mit allen ${bewertungen.length} Bewertungen wird endgültig gelöscht. Die Biere selbst bleiben erhalten.`, "Endgültig löschen", async () => {
+    const {data, error} = await sb.from("verkostungen").delete().eq("id", v.id).select("id");
+    if(error || !data?.length){ toast(error ? fehlertext(error) : "Löschen ist nur dem Admin erlaubt."); return; }
+    await Promise.all([v.bild_titel].filter(Boolean).map(p => Bilder.loeschen(p)));
+    await Promise.all(D.galerie.map(g => Bilder.galerieLoeschen(g.pfad)));
+    location.href = "verkostung.html";
+  }, true);
+  let h = `${KB.aktionenZeile(["verkostung.html", "Alle Verkostungen"], v.titel, [
+    {id:"vkEdit", zeichen:"stift", titel:"Bearbeiten", zusatz:"Titel, Datum, Ort, Einladung", direkt:!fertig, tun:() => vkForm(v)},
+    fertig && {id:"zfOpen", zeichen:"text", titel:"Zusammenfassungen", zusatz:"Texte der Siegerehrung", tun:() => zusammenfassungen()},
+    fertig && {id:"stWieder", zeichen:"oeffnen", titel:"Wieder öffnen", zusatz:"Gäste können dann wieder bewerten", tun:wiederOeffnen},
+    isAdmin() && {id:"vkDel", zeichen:"loeschen", titel:"Verkostung löschen", gefahr:true, tun:loeschen},
+  ])}
     <div class="vk-head"><div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum)+(v.uhrzeit?`, ${v.uhrzeit.slice(0,5)} Uhr`:""), v.ort, v.blind?"blind":"offen", teilnehmer.length+" Teilnehmer"].filter(Boolean).join(" · "))}</p></div>
       ${statusTag(v.status)}</div>
-    <div class="top-actions">${aktion}${v.status==="abgeschlossen"?`<a class="btn" href="verkostung.html?e=${esc(v.id)}">Ergebnisseite</a><button class="btn" id="zfOpen">Zusammenfassungen</button>`:""}<button class="btn" id="vkEdit">Bearbeiten</button>${isAdmin()?`<button class="btn danger" id="vkDel">Löschen</button>`:""}</div>
+    ${aktion?`<div class="top-actions">${aktion}</div>`:""}
     <div class="vk-grid">
       ${v.status!=="abgeschlossen"?`<section class="vk-card einladen"><h3>Gäste einladen</h3>
         <p class="hint">Die Einladung führt auf eine Ankündigungsseite – ohne Code. Mitmachen geht erst am Abend.</p>
@@ -154,10 +169,11 @@ function detailZeigen(){
         ${!v.uhrzeit||!v.einladungstext?`<p class="hint">${!v.uhrzeit?"Noch keine Uhrzeit. ":""}${!v.einladungstext?"Noch kein Einladungstext. ":""}Beides unter „Bearbeiten“.</p>`:""}
       </section>`:""}
       <section class="vk-card qrbox"><h3>${v.status==="abgeschlossen"?"Link zur Verkostung":"Mitmachen am Abend"}</h3>
-        <div class="qr" id="qrKlein">${QR.svg(link)}</div>
-        <p class="num linktext">${esc(link)}</p>
-        <div class="vk-codezeile"><span class="hint">Code zum Durchsagen oder Eintippen</span><b class="vk-code num" id="vkCode">${esc(v.code)}</b></div>
-        <div class="top-actions"><button class="btn" id="qrGross">Groß zeigen</button><button class="btn" id="copyLink">Link kopieren</button><button class="btn" id="copyCode">Code kopieren</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Selbst mitbewerten</a></div>
+        <button type="button" class="qr" id="qrGross" aria-label="QR-Code groß zeigen">${QR.svg(link)}</button>
+        <p class="hint">Antippen zeigt den Code groß.</p>
+        <div class="vk-kopier"><span class="num linktext">${esc(link)}</span>${kopierKnopf("copyLink", "Link kopieren")}</div>
+        <div class="vk-codezeile"><span class="hint">Code zum Durchsagen oder Eintippen</span><div class="vk-kopier"><b class="vk-code num" id="vkCode">${esc(v.code)}</b>${kopierKnopf("copyCode", "Code kopieren")}</div></div>
+        ${fertig?"":`<div class="top-actions"><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Selbst mitbewerten</a></div>`}
         <p class="hint">${v.status==="vorbereitung"?"Diesen QR-Code bzw. Code erst am Abend zeigen. Mitmachen geht, sobald du die Verkostung startest. ":""}${v.status==="abgeschlossen"?"Die Verkostung ist abgeschlossen – über den Link sieht man jetzt das Ergebnis.":"Der Code gilt nur für diese Verkostung. Nach dem Abschließen kann niemand mehr beitreten oder bewerten."}</p>
       </section>
       <section class="vk-card"><h3>Biere (${proben.length})</h3>
@@ -191,16 +207,6 @@ function detailZeigen(){
   // Seit 14.11.2026 führt „Abschließen und aufdecken“ erst in die Vorschau „Abschluss vorbereiten“ (Texte und Titel
   // prüfen); aufgedeckt wird dort mit „Jetzt aufdecken“. Vorher frisch laden, damit Noten und Texte aktuell sind.
   $("#stEnde") && ($("#stEnde").onclick = async () => { await detailLaden(); zusammenfassungen(() => setStatus("abgeschlossen")); });
-  $("#zfOpen") && ($("#zfOpen").onclick = () => zusammenfassungen());
-  $("#stWieder") && ($("#stWieder").onclick = () => bestaetigen("Wieder öffnen?", "Die Gäste können dann wieder bewerten. Das Ergebnis verschwindet so lange aus der öffentlichen Liga.", "Wieder öffnen", () => setStatus("laeuft")));
-  $("#vkEdit").onclick = () => vkForm(v);
-  $("#vkDel") && ($("#vkDel").onclick = () => bestaetigen("Verkostung löschen?", `„${v.titel}“ mit allen ${bewertungen.length} Bewertungen wird endgültig gelöscht. Die Biere selbst bleiben erhalten.`, "Endgültig löschen", async () => {
-    const {data, error} = await sb.from("verkostungen").delete().eq("id", v.id).select("id");
-    if(error || !data?.length){ toast(error ? fehlertext(error) : "Löschen ist nur dem Admin erlaubt."); return; }
-    await Promise.all([v.bild_titel].filter(Boolean).map(p => Bilder.loeschen(p)));
-    await Promise.all(D.galerie.map(g => Bilder.galerieLoeschen(g.pfad)));
-    location.href = "verkostung.html";
-  }, true));
   $("#qrGross").onclick = () => {
     sheet(v.titel, `<div class="qr gross">${QR.svg(link)}</div><p class="num linktext" style="text-align:center">${esc(link)}</p><p class="hint" style="text-align:center">Mit der Handykamera scannen und mitmachen.</p>`, `<span class="spacer"></span><button class="btn" id="qrZu">Schließen</button>`);
     $("#qrZu").onclick = closeSheet;

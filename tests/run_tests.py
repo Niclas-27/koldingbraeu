@@ -68,6 +68,11 @@ async def bild_waehlen(pg, ausloeser, zuschneiden=False):
         await pg.click(".bilddialog [data-a=ok]"); await pg.wait_for_timeout(250)
     await pg.wait_for_selector(".bilddialog", state="detached", timeout=5000); await pg.wait_for_timeout(200)
 
+async def aktion_waehlen(pg, knopf):
+    """Klickt eine Aktion der Detailseite. Seltenes liegt seit 01.01.2027 hinter den drei Punkten."""
+    if await pg.locator(knopf).count() == 0: await pg.click("#mehrBtn")
+    await pg.click(knopf)
+
 def pruefe(name, bedingung):
     print(("  ok    " if bedingung else "  FEHLT ") + name)
     if not bedingung: fehler.append(name)
@@ -569,7 +574,7 @@ async def main():
             await bild_waehlen(pg, "#rf_fl [data-bf=neu]")
             await pg.click("#rzSave"); await pg.wait_for_timeout(700)
             pruefe("Rezept mit Kronkorken und Flasche gespeichert und gezeigt", await pg.locator(".sud-kk-fl img").count() == 2)
-            await pg.click("#rzKlon"); await pg.wait_for_timeout(900)
+            await aktion_waehlen(pg, "#rzKlon"); await pg.wait_for_timeout(900)
             pruefe("Klon zeigt „Abgeleitet von“", "Abgeleitet von" in await pg.inner_text("#rz"))
         await seite("bm", "rezepte.html?id=r1", "rz_detail_bm", bearbeiten)
         await seite("anon", "rezepte.html?id=r1", "rz_detail_handy", None, 390, 844)
@@ -582,9 +587,40 @@ async def main():
         await seite("bm", "index.html", "sud_neu", neuer_sud)
         async def rueckweg(pg):
             pruefe("Deep-Link öffnet Sud als eigene Seite", await pg.locator(".sud-blatt").count() == 1)
-            await pg.click("#rzBtn"); await pg.wait_for_timeout(900)
+            await aktion_waehlen(pg, "#rzBtn"); await pg.wait_for_timeout(900)
             pruefe("Rückweg: Sud → Rezept", "Entstanden aus" in await pg.inner_text("#rz"))
         await seite("bm", "index.html?sud=s1", "sud_rueckweg", rueckweg)
+        # Ein Knopf und drei Punkte (01.01.2027): Sud, Rezept und Verkostung
+        async def menue_sud(pg):
+            pruefe("Sud: oben nur Stift und drei Punkte", await pg.locator(".akt-zeile .btn").count() == 2 and await pg.locator("#delBtn").count() == 0)
+            await pg.click("#mehrBtn"); await pg.wait_for_timeout(300)
+            pruefe("Sud: Menü mit allen Aktionen, Löschen für sich", await pg.locator(".akt-menue .vw-liste:not(.gefahr) button").count() == 3 and await pg.locator(".akt-menue .gefahr #delBtn").count() == 1)
+            pruefe("Menü liegt am Handy unten und ragt nicht hinaus", await pg.evaluate("(() => { const r = document.querySelector('.akt-menue').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; })()"))
+            await pg.screenshot(path=str(SHOTS / "sud_menue.png"))
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100)
+            pruefe("Esc schließt das Menü, die Seite scrollt wieder", await pg.locator(".akt-menue").count() == 0 and await pg.evaluate("document.body.style.overflow") == "")
+            await pg.click("#mehrBtn"); await pg.mouse.click(195, 60); await pg.wait_for_timeout(100)
+            pruefe("Tipp daneben schließt das Menü", await pg.locator(".akt-menue").count() == 0)
+            await pg.click("#mehrBtn"); await pg.click("#delBtn"); await pg.wait_for_timeout(100)
+            pruefe("Löschen fragt weiter nach", await pg.locator(".frage").count() == 1 and await pg.locator(".akt-menue").count() == 0)
+            await pg.click(".frage [data-f=nein]")
+            await pg.click("#mehrBtn"); await pg.click("#dupBtn"); await pg.wait_for_timeout(300)
+            pruefe("Kopie öffnet das Blatt, der Hintergrund bleibt gesperrt", await pg.locator("#sheet").is_visible() and await pg.evaluate("document.body.style.overflow") == "hidden")
+        await seite("admin", "index.html?sud=s1", "sud_menue_ende", menue_sud, 390, 844)
+        async def menue_vk(pg):
+            await pg.context.route("**/vendor/supabase.js", lambda r: r.fulfill(body=FAKE.replace('status:"laeuft"', 'status:"abgeschlossen"', 1), content_type="text/javascript"))
+            await pg.evaluate("sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
+            pruefe("Abgeschlossene Verkostung: ein Hauptknopf zum Ergebnis", await pg.locator(".vk > .top-actions .btn").all_inner_texts() == ["Ergebnis ansehen"] and await pg.locator(".akt-zeile .btn").count() == 1)
+            await pg.click("#mehrBtn"); await pg.wait_for_timeout(100)
+            pruefe("Menü steht am Rechner unter den drei Punkten", await pg.evaluate("(() => { const m = document.querySelector('.akt-menue').getBoundingClientRect(), k = document.querySelector('#mehrBtn').getBoundingClientRect(); return m.top >= k.bottom && Math.abs(m.right - k.right) < 3 && m.bottom <= innerHeight; })()"))
+            pruefe("Menü: Bearbeiten, Zusammenfassungen, Wieder öffnen, Löschen", await pg.locator(".akt-menue :is(#vkEdit, #zfOpen, #stWieder, #vkDel)").count() == 4)
+            await pg.screenshot(path=str(SHOTS / "vk_menue.png"))
+            await pg.click("#stWieder"); await pg.click(".frage [data-f=ja]"); await pg.wait_for_timeout(400)
+            pruefe("Wieder öffnen wirkt", await pg.locator("#stEnde").count() == 1)
+            await pg.click("#qrGross"); pruefe("Tipp auf den QR-Code zeigt ihn groß", await pg.locator(".qr.gross svg").count() == 1)
+        await seite("admin", "verkostung.html?id=v1", "vk_menue_ende", menue_vk)
+        async def rz_gast_druck(pg): pruefe("Gast sieht beim Rezept nur Drucken, kein Menü", await pg.locator("#rzDruck").is_visible() and await pg.locator("#mehrBtn").count() == 0)
+        await seite("anon", "rezepte.html?id=r1", "rz_gast_druck", rz_gast_druck, 390, 844)
         async def sud_foto(pg):
             await pg.click("#editBtn"); await pg.wait_for_selector("#bf_foto")
             await bild_waehlen(pg, "#bf_foto [data-bf=neu]")
@@ -724,11 +760,11 @@ async def main():
         await seite("bm", "index.html?sud=s1", "sud_schutz_inline", schutz_inline, 390, 844)
 
         async def schutz_blatt(pg):
-            await pg.click("#dupBtn"); await pg.wait_for_timeout(500)
+            await aktion_waehlen(pg, "#dupBtn"); await pg.wait_for_timeout(500)
             pruefe("Kopie-Blatt ist offen", not await pg.evaluate("document.querySelector('#sheet').hidden"))
             await pg.click("#cancelEdit"); await pg.wait_for_timeout(250)
             pruefe("Blatt ohne Änderung: Abbrechen schließt sofort", await pg.locator(".frage").count() == 0 and await pg.evaluate("document.querySelector('#sheet').hidden"))
-            await pg.click("#dupBtn"); await pg.wait_for_timeout(500)
+            await aktion_waehlen(pg, "#dupBtn"); await pg.wait_for_timeout(500)
             await pg.fill("#f_karbonisierung", "5.5")
             await pg.click("#cancelEdit"); await pg.wait_for_timeout(250)
             pruefe("Blatt mit Änderung: Abbrechen fragt nach", await pg.locator(".frage").count() == 1 and not await pg.evaluate("document.querySelector('#sheet').hidden"))
@@ -852,13 +888,15 @@ async def main():
             return seite("bm", url, name, lauf)
         alle = ["sude", "rezepte", "verkostungen", "nasenspiel"]
         async def g_sud(pg):
-            pruefe("Ohne Recht: Sud ist lesbar, nur Drucken bleibt", await pg.locator(".sud-aktionen .btn").all_inner_texts() == ["Drucken"] and await pg.locator(".g-add, .g-weg").count() == 0 and await pg.locator(".g-item").count() == 1)
+            pruefe("Ohne Recht: Sud ist lesbar, nur Drucken bleibt", [x.strip() for x in await pg.locator(".akt-zeile .btn").all_inner_texts()] == ["Drucken"] and await pg.locator(".g-add, .g-weg").count() == 0 and await pg.locator(".g-item").count() == 1)
         await gesperrt(alle, "index.html?sud=s1", "rechte_sud", g_sud)
         async def g_sude(pg): pruefe("Ohne Recht: kein „Neuer Sud“, Nasenspiel nicht im Menü", not await pg.locator("#newBtn").is_visible() and not await pg.locator(".menu a[data-seite=nasenspiel]").is_visible() and await pg.locator(".menu a[data-seite=bierkeller]").is_visible())
         await gesperrt(alle, "index.html", "rechte_sude", g_sude)
         async def g_rz(pg): pruefe("Ohne Recht: Rezepte nur ansehen", await pg.locator("#neuRezeptBtn, #importBtn, #dropzone").count() == 0 and await pg.locator("#anlageBtn").count() == 1)
         await gesperrt(alle, "rezepte.html", "rechte_rezepte", g_rz)
-        async def g_rzd(pg): pruefe("Nur Rezepte gesperrt: Sud anlegen bleibt, Bearbeiten fehlt", await pg.locator("#sudAnlegen").count() == 1 and await pg.locator("#rzEdit, #rzKlon, #rzPub").count() == 0)
+        async def g_rzd(pg):
+            await pg.click("#mehrBtn")
+            pruefe("Nur Rezepte gesperrt: Sud anlegen bleibt, Bearbeiten fehlt", await pg.locator("#sudAnlegen").count() == 1 and await pg.locator("#rzEdit, #rzKlon, #rzPub").count() == 0)
         await gesperrt(["rezepte"], "rezepte.html?id=r1", "rechte_rezept", g_rzd)
         async def g_vk(pg): pruefe("Ohne Recht: laufende Verkostung steht da, aber ohne Link und Plus", await pg.locator("div.vk-item").count() == 1 and await pg.locator("#neuBtn, a.vk-item").count() == 0)
         await gesperrt(alle, "verkostung.html", "rechte_verkostungen", g_vk)
