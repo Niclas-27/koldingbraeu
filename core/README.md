@@ -39,7 +39,10 @@ Wichtige Helfer: `KB.sb` (Supabase), `KB.state` (session, profile), `KB.isBM()`,
 - `.nur-maus` – blendet Hinweise aus, die nur mit Maus/Trackpad Sinn ergeben (Dateien hierher ziehen), auf
   Touch-Geräten aus.
 - `.toast` rückt automatisch über feste untere Knopfleisten (Sud bearbeiten, Assistent, Seitenblatt).
-- `details.mehr` – „Mehr …“-Menü für seltene Aktionen (zuerst im Rezept-Detail).
+- `KB.aktionenZeile([Adresse, Text], titel, punkte)` – Kopfzeile jeder Detailseite (seit 01.01.2027): links zurück,
+  rechts höchstens der Stift und die drei Punkte. Punkte mit `direkt: true` stehen als eigener Knopf da, der Rest im
+  Menü (am Handy von unten, am Rechner unter den drei Punkten), `gefahr: true` abgesetzt in Sudrot. Neue Aktionen
+  kommen ins Menü, nicht als weiterer Knopf auf die Seite.
 - Fußzeile auf allen Seiten: „Koldingbräu · JFNLNF · Eimsbüttel · Sereetz“. Abschnittsüberschriften überall
   in `--amber`.
 

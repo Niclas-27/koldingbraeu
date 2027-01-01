@@ -211,7 +211,16 @@ function zeigeDetail(b){
     </header>${b.rezept_id?`<p class="meta-line" id="rezeptVerweis">Nach Rezept …</p>`:""}`;
   const changed=bm&&b.geaendert?`<p class="meta-line">Zuletzt geändert ${esc(fmtDateTime(b.geaendert))}${personName(b.geaendert_von)?" von "+esc(personName(b.geaendert_von)):""}</p>`:"";
   const bilder=(b.bild_foto?`<img class="sud-foto" id="sudFoto" src="${esc(Bilder.url(b.bild_foto))}" alt="Foto: ${esc(title(b))}">`:"");
-  const body=`<p class="noprint"><a class="back" href="index.html">← Alle Sude</a></p>
+  const darfSude=bm&&KB.darf("sude"),fertig=b.status==="dokumentiert";
+  const kopfzeile=KB.aktionenZeile(["index.html","Alle Sude"],title(b),bm?[
+    darfSude&&fertig&&{id:"editBtn",zeichen:"stift",titel:"Bearbeiten",direkt:true,tun:()=>editInline(b)},
+    darfSude&&{id:"dupBtn",zeichen:"kopie",titel:"Kopie anlegen",zusatz:"Neuer Sud mit denselben Angaben",tun:()=>openEditor(b,true)},
+    KB.darf("rezepte")&&{id:"rzBtn",zeichen:"rezept",titel:"Als Rezept speichern",zusatz:"Zum Nachbrauen",tun:()=>rezeptAusSud(b)},
+    {id:"druckBtn",zeichen:"drucken",titel:"Drucken",zusatz:"Brauprotokoll, auch als PDF",tun:()=>sudProtokollDrucken({sud:b,rezept:detailDruck.rezept,messungen:detailDruck.messungen,zielMenge:detailDruck.rezept?.ausschlag})},
+    isAdmin()&&{id:"delBtn",zeichen:"loeschen",titel:"Sud löschen",gefahr:true,tun:()=>confirmDelete(b)},
+  ]:[]);
+  const body=`${kopfzeile}
+    ${darfSude&&!fertig?`<p class="noprint sud-weiter"><button class="btn primary akt-haupt" id="wzFortBtn">Braugang-Assistent</button></p>`:""}
     <article class="sud-blatt">
       ${bilder}
       ${header}
@@ -234,16 +243,9 @@ function zeigeDetail(b){
       ${sec("Notizen",b.notizen?`<div class="note">${esc(b.notizen)}</div>`:"")}
       <section class="sec" id="sudGalerieSec" hidden><h3>Fotos vom Brautag</h3><div id="sudGalerie"></div></section>
       ${changed}
-    </article>
-    ${bm?`<div class="top-actions noprint sud-aktionen">${!KB.darf("sude")?"":b.status!=="dokumentiert"?`<button class="btn primary" id="wzFortBtn">Braugang-Assistent</button>`:`<button class="btn primary" id="editBtn">Bearbeiten</button>`}${KB.darf("sude")?`<button class="btn" id="dupBtn">Kopie anlegen</button>`:""}${KB.darf("rezepte")?`<button class="btn" id="rzBtn">Als Rezept speichern</button>`:""}<button class="btn" id="druckBtn" title="Brauprotokoll drucken oder als PDF sichern (A4, Vorder- und Rückseite)">Drucken</button>${isAdmin()?`<button class="btn danger" id="delBtn">Löschen</button>`:""}</div>`:""}`;
+    </article>`;
   $("#list").innerHTML=body;
-  if(bm){
-    if(!KB.darf("sude")){/* nur ansehen und drucken */}
-    else if(b.status!=="dokumentiert")$("#wzFortBtn").onclick=async()=>{wizard={sud:b,step:wizardStartSchritt(b),messungen:[],rezept:null,anlage:null,rezeptUmgerechnet:null};await wizardMessungenLaden();wizardAnzeigen();wizardRezeptLaden();};
-    else $("#editBtn").onclick=()=>editInline(b);
-    if($("#dupBtn"))$("#dupBtn").onclick=()=>openEditor(b,true);
-    $("#druckBtn").onclick=()=>sudProtokollDrucken({sud:b,rezept:detailDruck.rezept,messungen:detailDruck.messungen,zielMenge:detailDruck.rezept?.ausschlag});if($("#rzBtn"))$("#rzBtn").onclick=()=>rezeptAusSud(b);if(isAdmin())$("#delBtn").onclick=()=>confirmDelete(b);
-  }
+  if($("#wzFortBtn"))$("#wzFortBtn").onclick=async()=>{wizard={sud:b,step:wizardStartSchritt(b),messungen:[],rezept:null,anlage:null,rezeptUmgerechnet:null};await wizardMessungenLaden();wizardAnzeigen();wizardRezeptLaden();};
   const bp=[b.bild_foto,b.bild_kronkorken,b.bild_flasche||b.bild_etikett].filter(Boolean);
   if($("#sudFoto"))$("#sudFoto").onclick=()=>Bilder.zeigen(bp,0);
   $("#list").querySelectorAll(".sud-kk-fl [data-zeig]").forEach(btn=>btn.onclick=()=>Bilder.zeigen(bp,Math.max(0,bp.indexOf(btn.dataset.zeig))));
@@ -565,6 +567,7 @@ function draftAusRezept(u,r,ziel,mitAnl){ // mitAnl: verwendete Ausbeute in % (o
     notizen:`Nach Rezept „${r.name}“, umgerechnet auf ${t(ziel)} l Ausschlagwürze${typeof mitAnl==="number"?`, Schüttung für ${t(mitAnl)} % Sudhausausbeute`:mitAnl?" (Anlagenprofil)":""}.${ziele?"\nZiel: "+ziele:""}${gaer?"\n"+gaer:""}${weitere?"\nWeitere Zutaten: "+weitere:""}`};
 }
 /* Rückweg: aus einem Sud ein Rezept machen */
+let rezeptEntsteht=false;
 async function rezeptAusSud(b){
   const n=v=>v==null||v===""?null:Bz.zahl(v);
   const r={name:title(b),autor:"Koldingbräu",quelle:`aus Sud Nr. ${b.nr} (${fmtDate(b.datum)}${b.datum?b.datum.slice(0,4):""})`,aus_sud_id:b.id,
@@ -577,9 +580,10 @@ async function rezeptAusSud(b){
   // Tatsächliche Ausbeute dieses Suds = Bezug der Mengen und eigene Ausbeute des neuen Rezepts
   const sha=Bz.istAusbeute(r.ausschlag,r.stammwuerze,r.malze);
   if(sha){r.sudhausausbeute=sha;if(sha>=30&&sha<=95)r.eigene_ausbeute=sha;}
-  $("#rzBtn").disabled=true;
+  if(rezeptEntsteht)return;rezeptEntsteht=true;   // kein zweites Rezept bei doppeltem Tipp
   const {data,error}=await sb.from("rezepte").insert(r).select("id").single();
-  if(error){$("#rzBtn").disabled=false;toast(fehlertext(error));return;}
+  rezeptEntsteht=false;
+  if(error){toast(fehlertext(error));return;}
   toast("Rezept angelegt");location.href="rezepte.html?id="+data.id;
 }
 /* --- Braugang-Assistent ---

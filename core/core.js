@@ -79,6 +79,52 @@ function bestaetigen(titel,text,knopf,ok,gefahr=true){
   d.querySelector('[data-f="ja"]').onclick=async e=>{e.currentTarget.disabled=true;zu();await ok();};
   document.addEventListener("keydown",esc_);document.body.appendChild(d);d.querySelector('[data-f="nein"]').focus();
 }
+/* Kopfzeile einer Detailseite (seit 01.01.2027): links der Weg zurück, rechts höchstens ein Stift und die drei Punkte.
+   aktionenZeile(zurueck, titel, punkte) gibt das HTML zurück; zurueck = [Adresse, Text],
+   ein Punkt = {id, zeichen, titel, zusatz, tun, direkt, gefahr}. „direkt“ steht als eigener Knopf neben den drei Punkten.
+   Ein einzelner Punkt braucht kein Menü und steht ebenfalls direkt da. Falsches in der Liste wird übergangen. */
+const AKTION_ZEICHEN={
+  stift:"M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19zM14.5 6l3.5 3.5",
+  kopie:"M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9",
+  rezept:"M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5zM5 17.5A2.5 2.5 0 0 1 7.5 15H19M9 8.5h6M9 11.5h4",
+  drucken:"M7 9V4h10v5M7 16.5H4.5V9h15v7.5H17M7 14h10v6H7z",
+  text:"M4.5 5.5h15V16H11l-4 3.5V16H4.5zM8 9.2h8M8 12.3h5",
+  oeffnen:"M5.5 10.5h13v9.5h-13zM8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2M12 14v2.5",
+  auge:"M3 12c2.5-4.3 5.5-6.5 9-6.5s6.5 2.2 9 6.5c-2.5 4.3-5.5 6.5-9 6.5S5.5 16.3 3 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
+  sichern:"M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15",
+  loeschen:"M5 7h14M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.3 10.5v6M13.7 10.5v6",
+};
+const aktionZeichen=n=>`<svg class="vw-z" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AKTION_ZEICHEN[n]}"/></svg>`;
+let aktionen=null;
+function aktionenZeile([href,text],titel,punkte){
+  const alle=punkte.filter(Boolean),direkt=alle.length===1?alle:alle.filter(p=>p.direkt),menue=alle.filter(p=>!direkt.includes(p));
+  aktionen={titel,direkt,menue};
+  return `<div class="akt-zeile noprint"><a class="back" href="${esc(href)}">← ${esc(text)}</a>${alle.length?`<span class="akt-knoepfe">${
+    direkt.map((p,i)=>`<button type="button" class="btn akt-knopf" id="${p.id}" data-akt="${i}" title="${esc(p.titel)}">${aktionZeichen(p.zeichen)}<span>${esc(p.titel)}</span></button>`).join("")}${
+    menue.length?`<button type="button" class="btn akt-knopf akt-mehr" id="mehrBtn" data-akt="mehr" aria-haspopup="dialog" aria-label="Weitere Aktionen" title="Weitere Aktionen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>`:""}</span>`:""}</div>`;
+}
+/* Das Menü selbst: am Handy von unten, am Rechner unter den drei Punkten (Maße in base.css bei .akt-menue) */
+function aktionenMenue(knopf){
+  const {titel,menue}=aktionen,r=knopf.getBoundingClientRect(),d=document.createElement("dialog");
+  const liste=(ps,cls)=>ps.length?`<ul class="vw-liste${cls}">${ps.map(p=>`<li><button type="button" id="${p.id}">${aktionZeichen(p.zeichen)}<span class="name">${esc(p.titel)}${p.zusatz?`<small>${esc(p.zusatz)}</small>`:""}</span></button></li>`).join("")}</ul>`:"";
+  d.className="akt-menue";d.setAttribute("aria-label",`Aktionen: ${titel}`);
+  d.style.setProperty("--oben",`${Math.round(r.bottom+8)}px`);d.style.setProperty("--rechts",`${Math.round(document.documentElement.clientWidth-r.right)}px`);
+  d.innerHTML=`<div class="akt-innen"><h3>${esc(titel)}</h3>${liste(menue.filter(p=>!p.gefahr),"")}${liste(menue.filter(p=>p.gefahr)," gefahr")}<button type="button" class="btn akt-zu">Abbrechen</button></div>`;
+  const vorher=document.body.style.overflow;
+  d.onclose=()=>{d.remove();document.body.style.overflow=vorher;};
+  d.onclick=e=>{
+    const p=menue.find(x=>x.id===e.target.closest("li button")?.id);
+    if(!p&&e.target!==d&&!e.target.closest(".akt-zu"))return;
+    d.close();d.onclose();   // sofort aufräumen, sonst überschreibt das spätere Ereignis die Sperre eines neuen Blatts
+    d.onclose=null;
+    if(p)p.tun();
+  };
+  document.body.append(d);document.body.style.overflow="hidden";d.showModal();
+}
+document.addEventListener("click",e=>{
+  const k=e.target.closest("[data-akt]");if(!k||!aktionen)return;
+  if(k.dataset.akt==="mehr")aktionenMenue(k);else aktionen.direkt[k.dataset.akt].tun();
+});
 function sheet(titleText,body,foot,opts){sheetGuard=null;$(".sheet-head .vw-zurueck")?.remove();$("#sheetTitle").textContent=titleText;$("#sheetBody").innerHTML=body;$("#sheetFoot").innerHTML=foot||"";onClose=(opts&&opts.onClose)||null;openSheet();$("#sheetBody").scrollTop=0;}
 function kv(pairs){const p=pairs.filter(([,v])=>v!=null&&v!=="");if(!p.length)return"";return`<dl class="kv">${p.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;}
 function sec(h,inner){return inner?`<section class="sec"><h3>${esc(h)}</h3>${inner}</section>`:"";}
@@ -393,7 +439,7 @@ const KB = window.KB = {
   CONFIG, ROLLEN, RECHTE, $, esc, state, isBM, isAdmin, darf, siteUrl, sb: null, seite: null,
   fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
-  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
+  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, aktionenZeile, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
 };
 document.addEventListener("DOMContentLoaded", boot);
 

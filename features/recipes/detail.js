@@ -28,6 +28,11 @@ async function detailLaden(){
 
 function aktuell(){ return B.umrechnen(R, { ziel: sicht.ziel, anlage: sicht.mitAnlage ? anlage : null, alpha: sicht.alpha }); }
 
+async function oeffentlichWechseln(){
+  const {error} = await sb.from("rezepte").update({oeffentlich: !R.oeffentlich}).eq("id", R.id);
+  if(error){ toast(fehlertext(error)); return; }
+  R.oeffentlich = !R.oeffentlich; toast(R.oeffentlich ? "Rezept ist jetzt öffentlich" : "Rezept ist jetzt intern"); detailZeigen();
+}
 function detailZeigen(){
   const u = aktuell();
   const zA = B.zielAusbeute(R, anlage);           // eigene Ausbeute für dieses Rezept, sonst Anlagenprofil
@@ -39,7 +44,15 @@ function detailZeigen(){
   const geaendert = sicht.ziel !== R.ausschlag || sicht.mitAnlage || Object.keys(sicht.alpha).length;
 
   const zeile = (l, r, cls) => `<div class="rz-row${cls ? " " + cls : ""}"><span>${l}</span><span class="num">${r}</span></div>`;
-  let h = `<p class="noprint"><a class="back" href="rezepte.html">← Alle Rezepte</a></p>
+  const darfRz = isBM() && KB.darf("rezepte");
+  let h = `${KB.aktionenZeile(["rezepte.html", "Alle Rezepte"], R.name, [
+    darfRz && {id: "rzEdit", zeichen: "stift", titel: "Bearbeiten", direkt: true, tun: () => rezeptEditInline(R)},
+    darfRz && {id: "rzKlon", zeichen: "kopie", titel: "Kopie anlegen", zusatz: "Eigene Variante im Stammbaum", tun: klonen},
+    darfRz && {id: "rzPub", zeichen: "auge", titel: R.oeffentlich ? "Nicht mehr öffentlich zeigen" : "Öffentlich zeigen", zusatz: R.oeffentlich ? "Dann nur noch für Braumeister" : "Dann auch für Gäste sichtbar", tun: oeffentlichWechseln},
+    isBM() && {id: "rzExport", zeichen: "sichern", titel: "Exportieren", zusatz: "JSON für maischemalzundmehr.de", tun: () => { download(dateiname(R.name) + (geaendert ? `_${zf(sicht.ziel)}l` : "") + ".json", JSON.stringify(B.zuMMuM(aktuell()), null, 2)); toast("Exportiert"); }},
+    {id: "rzDruck", zeichen: "drucken", titel: "Drucken", zusatz: "Auch als PDF", tun: () => window.print()},
+    isAdmin() && {id: "rzDel", zeichen: "loeschen", titel: "Rezept löschen", gefahr: true, tun: loeschen},
+  ])}
   <article class="rz-blatt">
     ${R.bild_foto ? `<img class="titelbild rz-foto" id="rzFoto" src="${esc(Bilder.url(R.bild_foto))}" alt="Foto: ${esc(R.name)}">` : ""}
     <header class="rz-kopf">
@@ -92,14 +105,7 @@ function detailZeigen(){
     ${stammbaumHtml()}
   </article>
 
-  ${isBM() ? `<div class="top-actions noprint rz-aktionen">
-      ${KB.darf("sude") ? `<button class="btn primary" id="sudAnlegen">Sud aus diesem Rezept anlegen</button>` : ""}
-      ${KB.darf("rezepte") ? `<button class="btn" id="rzEdit">Bearbeiten</button><button class="btn" id="rzKlon">Kopie anlegen</button>` : ""}
-      <details class="mehr"><summary class="btn">Mehr …</summary><div class="mehr-menue">
-        ${KB.darf("rezepte") ? `<button class="btn ghost" id="rzPub">${R.oeffentlich ? "Nicht mehr öffentlich zeigen" : "Öffentlich zeigen"}</button>` : ""}
-        <button class="btn ghost" id="rzExport">Export (MMuM-JSON)</button><button class="btn ghost" id="rzDruck">Drucken</button>
-        ${isAdmin() ? `<button class="btn ghost danger" id="rzDel">Löschen</button>` : ""}</div></details>
-    </div>` : `<div class="top-actions noprint"><button class="btn" id="rzDruck">Drucken</button></div>`}`;
+${isBM() && KB.darf("sude") ? `<div class="top-actions noprint rz-aktionen"><button class="btn primary akt-haupt" id="sudAnlegen">Sud aus diesem Rezept anlegen</button></div>` : ""}`;
   rMain().innerHTML = h;
 
   const zm = $("#zielMenge");
@@ -111,16 +117,11 @@ function detailZeigen(){
     if(v && v > 0 && v !== B.zahl(R.hopfen[i].alpha)) sicht.alpha[i] = v; else delete sicht.alpha[i];
     detailZeigen();
   });
-  $("#rzDruck").onclick = () => window.print();
   const bp = [R.bild_foto, R.bild_kronkorken, R.bild_flasche || R.bild_etikett].filter(Boolean);
   if($("#rzFoto")) $("#rzFoto").onclick = () => Bilder.zeigen(bp, 0);
   rMain().querySelectorAll(".sud-kk-fl [data-zeig]").forEach(b => b.onclick = () => Bilder.zeigen(bp, Math.max(0, bp.indexOf(b.dataset.zeig))));
   if(!isBM()) return;
   if($("#sudAnlegen")) $("#sudAnlegen").onclick = () => sudAusRezept(aktuell());
-  if($("#rzEdit")){ $("#rzEdit").onclick = () => rezeptEditInline(R); $("#rzKlon").onclick = klonen; }
-  $("#rzExport").onclick = () => { download(dateiname(R.name) + (geaendert ? `_${zf(sicht.ziel)}l` : "") + ".json", JSON.stringify(B.zuMMuM(aktuell()), null, 2)); toast("Exportiert"); };
-  if($("#rzPub")) $("#rzPub").onclick = async () => { const {error} = await sb.from("rezepte").update({oeffentlich: !R.oeffentlich}).eq("id", R.id); if(error){ toast(fehlertext(error)); return; } R.oeffentlich = !R.oeffentlich; toast(R.oeffentlich ? "Rezept ist jetzt öffentlich" : "Rezept ist jetzt intern"); detailZeigen(); };
-  const del = $("#rzDel"); if(del) del.onclick = loeschen;
 }
 
 function hopfenZeile(x){

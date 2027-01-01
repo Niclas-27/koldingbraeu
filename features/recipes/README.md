@@ -39,9 +39,9 @@ umrechenbar auf jede Menge und auf die eigene Anlage. Aus einem Rezept wird ein 
 
 ## Knöpfe im Detail (seit 07.11.2026)
 
-Hauptknopf „Sud aus diesem Rezept anlegen“, daneben „Bearbeiten“ (inkl. Name – der eigene Umbenennen-Knopf ist
-entfallen) und „Kopie anlegen“ (legt eine Variante im Stammbaum an, hieß vorher „Klonen“). Seltenes liegt im
-„Mehr …“-Menü: Öffentlich zeigen/zurücknehmen, Export (MMuM-JSON), Drucken, Löschen (Admin). Der Haken „auf
+Hauptknopf „Sud aus diesem Rezept anlegen“ unter dem Rezept, seit 01.01.2027 oben rechts der Stift „Bearbeiten“ (inkl. Name – der eigene Umbenennen-Knopf ist
+entfallen) und „Kopie anlegen“ (legt eine Variante im Stammbaum an, hieß vorher „Klonen“). Alles außer dem
+Stift liegt hinter den drei Punkten: Kopie, Öffentlich zeigen/zurücknehmen, Exportieren (MMuM-JSON), Drucken, Löschen (Admin). Der Haken „auf
 Anlage … umrechnen“ erscheint nur, wenn sich die Ausbeute der Anlage von der des Rezepts unterscheidet. Die
 Import-Fläche „JSON-Datei hierher ziehen“ ist auf Touch-Geräten ausgeblendet (dort reicht „Importieren“).
 

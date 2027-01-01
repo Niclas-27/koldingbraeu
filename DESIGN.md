@@ -217,6 +217,7 @@ Handfest, knapp, pillenförmig.
 - **Standard:** Papier mit Fuge-Rahmen; Hover zieht den Rahmen auf Treber.
 - **Primary:** Schaum-Fläche mit dunkler Schrift; Hover 90 % Deckkraft. Eine pro Ansicht.
 - **Neu (`.neu-knopf`):** „+ Neuer Sud“, „+ Neue Verkostung“ und die übrigen Anlegen-Knöpfe der Übersichten. Am Rechner ein Primärknopf mit Text, am Handy ein runder Plus-Knopf (58px) in Würze unten rechts über der Leiste. Der Text bleibt im Knopf für Vorleseprogramme.
+- **Aktionen einer Detailseite (`KB.aktionenZeile`):** Auf der Seite steht höchstens ein Primärknopf (`.akt-haupt`, am Handy volle Breite). Oben rechts neben „← Alle …“ der Stift und drei Punkte, 44px, am Handy rund und nur mit Symbol. Hinter den drei Punkten liegt alles Übrige als Zeilen mit Symbol und kurzer Erklärung, Löschen abgesetzt ganz unten.
 - **Danger:** Sudrot-Schrift und -Rahmen; als Ghost ohne Rahmen.
 - **Ghost:** ohne Rahmen und Fläche, für Nebenaktionen.
 - **Fokus:** 2px Würze-Ring mit 2px Abstand (global).
