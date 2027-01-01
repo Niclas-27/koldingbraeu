@@ -52,7 +52,10 @@ Kennzahlen und Bewertungsverlauf, rechts Suche und Liste. Am Handy untereinander
 
 - **Bild in der Liste:** immer ein Kronkorken (`sudBild()`): das hochgeladene Kronkorken-Bild, sonst gezeichnet in der
   Korkenfarbe (sonst Bierfarbe) mit dem Kürzel des Biers. Flasche und Foto stehen nur auf der Sud-Seite.
-- **Karte „Zuletzt gebraut“:** dasselbe Bild groß, also das Kronkorken-Logo, nie ein Glas.
+- **Karte „Zuletzt gebraut“** (Steckbrief seit 01.01.2027): Name, Datum, Alkohol, Stammwürze, Bittere, Farbe, Malz, Hopfen, Hefe, Abfüllung (`steckbrief()`).
+  Bittere und Farbe sind aus Hopfen und Malz gerechnet und erscheinen nur, wenn alle Angaben dafür da sind; fehlende Werte entfallen.
+  Rechts das Flaschenbild mit kleinem Kronkorken davor, ohne Flasche der Kronkorken groß, nie ein Glas. Die Karte ist im dunklen Ton des
+  Kronkorkens getönt (`kartenfarbe()`): aus dem hochgeladenen Bild (`Bilder.hauptfarbe`), sonst aus der Korkenfarbe; bei Grau, Weiß, Schwarz bleibt Dunkle Würze.
 - **Symbole:** Kennzahlen, Stilfilter (Glas passend zum Stil) und die Abschnitte der Sud-Seite (`secZ()`) nutzen `lib/symbole.js`.
 - **Zeile:** Datum, Name, Korkenfarbe, Nr., Malz, Hopfen, Hefe, Stammwürze, Flaschen (sonst Alter) und für Braumeister die
   Note, auch am Handy ungekürzt. Das Jahr steht nur als Überschrift; nur bei „Beste Note zuerst“ steht es in der Zeile.
