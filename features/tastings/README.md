@@ -69,7 +69,13 @@ Jeder Gast hat eine Hopfendolde als Avatar. Zeichnung und Baukasten liegen in `l
 - **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als
   Gruppenbild (`gruppeHtml`): ein Brett, bei 7, 16 und 34 Leuten kommt je eine Reihe dazu, die eigene Dolde steht vorn in der
   Mitte. Bis sechs Leute stehen die Namen darunter und wer alle Biere bewertet hat, hält einen Bierkrug; darüber ein Satz.
-  Antippen zeigt alle mit Namen.
+  Antippen neben den Dolden oder auf die eigene zeigt alle mit Namen.
+- **Zuprosten (Easteregg, seit 01.01.2027):** Wer am Tisch oder in der Liste eine fremde Dolde antippt, stößt mit ihr an: Auf
+  beiden Handys kommt unten kurz eine Karte, auf der die zwei Krüge klirren. Nirgends angekündigt, erst die Karte beim
+  Angestoßenen verrät es. Während eines offenen Blatts (Bewertungsbogen) wartet sie, vom selben Gast kommt höchstens alle
+  15 Sekunden eine. Technik: Supabase Realtime, Broadcast im Kanal `tisch-<code>`, ohne Tabelle und ohne Speichern.
+  Verschickt werden nur zwei Platznummern. Wer den Code hat, könnte ein Prost fälschen, mehr nicht. Ist das andere Handy
+  gesperrt, geht das Prost verloren.
 - **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
   Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
