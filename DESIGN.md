@@ -155,7 +155,7 @@ Seit 31.12.2026 gibt es nur noch die dunkle Fassung: Braun, Bernstein und wenige
 
 **Die Notenampel-Regel.** Grün heißt „gute Note“, Bernstein „mittel“, Sudrot „schwach“ (g1/g2/g3, `gradeCls` in core.js). Die Zahl steht immer dabei. Wer eine Auswahl oder eigene Wahl hervorheben will, nimmt Schaum.
 
-**Die Grün-nur-für-Noten-Regel.** Grün steht in der Oberfläche nur für die gute Note, nie für Zustände, Knöpfe oder Flächen. Sonst sind nur Dinge grün, die selbst grün sind: die Hopfendolden der Gäste, grüne Kronkorken und hochgeladene Bilder.
+**Die Grün-nur-für-Noten-Regel.** Grün steht in der Oberfläche nur für die gute Note, nie für Zustände, Knöpfe oder Flächen. Sonst sind nur Dinge grün, die selbst grün sind: die Hopfendolden der Gäste, die Hopfen-Symbole, grüne Kronkorken und hochgeladene Bilder.
 
 **Die Würze-Schrift-Regel.** Würze als Textfarbe heißt immer `--amber-text`, nie `--amber`: im Druck ist sie dunkler.
 
@@ -251,6 +251,9 @@ Das Herz der Ergebnisse. Liegt auf Papier und beginnt mit 2px Schaum-Linie, Zeil
 
 ### Kronkorken, Flasche, Bierdeckel
 Bierbilder werden nie rechteckig gezeigt. Kronkorken-Fotos laufen durch den gezackten Clip, Flaschen im Hochformat; ohne Foto gibt es einen gezeichneten Kronkorken in Korkenfarbe mit Kürzel. In der Sude-Liste steht immer der Kronkorken, nie Flasche oder Glas. Die Vorschau einer Verkostung ist eine Reihe eckiger Bierdeckel auf Holztisch, leicht gedreht.
+
+### Symbole
+Biergläser nach Braustil, Zutaten und Braugeräte aus `lib/symbole.js`: flächig, Licht von links, rechts eine Schattenkante, ohne Kontur. Sie stehen vor Kennzahlen, Abschnittsüberschriften, Stilnamen und in den Stilfiltern, immer mit dem Wort daneben. Ein Glas steht für einen Bierstil, nie für ein bestimmtes Bier; das zeigt der Kronkorken, auch in „Zuletzt gebraut“.
 
 ### Logo- und Ladeflasche
 Die Flasche aus dem Logo staucht sich, der Korken schießt heraus, das Bier läuft aus und wird nachgefüllt. Beim Laden der Seite und beim Hover einmal, als Ladeanzeige in Schleife (erst nach 0,3 s). Bei reduzierter Bewegung steht alles still.

@@ -7,6 +7,7 @@ ein globales Objekt an. Die Bereiche binden sie per `<script>` ein. `lib/` greif
 |---|---|---|
 | `brau.js` | `Brau` | Brau-Rechnungen: Stammwürze aus Schüttung/Ausbeute, IBU (Tinseth), Farbe, Alkohol (Balling, Refraktometer nach Terrill), Karbonisierung, MMuM-Import/-Export. Tests: `tests/brau_test.js` |
 | `bilder.js` | `Bilder` | Alles rund um Fotos (siehe unten). Tests: `tests/exif_test.js` und die Bildabläufe in `tests/run_tests.py` |
+| `symbole.js` | `Symbole` | Gezeichnete Symbole: Biergläser nach Braustil, Zutaten, Braugeräte (siehe unten) |
 | `dolden.js`, `dolden-daten.js`, `dolden.css` | `Dolden` | Hopfendolden, die Avatare der Verkoster (siehe unten) |
 | `qr.js` | `QR` | QR-Codes im Browser, ohne fremden Dienst |
 | `bierform.js` | `BierForm` | Biere laden (inkl. wie oft/wann zuletzt verkostet), Suche + Filter-Chips, Formular zum Anlegen/Bearbeiten. Genutzt vom Bierkeller und von „Bier hinzufügen“ in der Verkostung |
@@ -23,6 +24,16 @@ ein globales Objekt an. Die Bereiche binden sie per `<script>` ein. `lib/` greif
 - `Dolden.gemerkt()` / `Dolden.merken({token, name, profil})`: die Dolde dieses Geräts (`kb_dolde`).
 
 Schlüssel und die Reihenfolge der Farben nicht ändern, sie stehen in gespeicherten Profilen. Neues hinten anfügen.
+
+## symbole.js
+
+Flächige Symbole im Feld 64 × 64, Hopfen in Grün. Größe per CSS (`.zeichen`, Standard 24px), Abstand zum Text mit `.mit-zeichen`.
+
+- `Symbole.zeichen(name, {klein})` liefert SVG-Text, unbekannte Namen ergeben einen leeren Text. `klein: true` unter 30 px.
+- `Symbole.glasFuer(stil)` liefert das Glas zum Bierstil, ohne Treffer den Willibecher.
+- Gläser: `pils`, `willi`, `stange`, `alt`, `weizen`, `wit`, `pint`, `ipa`, `stout`, `tulpe`, `schwenker`, `kelch`, `schale`, `teku`, `mass`, `stein`.
+- Zutaten: `wasser`, `gerste`, `malz`, `roestmalz`, `weizenaehre`, `hafer`, `hopfen`, `pellets`, `hefe`, `zucker`, `orange`, `koriander`.
+- Braugeräte: `kessel`, `loeffel`, `thermometer`, `spindel`, `gaerfass`, `flasche`, `kronkorken`, `fass`.
 
 ## bilder.js
 

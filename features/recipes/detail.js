@@ -44,7 +44,7 @@ function detailZeigen(){
     ${R.bild_foto ? `<img class="titelbild rz-foto" id="rzFoto" src="${esc(Bilder.url(R.bild_foto))}" alt="Foto: ${esc(R.name)}">` : ""}
     <header class="rz-kopf">
       ${(R.bild_kronkorken || R.bild_flasche || R.bild_etikett) ? `<div class="sud-kk-fl">${R.bild_kronkorken ? `<button type="button" class="rz-etikett" data-zeig="${esc(R.bild_kronkorken)}" aria-label="Kronkorken groß zeigen"><img class="rz-bild kb-zack gross" src="${esc(Bilder.url(R.bild_kronkorken, true))}" alt="Kronkorken"></button>` : ""}${(R.bild_flasche || R.bild_etikett) ? `<button type="button" class="rz-etikett" data-zeig="${esc(R.bild_flasche || R.bild_etikett)}" aria-label="Flasche groß zeigen"><img class="rz-flasche" src="${esc(Bilder.url(R.bild_flasche || R.bild_etikett, true))}" alt="Flasche"></button>` : ""}</div>` : R.bild_foto ? "" : rezeptBild(R, k, true)}
-      <p class="kicker">${esc(R.stil || "Rezept")}</p>
+      <p class="kicker mit-zeichen">${Symbole.zeichen(Symbole.glasFuer(R.stil || R.name), {klein: true})}${esc(R.stil || "Rezept")}</p>
       <h2>${esc(R.name)}</h2>
       <p class="hint">${esc([R.autor && "Autor: " + R.autor, R.quelle].filter(Boolean).join(" · "))}${isBM() ? (R.oeffentlich ? ` <span class="tag pub">öffentlich</span>` : ` <span class="tag intern">intern</span>`) : ""}</p>
       ${kopfwerte(R, k)}
@@ -62,28 +62,28 @@ function detailZeigen(){
       ${R.stammwuerze != null ? `<p class="hint noprint" title="Eigene Nachrechnung aus den Zutaten: Stammwürze aus Schüttung und Sudhausausbeute, Bittere nach Tinseth, Farbe als Faustformel">Zur Kontrolle aus den Zutaten nachgerechnet (oben stehen die Werte laut Rezept): ${esc([zf(k.stammwuerze) + " °P", zf(k.bittere, 0) + " IBU", zf(k.farbe, 0) + " EBC", zf(k.alkohol) + " %"].join(" · "))}</p>` : ""}
     </header>
 
-    ${(u.hauptguss != null || u.nachguss != null) ? `<section class="rz-sec"><h3>Brauwasser</h3>
+    ${(u.hauptguss != null || u.nachguss != null) ? `<section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("wasser", {klein: true})}Brauwasser</h3>
       ${u.hauptguss != null ? zeile("Hauptguss", zf(u.hauptguss) + " l") : ""}${u.nachguss != null ? zeile("Nachguss", zf(u.nachguss) + " l") : ""}
       ${u.hauptguss != null && u.nachguss != null ? zeile("Gesamt", zf(u.hauptguss + u.nachguss) + " l", "summe") : ""}
       ${sicht.mitAnlage && anlage ? `<p class="hint">Nachguss passend zu ${zf(anlage.verdampfung)} l/h Verdampfung (Näherung).</p>` : ""}</section>` : ""}
 
-    <section class="rz-sec"><h3>Schüttung</h3>
+    <section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("malz", {klein: true})}Schüttung</h3>
       ${u.malze.map(m => `<div class="rz-malz"><span>${esc(m.name)}${m.ebc != null ? ` <small>${zf(m.ebc)} EBC</small>` : ""}</span><span class="num">${B.fmtGramm(m.gramm)} <small>(${gesamtMalz ? zf(m.gramm / gesamtMalz * 100) : 0} %)</small></span><i style="width:${gesamtMalz ? m.gramm / gesamtMalz * 100 : 0}%"></i></div>`).join("") || `<p class="hint">Keine Malze eingetragen.</p>`}
       ${u.malze.length ? zeile("Gesamt", B.fmtGramm(gesamtMalz), "summe") : ""}</section>
 
-    ${(u.rasten.length || u.einmaischtemperatur) ? `<section class="rz-sec"><h3>Maischplan${u.maischform && u.maischform !== "infusion" ? " · " + esc(u.maischform) : ""}</h3>
+    ${(u.rasten.length || u.einmaischtemperatur) ? `<section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("loeffel", {klein: true})}Maischplan${u.maischform && u.maischform !== "infusion" ? " · " + esc(u.maischform) : ""}</h3>
       ${u.einmaischtemperatur != null ? zeile("Einmaischen", zf(u.einmaischtemperatur) + " °C") : ""}
       ${u.rasten.map((x, i) => zeile(`${i + 1}. Rast`, `${zf(x.temperatur)} °C · ${zf(x.zeit, 0)} min`)).join("")}
       ${u.abmaischtemperatur != null ? zeile("Abmaischen", zf(u.abmaischtemperatur) + " °C") : ""}</section>` : ""}
 
-    <section class="rz-sec"><h3>Würzekochen${u.kochzeit ? ` · ${zf(u.kochzeit, 0)} min` : ""}</h3>
+    <section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("hopfen", {klein: true})}Würzekochen${u.kochzeit ? ` · ${zf(u.kochzeit, 0)} min` : ""}</h3>
       ${koch.map(x => hopfenZeile(x)).join("") || `<p class="hint">Kein Kochhopfen eingetragen.</p>`}
       ${koch.some(x => x.alpha) ? `<p class="hint noprint">Alphawert deines Hopfens eintragen – die Menge wird so angepasst, dass die Bittere gleich bleibt.</p>` : ""}</section>
 
-    ${stopf.length ? `<section class="rz-sec"><h3>Stopfhopfen</h3>${stopf.map(x => zeile(esc(x.sorte), B.fmtGramm(x.gramm))).join("")}</section>` : ""}
-    ${u.weitere.length ? `<section class="rz-sec"><h3>Weitere Zutaten</h3>${u.weitere.map(w => zeile(esc(w.name) + (w.zeitpunkt ? ` <small>${esc(w.zeitpunkt)}</small>` : ""), w.menge != null ? zf(w.menge, 2) + " " + esc(w.einheit || "") : "–")).join("")}</section>` : ""}
+    ${stopf.length ? `<section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("pellets", {klein: true})}Stopfhopfen</h3>${stopf.map(x => zeile(esc(x.sorte), B.fmtGramm(x.gramm))).join("")}</section>` : ""}
+    ${u.weitere.length ? `<section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("koriander", {klein: true})}Weitere Zutaten</h3>${u.weitere.map(w => zeile(esc(w.name) + (w.zeitpunkt ? ` <small>${esc(w.zeitpunkt)}</small>` : ""), w.menge != null ? zf(w.menge, 2) + " " + esc(w.einheit || "") : "–")).join("")}</section>` : ""}
 
-    <section class="rz-sec"><h3>Gärung und Reifung</h3>
+    <section class="rz-sec"><h3 class="mit-zeichen">${Symbole.zeichen("hefe", {klein: true})}Gärung und Reifung</h3>
       ${zeile("Hefe", esc(u.hefe || "–"))}${u.gaertemperatur ? zeile("Gärtemperatur", esc(u.gaertemperatur) + (/°/.test(u.gaertemperatur) ? "" : " °C")) : ""}
       ${u.endvergaerungsgrad != null ? zeile("Endvergärungsgrad", zf(u.endvergaerungsgrad, 0) + " %") : ""}${u.karbonisierung != null ? zeile("Karbonisierung", zf(u.karbonisierung) + " g/l") : ""}</section>
 
