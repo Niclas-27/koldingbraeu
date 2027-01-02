@@ -73,7 +73,7 @@ Jeder Gast hat eine Hopfendolde als Avatar. In allen sichtbaren Texten heißt si
   nur um die Dolde, Bewertungen bleiben am persönlichen Schlüssel. Wer heute schon am Tisch sitzt, ist nicht wählbar.
 - **Neu dabei (seit 01.01.2027 ohne Zwischenschritt):** Beitreten würfelt eine Dolde und setzt sie gleich an den Tisch, denn viele
   Gäste wollen nur mitspielen. Die Willkommenskarte zeigt sie einmal groß über die halbe Höhe, mit
-  kurzer Erklärung, „Neu würfeln“, „Gestalten“ (Baukasten) und „Passt, los geht’s“ (`willkommenNeu`). Später: eigenen Avatar am
+  kurzer Erklärung, „Neu würfeln“, „Gestalten“ (Baukasten) und „Passt, los geht’s“ (`Dolden.mitbringen` in `lib/dolden.js`, gemeinsam mit dem Nasenspiel). Später: eigenen Avatar am
   Tisch antippen → „Meinen Avatar ändern“.
 - **Willkommen:** Nach dem Beitreten kommt unten kurz eine Karte ins Bild, die eigene Dolde macht darin eine zufällige Geste
   (`willkommen`), und zwar erst, wenn feststeht, welche Dolde es ist. Antippen schließt sie.

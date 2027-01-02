@@ -26,6 +26,7 @@ zugleich Flaschenbild (`Bilder.mittig`), ein Link landet als Quelle in der inter
 - `Dolden.dolde(profil, geste)` liefert SVG-Text; Gesten: `prosten`, `schaum`, `kuss`, `zwinkern`, `verliebt`, `huepfen`.
 - `Dolden.warten(profil, szene)` liefert eine Warteszene in Schleife: `umschauen`, `denken`, `ruehren`, `einschenken`, `schreiben`, `einnicken`, `fertig`.
 - `Dolden.baukasten({titel, profil, knopf, speichern, zu})` öffnet den Baukasten im Seitenblatt.
+- `Dolden.mitbringen({name, setzen, suchen, geaendert, gruss, zu})` läuft direkt nach dem Beitreten (Verkostung und Nasenspiel): Avatar des Kontos oder des Handys, sonst „Bist du das?“, sonst gewürfelt mit Willkommenskarte.
 - `Dolden.auswahl({bild, reiter, mitte}, profil, {aendern, punkte})` zeichnet dieselbe Auswahl in eigene Elemente, ohne Blatt und Speichern-Knopf (Kontoseite, `core/konto.js`).
 - `Dolden.ausName(name)` liefert ein schlichtes Profil, das sich aus dem Namen ergibt (für alle ohne eigene Dolde).
 - `Dolden.gemerkt()` / `Dolden.merken({token, name, profil})`: die Dolde dieses Geräts (`kb_dolde`).

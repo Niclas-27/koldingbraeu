@@ -6,7 +6,7 @@ let leisteHtml = "";
 function weiterText(x){
   const s = x.spiel, naechste = x.flaschen.find(f => f.position === s.aktuell + 1);
   return {vorbereitung: "Alles klebt, Anmeldung öffnen", offen: "Los geht’s", blind: "Aromaliste aufdecken", liste: "Auflösen",
-    aufloesung: naechste && naechste.runde === s.runde ? "Nächstes Fläschchen" : "Nasen wachsen lassen", rang: s.runde < s.runden ? "Nächste Runde" : "Flunker-Finale",
+    aufloesung: naechste && naechste.runde === s.runde ? "Nächstes Fläschchen" : "Zur Rangliste", rang: s.runde < s.runden ? "Nächste Runde" : "Flunker-Finale",
     flunkern: "Lügen mischen", waehlen: "Auflösen", flunkerende: naechste ? "Nächstes Fläschchen" : "Siegerehrung"}[s.phase];
 }
 function leisteZeichnen(x, neuLaden){
@@ -14,8 +14,9 @@ function leisteZeichnen(x, neuLaden){
   el.hidden = !x.leitung || !text || (x.spiel.phase === "vorbereitung" && ansicht === "spiel");
   if(el.hidden){ leisteHtml = ""; return; }
   const letzterRang = x.spiel.phase === "rang" && x.spiel.runde >= x.spiel.runden;   // hier ist das Finale freiwillig
-  const h = `<span><b>Spielleitung</b><small>${zaehlt ? `${fertig} von ${x.leute.length} fertig` : x.spiel.phase === "offen" ? mehrzahl(x.leute.length, "Nase dabei", "Nasen dabei") : PHASEN[x.spiel.phase]}</small></span><span class="ns-knoepfe">${letzterRang ? `<button class="btn" id="schlussBtn">Siegerehrung</button>` : ""}<button class="btn primary" id="weiterBtn">${text}</button></span>`;
+  const h = `${x.spiel.phase === "vorbereitung" || letzterRang || (x.spiel.phase === "offen" && ansicht === "leitung") ? "" : `<button type="button" class="ns-stand" id="standBtn"><b>${zaehlt ? `${fertig} von ${x.leute.length} fertig` : mehrzahl(x.leute.length, "Nase dabei", "Nasen dabei")}</b><small>QR-Code zeigen</small></button>`}<span class="ns-knoepfe">${letzterRang ? `<button class="btn" id="schlussBtn">Siegerehrung</button>` : ""}<button class="btn primary" id="weiterBtn">${text}</button></span>`;
   if(h !== leisteHtml) el.innerHTML = leisteHtml = h;
+  if($("#standBtn")) $("#standBtn").onclick = () => qrBlatt(x);
   const schalten = async funktion => {
     el.querySelectorAll("button").forEach(b => b.disabled = true);
     const {error} = await rpc(funktion, {p_code: x.code || code, p_stand: x.spiel.stand});
@@ -30,12 +31,16 @@ function leisteZeichnen(x, neuLaden){
   };
 }
 
+/* Für Nachzügler: QR-Code aus der Leiste, auch mitten im eigenen Mitspielen */
+const qrHtml = c => `<div class="ns-qr"><div class="qr">${QR.svg(spielLink(c))}</div><p class="hint">Scannen oder auf kolding.de/nasenspiel.html den Code <b class="num">${esc(c)}</b> eingeben.</p></div>`;
+function qrBlatt(x){ sheet("Mitmachen", qrHtml(x.code || code) + (FERTIG_ZAEHLT.includes(x.spiel.phase) ? wartenHtml(x.leute) : "")); }
+
 /* ---------- Übersicht ohne Parameter ---------- */
 async function listeLaden(){
   stopTimer();
   let h = `<div class="vk-head"><h2>Nase des Abends</h2>
       ${KB.darf("nasenspiel") ? `<div class="top-actions"><button class="btn primary neu-knopf" id="neuBtn">+ Neues Spiel</button></div>` : ""}</div>
-    <form id="codeForm" class="vk-card" novalidate><label class="f" for="c_code">Code vom Spiel<input id="c_code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="z. B. nase-q7x2pmz"></label><button class="btn" type="submit">Mitriechen</button></form>`;
+    ${KB.darf("nasenspiel") ? "" : `<form id="codeForm" class="vk-card" novalidate><label class="f" for="c_code">Code vom Spiel<input id="c_code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="z. B. nase-q7x2pmz"></label><button class="btn primary" type="submit">Mitriechen</button></form>`}`;
   if(KB.darf("nasenspiel")){
     const {data, error} = await KB.sb.from("nase_spiele").select("id,titel,phase,angelegt").order("angelegt", {ascending: false});
     h += error ? `<p class="empty">${esc(fehlertext(error))}</p>` : data.length
@@ -43,7 +48,7 @@ async function listeLaden(){
       : `<p class="empty">Noch kein Spiel. Leg über das Plus eins an.</p>`;
   }
   main().innerHTML = h;
-  $("#codeForm").onsubmit = e => { e.preventDefault(); const c = $("#c_code").value.trim().toLowerCase(); if(c) location.href = "nasenspiel.html?s=" + encodeURIComponent(c); };
+  if($("#codeForm")) $("#codeForm").onsubmit = e => { e.preventDefault(); const c = $("#c_code").value.trim().toLowerCase(); if(c) location.href = "nasenspiel.html?s=" + encodeURIComponent(c); };
   if($("#neuBtn")) $("#neuBtn").onclick = neuesSpiel;
 }
 function neuesSpiel(){
@@ -52,8 +57,7 @@ function neuesSpiel(){
       <fieldset><legend>Wie lang?</legend>
         <label class="check"><input type="radio" name="lang" value="0" checked><span><b>Kurz: 8 Fläschchen</b><br><span class="hint">Eine Runde mit sechs, zwei fürs Flunker-Finale</span></span></label>
         <label class="check"><input type="radio" name="lang" value="1"><span><b>Lang: alle 12 Fläschchen</b><br><span class="hint">Zwei Runden mit je fünf, zwei fürs Flunker-Finale</span></span></label></fieldset>
-      <p class="hint">Ob ihr das Flunker-Finale spielt, entscheidest du nach der letzten Rangliste.</p>
-      <p class="hint">Welcher Duft welchen Buchstaben bekommt, wird jedes Mal neu ausgelost.</p>
+      <p class="hint">Ob ihr das Finale spielt, entscheidest du nach der letzten Rangliste.</p>
       <span class="err" id="nsErr" role="alert"></span></form>`,
     `<button class="btn" id="nsAb">Abbrechen</button><button class="btn primary" id="nsOk" form="nsForm" type="submit">Anlegen</button>`);
   $("#nsAb").onclick = closeSheet;
@@ -76,12 +80,16 @@ async function leitungLaden(){
   if(error){ if(!leitungHtml) main().innerHTML = `<p class="empty">${esc(fehlertext(error))}</p>`; return; }
   data.code = lt.code;
   const vb = data.spiel.phase === "vorbereitung", schritt = klebeSchritt(data);
-  const h = `<p><a class="back" href="nasenspiel.html">← Alle Spiele</a></p>
-    <div class="vk-head"><div><p class="kicker">Nasenspiel leiten</p><h2>${esc(data.spiel.titel)}</h2></div><span class="vk-status ${vb ? "vorbereitung" : data.spiel.phase === "ende" ? "abgeschlossen" : "laeuft"}">${PHASEN[data.spiel.phase]}</span></div>
-    ${vb ? klebenHtml(data, schritt) : `<div class="vk-grid"><div class="vk-card ns-qr"><h3>Mitmachen</h3><div class="qr">${QR.svg(spielLink(lt.code))}</div><p class="hint">QR-Code scannen oder auf kolding.de/nasenspiel.html den Code <b class="num">${esc(lt.code)}</b> eingeben.</p><button class="btn" id="linkBtn">Link teilen</button></div>
-      <div class="vk-card"><h3>${mehrzahl(data.leute.length, "Nase", "Nasen")} dabei</h3>${data.leute.length ? `<ul class="ns-leute">${data.leute.map(l => `<li>${Nasen.gesicht(l.nase, 26, Nasen.farbe(l.nr))}<b>${esc(l.name)}</b></li>`).join("")}</ul>` : `<p class="hint">Noch niemand. Zeig den QR-Code herum.</p>`}
-      <a class="btn primary" href="nasenspiel.html?s=${encodeURIComponent(lt.code)}">Selbst mitriechen</a><p class="hint">Du rätst mit, ohne etwas zu verpassen: Die Leiste zum Weiterschalten hast du dort auch, und die Lösung kennt nur die App.</p></div></div>`}
-    ${isAdmin() ? `<p><button class="btn ghost danger" id="wegBtn">Spiel löschen</button></p>` : ""}`;
+  const ph = data.spiel.phase, selbst = `<a class="btn${ph === "offen" ? "" : " primary"} akt-haupt" href="nasenspiel.html?s=${encodeURIComponent(lt.code)}">${ph === "ende" ? "Siegerehrung ansehen" : "Selbst mitriechen"}</a>`;
+  const zeile = KB.aktionenZeile(["nasenspiel.html", "Alle Spiele"], data.spiel.titel, [
+    !vb && ph !== "ende" && {id: "linkBtn", zeichen: "text", titel: "Link verschicken", tun: linkTeilen},
+    isAdmin() && {id: "wegBtn", zeichen: "loeschen", titel: "Spiel löschen", gefahr: true, tun: spielLoeschen}]);
+  // Je Phase nur, was gerade dran ist (wie beim Leiten einer Verkostung)
+  const h = `${zeile}
+    <div class="vk-head"><div><p class="kicker">Nasenspiel leiten</p><h2>${esc(data.spiel.titel)}</h2></div><span class="vk-status ${vb ? "vorbereitung" : ph === "ende" ? "abgeschlossen" : "laeuft"}">${PHASEN[ph]}</span></div>
+    ${vb ? klebenHtml(data, schritt)
+      : ph === "offen" ? `<div class="vk-grid"><div class="vk-card">${qrHtml(lt.code)}</div><div class="vk-card"><h3>${mehrzahl(data.leute.length, "Nase", "Nasen")} dabei</h3>${data.leute.length ? leuteHtml(data.leute) : `<p class="hint">Noch niemand. Zeig den QR-Code herum.</p>`}${selbst}</div></div>`
+      : `<div class="ns-laeuft">${selbst}${FERTIG_ZAEHLT.includes(ph) ? wartenHtml(data.leute) : sec(rangTitel(data.leute), rankeHtml(data.leute, false))}</div>`}`;
   if(h !== leitungHtml){ main().innerHTML = leitungHtml = h; leitungVerdrahten(data, schritt); }
   leisteZeichnen(data, leitungLaden);
   if(vb && schritt <= data.flaschen.length) $("#leiste").hidden = true;   // erst weiter, wenn alles klebt
@@ -116,12 +124,14 @@ function leitungVerdrahten(x, n){
     halt.onkeydown = e => { if((e.key === " " || e.key === "Enter") && !e.repeat){ e.preventDefault(); an(); } };
     halt.onkeyup = e => { if(e.key === " " || e.key === "Enter") ab(); };
   }
-  if($("#linkBtn")) $("#linkBtn").onclick = async () => {
-    const url = spielLink(lt.code);
-    if(navigator.share){ try{ await navigator.share({title: x.spiel.titel, url}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
-    try{ await navigator.clipboard.writeText(url); toast("Link kopiert"); }catch(_){ toast(url); }
-  };
-  if($("#wegBtn")) $("#wegBtn").onclick = () => bestaetigen("Nasenspiel löschen?", "Alle Tipps, Sätze und Punkte dieses Spiels sind dann weg.", "Ja, löschen", async () => {
+}
+async function linkTeilen(){
+  const url = spielLink(lt.code);
+  if(navigator.share){ try{ await navigator.share({title: lt.titel, url}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+  try{ await navigator.clipboard.writeText(url); toast("Link kopiert"); }catch(_){ toast(url); }
+}
+function spielLoeschen(){
+  bestaetigen("Nasenspiel löschen?", "Alle Tipps, Sätze und Punkte dieses Spiels sind dann weg.", "Ja, löschen", async () => {
     const {error} = await KB.sb.from("nase_spiele").delete().eq("id", spielId);
     if(error){ toast(fehlertext(error)); return; } location.href = "nasenspiel.html"; });
 }
