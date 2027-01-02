@@ -1,6 +1,7 @@
 -- Koldingbräu – Gästeseite ohne Konto („Deine Seite“, core/gast.js) und „Gäste“ für Braumeister (core/gaeste.js)
 -- Setzt supabase/core.sql, rechte.sql, konto_dolde.sql und features/tastings/schema/*.sql voraus.
 --
+-- GELAUFEN: 02.01.2027, im SQL-Editor.
 -- WANN: darf VOR dem Veröffentlichen laufen. Neu sind zwei Tabellen, eine Spalte und Funktionen; bestehende Funktionen
 -- bleiben, wie sie sind. Zwei Trigger an teilnehmer halten die Verbindung, Verkostungen laufen dabei weiter wie bisher.
 --
