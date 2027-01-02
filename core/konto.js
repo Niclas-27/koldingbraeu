@@ -11,6 +11,8 @@ const PFEIL = zeichen("M9.500 5.500 16 12l-6.500 6.500"), ZURUECK = zeichen("M14
   SCHLOSS = zeichen("M5.500 10.500h13v9.500h-13zM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3M12 14v2.500"),
   KELLER = zeichen("M9.500 3.500h5M10 3.500V8c0 1.500-2.500 2.500-2.500 5v7.500h9V13c0-2.500-2.500-3.500-2.500-5V3.500M7.500 13.500h9M7.500 17h9"),
   NASE = zeichen("M13 4c0 4-5 7.500-5 11a2.500 2.500 0 0 0 3 2.500c.500 1.500 2 2.500 3.500 2s2-1.500 2-2.500M17 8c1-.800 1-1.800 0-2.600M20 10c1.800-1.500 1.800-4.500 0-6"),
+  GLAS = zeichen("M6.500 4h11l-1.200 14.500a2 2 0 0 1-2 1.500H9.700a2 2 0 0 1-2-1.500zM7 9.500h10"),
+  LEUTE = zeichen("M9 11a3.500 3.500 0 1 0 0-7a3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.500-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.500a3.500 3.500 0 0 1 0 6M18 14c2.300.800 3.500 3 3.500 6"),
   SICHERN = zeichen("M12 4v11M7.500 10.500 12 15l4.500-4.500M4.500 19.500h15");
 const ZEICHEN = {bierkeller: KELLER, nasenspiel: NASE, sichern: SICHERN};
 const ZUSATZ = {bierkeller: "Alle Biere, auch nie verkostete", nasenspiel: "Duftfläschchen erraten"};
@@ -51,7 +53,7 @@ function brauerei() {
   const bereiche = [...document.querySelectorAll(".menu a[data-seite]")], eigene = (isBM() && KB.seite && KB.seite.konto) || [];
   const als = (a, rest) => link(a.getAttribute("href"), ZEICHEN[a.dataset.seite] || KB.leisteZeichen(a.dataset.seite), a.textContent, ZUSATZ[a.dataset.seite], rest);
   const innen = bereiche.filter(a => a.classList.contains("nur-bm") && isBM() && (a.dataset.seite !== "nasenspiel" || darf("nasenspiel")));
-  const zeilen = innen.map(a => als(a, "")).join("") + eigene.map((e, i) => `<li><button type="button" data-eigen="${i}">${ZEICHEN[e.zeichen] || ""}${text(e.titel, e.zusatz)}</button></li>`).join("");
+  const zeilen = innen.map(a => als(a, "")).join("") + eigene.map((e, i) => `<li><button type="button" data-eigen="${i}">${ZEICHEN[e.zeichen] || ""}${text(e.titel, e.zusatz)}</button></li>`).join("") + (darf("verkostungen") ? zeile("gaeste", LEUTE, "Gäste", "Abende und persönliche Links") : "");
   const rest = bereiche.filter(a => !a.classList.contains("nur-bm")).map(a => als(a, ' data-leiste')).join("");
   return abschnitt("Brauerei", `<ul class="vw-liste">${zeilen}${rest}</ul>`, zeilen ? "" : " nur-ohne-leiste");
 }
@@ -60,15 +62,18 @@ function start() {
   if (!state.session || !p) return;
   seite("Dein Konto", `${kopf(isBM() ? `<button type="button" class="kt-dolde" data-ziel="dolde" aria-label="Avatar gestalten">${BILD}</button>` : BILD)}
     ${brauerei()}
-    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Avatar gestalten", "Farbe, Gesicht, Haare, Bart, Extras") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
+    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Avatar gestalten", "Farbe, Gesicht, Haare, Bart, Extras") + zeile("abende", GLAS, "Deine Abende", "Deine Noten und Kommentare bei Verkostungen") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
     <div id="ktAdmin"></div>
     <button type="button" class="btn ghost danger kt-ab" id="ktAbmelden">Abmelden</button>`);
   KB.avatarSetzen(p); name();
-  klicks("ziel", z => ({dolde, passwort})[z]());
+  klicks("ziel", z => ({dolde, passwort, abende, gaeste})[z]());
   klicks("eigen", i => { closeSheet(); KB.seite.konto[i].tun(); });
   $("#ktAbmelden").onclick = async e => { e.currentTarget.disabled = true; await KB.sb.auth.signOut(); closeSheet(true); toast("Abgemeldet"); };
   if (isAdmin() && KB.verwaltung) adminTeil();
 }
+/* Zwei eigene Dateien, geladen beim ersten Antippen */
+const extra = async (datei, tun) => { try { await KB.nachladen(datei); await tun(); } catch (e) { toast(fehlertext(e)); } };
+const abende = () => extra("core/gast.js", () => KB.gast.konto(zurueck())), gaeste = () => extra("core/gaeste.js", () => KB.gaeste.zeigen());
 const zurueck = () => ["Konto", () => { sichern(); start(); }];
 
 /* --- Name: Stift daneben, ändern an Ort und Stelle --- */
@@ -130,22 +135,27 @@ async function setzen(werte) {
   return {data};
 }
 /* Jede Wahl gilt sofort: gleich zeichnen, kurz danach speichern. Wer weitertippt, schickt nur den letzten Stand. */
-let wartet = null, uhr = 0, laeuft = null;
-function merken(profil) { wartet = profil; KB.avatarNeu(profil); clearTimeout(uhr); uhr = setTimeout(sichern, 400); }
-function sichern() {
-  clearTimeout(uhr);
-  return laeuft = laeuft || (async () => {
-    while (wartet) {
-      const p = wartet; wartet = null;
-      const {fehler} = await setzen({p_profil: p}).catch(() => ({fehler: fehlertext({message: "network"})}));
-      if (fehler && !wartet) { toast(`Dein Avatar ist nicht gespeichert. ${fehler}`); KB.avatarNeu(); }
-    }
-    laeuft = null; if (KB.verwaltung) KB.verwaltung.laden();
-  })();
+function sammeln(senden, schief, fertig) {        // senden(profil) liefert eine Fehlermeldung oder nichts; auch für gast.js
+  let wartet = null, uhr = 0, laeuft = null;
+  const sichern = () => {
+    clearTimeout(uhr);
+    return laeuft = laeuft || (async () => {
+      while (wartet) {
+        const p = wartet; wartet = null;
+        const fehler = await senden(p).catch(() => fehlertext({message: "network"}));
+        if (fehler && !wartet) schief(fehler);
+      }
+      laeuft = null; if (fertig) fertig();
+    })();
+  };
+  addEventListener("pagehide", sichern);
+  return {sichern, merken(profil) { wartet = profil; clearTimeout(uhr); uhr = setTimeout(sichern, 400); }, laeuft: () => laeuft};
 }
-addEventListener("pagehide", sichern);
+const speicher = sammeln(async p => (await setzen({p_profil: p})).fehler,
+  fehler => { toast(`Dein Avatar ist nicht gespeichert. ${fehler}`); KB.avatarNeu(); }, () => { if (KB.verwaltung) KB.verwaltung.laden(); });
+const merken = profil => { KB.avatarNeu(profil); speicher.merken(profil); }, sichern = speicher.sichern;
 async function dolde() {
-  const knopf = $("#ktDolde"); await laeuft;
+  const knopf = $("#ktDolde"); await speicher.laeuft();
   const [{data, error}] = await Promise.all([KB.sb.rpc("konto_dolde"), KB.doldenLaden().catch(() => {})]);
   if (!knopf.isConnected) return;
   if (error || typeof Dolden === "undefined") { toast(fehlertext(error || {message: "network"})); return; }
@@ -170,5 +180,5 @@ function auswahl(liste) {
   });
 }
 
-KB.konto = {oeffnen, start, seite, abschnitt, zeile, link, klicks, zeichen, PFEIL};
+KB.konto = {oeffnen, start, seite, abschnitt, zeile, link, klicks, zeichen, kopf, sammeln, BILD, STIFT, PFEIL};
 })();

@@ -251,7 +251,7 @@ Handfest, knapp, pillenförmig.
 
 ### Navigation
 - **Rechner (ab 981px, ohne Touch):** Pillen-Leiste auf Papier mit Fuge-Rahmen; Punkte in Treber, 600, 0.88rem; aktiv = dunkle Würze mit Schaum-Schrift.
-- **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet. Ein Tipp auf die eigene Dolde öffnet die Kontoseite im Seitenblatt (`core/konto.js`): Dolde groß, Name mit Stift, darunter Karten mit Zeilen.
+- **Konto oben rechts:** angemeldet die eigene Hopfendolde mit Vornamen, bei bekannten Gästen ebenso (öffnet „Deine Seite“), sonst eine graue Dolde (`assets/dolde-gast.svg`) ohne Text, die das Anmelden öffnet. Ein Tipp auf die eigene Dolde öffnet die Kontoseite im Seitenblatt (`core/konto.js`): Dolde groß, Name mit Stift, darunter Karten mit Zeilen.
 - **Handy und iPad (bis 980px Breite und alle Geräte mit Touch):** feste Leiste unten (`.leiste`, gebaut in core.js) mit Symbol und Wort für Sude, Rezepte, Verkostungen, Liga; aktiv = Würze mit 3px-Strich oben. Beim Verkosten, im laufenden Nasenspiel und bei der Siegerehrung fehlt sie ganz (`body.ohne-leiste`), damit der Platz bis unten dem Inhalt gehört. Auch anderen festen Leisten (Bearbeiten, Assistent) weicht sie. Daneben gibt es kein zweites Menü, auch keinen Hamburger: Bierkeller und Nasenspiel stehen für Braumeister auf der Kontoseite (Dolde mit Vornamen oben rechts), und wo die Leiste fehlt, dort alle Bereiche (`[data-leiste]`).
 
 ### Rangliste

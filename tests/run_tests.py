@@ -144,9 +144,9 @@ async def main():
             pruefe("Handy: kein zweites Menü neben der Leiste", not await pg.locator(".site-header .menu").is_visible())
             zeilen = lambda: pg.locator("#sheetBody .sec >> nth=0 >> li:visible .name").all_inner_texts()
             await pg.click("#accountToggle"); await pg.wait_for_selector("#ktKopf")
-            pruefe("Handy: Kontoseite beginnt mit Brauerei, die vier Bereiche nicht doppelt", [z.split("\n")[0] for z in await zeilen()] == ["Bierkeller", "Nasenspiel", "Sude als CSV sichern"])
+            pruefe("Handy: Kontoseite beginnt mit Brauerei, die vier Bereiche nicht doppelt", [z.split("\n")[0] for z in await zeilen()] == ["Bierkeller", "Nasenspiel", "Sude als CSV sichern", "Gäste"])
             pruefe("Braumeister sieht keinen Admin-Teil", "Als Admin" not in await pg.inner_text("#sheetBody") and await pg.locator("[data-ziel=leute]").count() == 0)
-            await pg.evaluate("document.body.classList.add('ohne-leiste')"); pruefe("Handy ohne Leiste: Kontoseite zeigt alle sechs Bereiche", len(await zeilen()) == 7)
+            await pg.evaluate("document.body.classList.add('ohne-leiste')"); pruefe("Handy ohne Leiste: Kontoseite zeigt alle sechs Bereiche", len(await zeilen()) == 8)
             await pg.evaluate("document.body.classList.remove('ohne-leiste')")
             async with pg.expect_download() as dl: await pg.click("[data-eigen='0']")
             pruefe("CSV sichern lädt die Tabelle und schließt das Blatt", (await dl.value).suggested_filename.endswith(".csv") and await pg.locator("#sheet").is_hidden())
@@ -238,7 +238,7 @@ async def main():
             await wische(pg, ".lightbox", -120); await pg.wait_for_timeout(150)
             pruefe("Wischen blättert zum nächsten Foto", "2 / 2" in await pg.inner_text(".lightbox .lb-zahl"))
             await pg.keyboard.press("Escape")
-            pruefe("Abend ohne Dolden: nur die Namen, kein Gruppenbild", await pg.locator(".dt-platz, #gastGalerie .dolde").count() == 0)
+            pruefe("Abend aus der Zeit vor den Avataren: Gruppenbild mit dem schlichten Standard", await pg.locator("#rundeBtn .dt-platz").count() == 1 and await pg.evaluate("runde[0].profil === null"))
             await pg.evaluate("localStorage.setItem('test_runde','1'); localStorage.setItem('kb_meine_v9', JSON.stringify({b2: 9})); localStorage.setItem('kb_dolde', JSON.stringify({token:'x', name:'Jan', profil:{farbe:1, frisur:'bob', haar:3}}))"); await pg.reload(); await pg.wait_for_timeout(700)
             pruefe("Gruppenbild auf der Ergebnisseite, kleine Dolden an den Fotos", await pg.locator("#rundeBtn .dt-platz").count() == 3 and await pg.locator("#gastGalerie .gg-raster .dolde").count() == 2)
             ecke = await pg.evaluate("[...document.querySelectorAll('#gastGalerie .gg-raster button')].map(b => { const d = b.querySelector('.dolde').getBoundingClientRect(), f = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('small span').getBoundingClientRect(); return d.left >= 0 && d.left < f.left && d.top < f.bottom && d.bottom > f.bottom && t.left >= d.right; })")
@@ -417,7 +417,7 @@ async def main():
             await pg.evaluate("window.__alterKanal = __kanal; prostSeit = 0; document.dispatchEvent(new Event('visibilitychange'))")
             pruefe("Nach dem Entsperren verbindet sich die Seite neu", await pg.evaluate("__kanal !== __alterKanal"))
             await pg.click(".prost"); await pg.wait_for_timeout(500)
-            pruefe("Ohne eigene Dolde gibt der Name eine schlichte, immer dieselbe", await pg.evaluate("JSON.stringify(Dolden.ausName('Ben')) === JSON.stringify(Dolden.ausName(' ben ')) && new Set(['Ben','Anna','Jansky','Manu','JaJa','Pony'].map(n => Dolden.dolde(Dolden.ausName(n)))).size > 4"))
+            pruefe("Ohne eigene Dolde: schlicht, ohne Haare und Extras, für denselben Namen immer dieselbe", await pg.evaluate("JSON.stringify(Dolden.ausName('Ben')) === JSON.stringify(Dolden.ausName(' ben ')) && ['Ben','Anna','Manu'].every(n => Dolden.ausName(n).frisur === 'ohne' && Dolden.ausName(n).gesicht === 'froh')"))
             for n in (1, 6, 7, 16, 40):
                 await pg.evaluate("n => { window.__alt = window.__alt || tisch; tisch = Array.from({length: n}, (_, i) => ({name: 'Gast' + i, profil: null, ich: i === 1, fertig: i % 3 === 0})); document.querySelector('.dolden-tisch').outerHTML = tischHtml(); }", n)
                 passt = await pg.evaluate("[...document.querySelectorAll('.dt-platz svg')].filter(s => { const r = s.getBoundingClientRect(), b = document.querySelector('.dt-brett').getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > b.top + 3; }).length")
@@ -1027,7 +1027,7 @@ async def main():
             await pg.evaluate("localStorage.removeItem('kb_dolde')"); await pg.goto(BASE + "verkostung.html?v=abc234defg"); await pg.wait_for_selector("#j_name"); await pg.fill("#j_name", "Niels"); await pg.click("#joinBtn"); await pg.wait_for_selector(".willkommen")
             pruefe("Am Tisch sitzt ohne Nachfrage die Dolde des Kontos", await pg.locator("#sheet").is_hidden() and "tn1" in await pg.evaluate("localStorage.getItem('kb_dolde')"))
             await pg.click(".willkommen"); pruefe("Mitspielender Braumeister: Weg zur Leitung bleibt auf der Seite", await pg.locator("#notice a").is_visible())
-            await pg.evaluate("document.querySelector('#accountToggle').click()"); await pg.wait_for_selector("#ktKopf"); pruefe("Ohne untere Leiste stehen alle sechs Bereiche auf der Kontoseite", await pg.locator("#sheetBody .sec >> nth=0 >> li:visible").count() == 6)
+            await pg.evaluate("document.querySelector('#accountToggle').click()"); await pg.wait_for_selector("#ktKopf"); pruefe("Ohne untere Leiste stehen alle sechs Bereiche auf der Kontoseite", await pg.locator("#sheetBody .sec >> nth=0 >> li:visible").count() == 7)
         await seite("bm", "index.html", "konto_finden", konto_finden, 390, 844)
 
         async def ohne_spalte(pg):

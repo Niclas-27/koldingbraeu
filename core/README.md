@@ -6,6 +6,8 @@ Wird von jeder Seite geladen, vor dem Code des jeweiligen Bereichs.
 |-------|--------|
 | `core.js`  | Supabase-Client, Anmeldung, Passwort vergessen/festlegen, Rechte (`KB.darf`), Menü, Seitenblatt, Hilfsfunktionen. Stellt alles unter `window.KB` bereit. |
 | `konto.js` | Kontoseite: Dolde, Name, Passwort, Brauerei, Abmelden. `openKonto()` lädt sie erst beim Tippen auf die Dolde oben rechts. |
+| `gast.js` | „Deine Seite“ für Gäste ohne Konto und „Deine Abende“ im Konto (`supabase/gaeste.sql`, beschrieben in `features/tastings/README.md`). `KB.openGast(schlüssel)` lädt sie. |
+| `gaeste.js` | „Gäste“ auf der Kontoseite: Links schicken, zusammenführen, abtrennen. Nur mit dem Recht „verkostungen“. |
 | `verwaltung.js` | Abschnitt „Als Admin“ der Kontoseite mit Unterseiten (Rollen, Rechte je Person, Einladen, Bierstile). Lädt nur für Admins. |
 | `base.css` | Farben (hell/dunkel), Schriften, Kopf, Menü, Knöpfe, Formulare, Seitenblatt, Ranglisten, aufklappbare Details, Fußzeile, Textseiten, Logo-Animation |
 

@@ -29,6 +29,12 @@ const db={
    hefe:"K-97",gaertemperatur:"16",endvergaerungsgrad:80,karbonisierung:5,oeffentlich:true,eltern_id:null,aus_sud_id:null},
   {id:"r2",name:"Geheimes Rezept",stil:"IPA",ausschlag:20,malze:[],hopfen:[],rasten:[],weitere:[],oeffentlich:false,eltern_id:null}],
 };
+const abendBsp=(id,titel,datum,biere)=>({id,titel,datum,biere:biere.map(([name,stil,note,kommentar])=>({name,stil,note,kommentar:kommentar||null}))});
+const PL=abendBsp("v9","Pils & Lager","2026-10-18",[["Einbecker","Pils",9,"Geheimtipp! Der Hopfen ist gut da."],["Pilsner Urquell","Pils",8],["Staropramen","Lager",7,"Rund und süffig."],["Tyskie","Lager",6,"Wenig <b>Charakter</b>."],["Störtebeker","Pils",5],["Budweiser","Lager",5],["Flensburger","Pils",3,"Nicht meins."]]),
+ HD=abendBsp("v8","Helles im Dunkeln","2026-09-12",[["Augustiner Hell","Helles",8],["Tegernseer","Helles",7],["Mönchshof","Helles",6],["Hell der Woche","Helles",5]]),
+ SB=abendBsp("v7","Sommerbiere","2026-08-14",[["Kolding Kölsch","Kölsch",9],["Hazy Hops","IPA",7],["Radler","Sonstiges",4]]);
+db.gaeste=[{id:"ga",name:"Clara",schluessel:"00000000-0000-4000-8000-00000000c1a1",profil:null,abende:[PL,HD,SB]},{id:"gb",name:"Clara",schluessel:"00000000-0000-4000-8000-00000000c1a2",profil:{farbe:3,frisur:"locken",haar:2},abende:[abendBsp("v6","Winterbock","2026-12-20",[["Doppelbock","Bock",8]])]},
+ {id:"gc",name:"Jan",profil:{farbe:2,frisur:"kurz",haar:1},abende:[PL]},{id:"gd",name:"Niels",konto:true,profil:{farbe:4,frisur:"schaum"},abende:[PL,SB]}];
 // Zustand über Seitenwechsel hinweg (Import → Rezeptseite → Sud) im sessionStorage halten
 try{const g=JSON.parse(sessionStorage.getItem("fake_db")||"null");if(g)Object.keys(g).forEach(k=>db[k]=g[k]);}catch(_){}
 const merken=()=>{try{sessionStorage.setItem("fake_db",JSON.stringify(db));}catch(_){}};
@@ -89,13 +95,26 @@ const rpcs={
    let d=p_schluessel?db.dolden.find(x=>x.token===p_schluessel):p_dolde?db.dolden.find(x=>x.id===p_dolde):db.dolden.find(x=>x.id===t.dolde_id);
    if(d&&!p_schluessel&&!p_dolde)d.profil=p_profil;
    if(!d){d={id:"d"+Math.random(),token:"dtok"+Math.random(),name:t.name,profil:p_profil};db.dolden.push(d);}
-   t.dolde_id=d.id;return {data:{token:d.token,name:d.name,profil:d.profil},error:null};},
+   t.dolde_id=d.id;const g=db.gaeste.find(x=>x.id===t.gast_id);if(g)g.profil=d.profil;merken();return {data:{token:d.token,name:d.name,profil:d.profil},error:null};},
  // Dolde des Kontos: Regeln wie in supabase/konto_dolde.sql
  konto_dolde(){const p=db.profile.find(x=>x.id===uid),e=db.dolden.find(d=>d.id===p.dolde_id),ruf=n=>n.trim().split(" ")[0].toLowerCase();
    return {data:{eigene:e||null,auswahl:e?[]:db.dolden.filter(d=>ruf(d.name)===ruf(p.name)&&!db.profile.some(x=>x.dolde_id===d.id)).map(({token,...d})=>d)},error:null};},
  konto_dolde_setzen({p_profil,p_dolde}){const p=db.profile.find(x=>x.id===uid);let d=db.dolden.find(x=>x.id===(p_dolde||p.dolde_id));
    if(p_profil){if(d)d.profil=p_profil;else{d={id:"dk1",token:"dtokk",name:p.name,profil:p_profil};db.dolden.push(d);}}
    p.dolde_id=d.id;merken();return {data:{...d},error:null};},
+ // Gästeseite: Regeln wie in supabase/gaeste.sql, Beispiele in db.gaeste
+ vk_gast_merken({p_token,p_schluessel}){if(rolle!=="anon")return {data:null,error:null};const t=db.teilnehmer.find(x=>x.token===p_token);
+   let g=db.gaeste.find(x=>x.schluessel===p_schluessel&&p_schluessel);if(!g){g={id:"gx"+Math.random(),name:t.name,schluessel:crypto.randomUUID(),profil:null,abende:[]};db.gaeste.push(g);}
+   t.gast_id=g.id;merken();return {data:{schluessel:g.schluessel,name:g.name},error:null};},
+ gast_seite({p_schluessel}){const g=db.gaeste.find(x=>x.schluessel===p_schluessel);
+   return g?{data:{name:g.name,profil:g.profil,dolde_token:g.profil?"dt"+g.id:null,abende:g.abende},error:null}:{data:null,error:{code:"P0002",message:"Dieser Link gilt nicht mehr. Frag die Braumeister nach einem neuen."}};},
+ gast_avatar({p_schluessel,p_profil}){const g=db.gaeste.find(x=>x.schluessel===p_schluessel);g.profil=p_profil;merken();return {data:{token:"dt"+g.id,name:g.name,profil:p_profil},error:null};},
+ gast_name({p_schluessel,p_name}){db.gaeste.find(x=>x.schluessel===p_schluessel).name=p_name;merken();return {data:p_name,error:null};},
+ konto_abende(){return {data:db.gaeste.find(g=>g.konto).abende,error:null};},
+ gaeste_liste(){return {data:db.gaeste.map(g=>({id:g.id,name:g.name,konto:!!g.konto,profil:g.profil,link:!!g.schluessel,abende:g.abende.map(a=>({teilnehmer_id:"t"+g.id+a.id,verkostung_id:a.id,titel:a.titel,datum:a.datum,name:g.name,anzahl:a.biere.length}))})),error:null};},
+ gast_link({p_gast}){const g=db.gaeste.find(x=>x.id===p_gast);g.schluessel="00000000-0000-4000-8000-00000000aaaa";merken();return {data:g.schluessel,error:null};},
+ gast_zusammenfuehren({p_von,p_nach}){const a=db.gaeste.find(x=>x.id===p_von),b=db.gaeste.find(x=>x.id===p_nach);b.abende=[...b.abende,...a.abende];b.schluessel=b.schluessel||a.schluessel;db.gaeste=db.gaeste.filter(x=>x!==a);merken();return {data:null,error:null};},
+ gast_abtrennen({p_teilnehmer}){const g=db.gaeste.find(x=>x.abende.some(a=>"t"+x.id+a.id===p_teilnehmer)),a=g.abende.find(a=>"t"+g.id+a.id===p_teilnehmer);g.abende=g.abende.filter(x=>x!==a);db.gaeste.push({id:"gneu",name:g.name,profil:null,abende:[a]});merken();return {data:"gneu",error:null};},
  vk_bewerten(a){const t=db.teilnehmer.find(x=>x.token===a.p_token);let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===t.id);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:t.id,ausgeblendet:false};db.bewertungen.push(w);}Object.assign(w,{note:a.p_note,merkmale:a.p_merkmale,geruch:a.p_geruch,fehler:a.p_fehler,nochmal:a.p_nochmal,kommentar:a.p_kommentar});window.__letzte=a;return {data:{ok:true},error:null};},
  rezept_sude(a){return {data:db.sude.filter(s=>s.rezept_id===a.p_rezept).map(s=>({id:s.id,nr:s.nr,datum:s.datum,oeffentlich:s.oeffentlich})),error:null};},
  vk_admin_bewerten(a){window.__admin=a;let w=db.bewertungen.find(x=>x.probe_id===a.p_probe&&x.teilnehmer_id===a.p_teilnehmer);if(!w){w={id:"w"+Math.random(),probe_id:a.p_probe,teilnehmer_id:a.p_teilnehmer,ausgeblendet:false,nachgetragen:true};db.bewertungen.push(w);}else{w.original_note=w.original_note??w.note;}Object.assign(w,{note:a.p_note,kommentar:a.p_kommentar,admin_geaendert:"2026-10-18T11:00:00Z"});return {data:{ok:true},error:null};},

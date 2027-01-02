@@ -145,12 +145,12 @@ function prostKarte(l, i, titel, text){
   return karteUnten(`<span class="prost-bild">${krug(gruppeProfil(ich))}${krug(gruppeProfil(l, i))}</span><span><b>${titel}</b><small>${text}</small></span>`, "prost");
 }
 
-/* Ergebnisseite: die Runde des Abends (vk_runde, schema/22). null = nicht verfügbar oder niemand hatte eine Dolde;
-   dann bleibt es bei den Namen. */
+/* Ergebnisseite: die Runde des Abends (vk_runde, schema/22). null = nicht verfügbar, dann bleibt es bei den Namen. Seit
+   02.01.2027 auch für Abende aus der Zeit vor den Avataren: Wer keinen hat, steht mit dem schlichten Standard da. */
 let runde = null;
 async function rundeLaden(id){
   try{ const {data, error} = await sb.rpc("vk_runde", {p_id: id});
-    runde = !error && Array.isArray(data) && data.some(l => l.profil) ? data : null; }catch(_){ runde = null; }
+    runde = !error && Array.isArray(data) && data.length ? data : null; }catch(_){ runde = null; }
 }
 /* Dolde an der Ecke der Fotos, neben „von Anna“. Nur, wenn der Name in der Runde eindeutig ist. */
 function doldeAmFoto(f){
@@ -178,6 +178,15 @@ function karteUnten(html, klasse = ""){
   k.onclick = weg;
   return k;
 }
+/* Für „Deine Seite“ (core/gast.js, supabase/gaeste.sql): Zu welchem Gast gehört diese Teilnahme? Kennt das Handy zu dem Namen
+   schon einen, kommt der Abend dort dazu, sonst beginnt ein neuer. Klappt es nicht, fehlt nur die Seite, nicht die Verkostung. */
+async function gastSeiteMerken(name){
+  try{
+    const da = KB.gaesteGemerkt().find(g => gleicherName(g.name, name)) || KB.gaesteGemerkt().find(g => KB.rufname(g.name) === KB.rufname(name));
+    const {data} = await sb.rpc("vk_gast_merken", {p_code: code, p_token: gast().token, p_schluessel: da ? da.schluessel : null});
+    if(data && data.schluessel) KB.gastMerken(data);
+  }catch(_){}
+}
 /* Direkt nach dem Beitreten. Den Ablauf („Bist du das?“, würfeln, Willkommenskarte) teilt sich die Verkostung mit dem Nasenspiel,
    er steht in lib/dolden.js (Dolden.mitbringen). */
 async function doldeMitbringen(name){
@@ -189,6 +198,7 @@ async function doldeSetzen(werte){
   const {data, error} = await doldeRpc("vk_dolde_setzen", {p_token: gast().token, ...werte});
   if(error) return fehlertext(error);
   Dolden.merken({token: data.token, name: gast().name || data.name, profil: data.profil});
+  const g = KB.gaesteGemerkt()[0]; if(g && gleicherName(g.name, gast().name)) KB.gastMerken({...g, profil: data.profil});
 }
 const doldeSpeichern = async profil => { const fehler = await doldeSetzen({p_profil: profil}); if(!fehler){ gastLaden(); KB.avatarNeu(); } return fehler; };
 function doldeAendern(){
