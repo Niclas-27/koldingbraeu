@@ -73,10 +73,13 @@ function tischBewegen(){
    flüchtige Nachricht über Supabase Realtime (Broadcast), nichts davon wird gespeichert. Verschickt werden nur eine
    Zufallskennung und die zwei Plätze in der Reihenfolge von vk_tisch; die Namen setzt jedes Handy selbst ein.
    Seit 02.01.2027 mit Quittung: iPhones legen die Verbindung im Hintergrund still, und sie kam danach nicht von selbst
-   wieder. Darum verbindet sich die Seite beim Zurückkehren neu, und ein Prost geht so lange raus, bis es ankommt. */
+   wieder. Darum verbindet sich die Seite beim Zurückkehren neu, und ein Prost geht so lange raus, bis es ankommt.
+   iPhones holen Tabs auch mal mit altem Code aus dem Speicher. Der kennt nur „prost“, schickt keine Kennung und quittiert
+   nicht. Darum heißt nur der erste Versuch „prost“ (sonst zeigte er jede Wiederholung an), alle weiteren „nochmal“. */
 const PROST_NOCHMAL = 3000, PROST_GEDULD = 120000;  // so oft und so lange wiederholen, bis das andere Handy quittiert
+const PROST_RUHE = 15000;                           // ohne Kennung: höchstens so oft vom selben Gast
 let prostKanal = null, prostSeit = 0, prostOffen = [];   // prostOffen: wartet, bis Blatt oder Karte zu ist
-const prostUnterwegs = new Map(), prostGesehen = new Set();
+const prostUnterwegs = new Map(), prostGesehen = new Set(), prostOhneKennung = new Map();
 function prostVerbinden(){
   if(prostKanal) return;
   prostNeuVerbinden();
@@ -95,6 +98,7 @@ function prostNeuVerbinden(){
     if(rt) rt.heartbeatIntervalMs = 10000;
     const k = prostKanal = sb.channel("tisch-" + code);
     k.on("broadcast", {event: "prost"}, n => prostEmpfangen(n.payload))
+      .on("broadcast", {event: "nochmal"}, n => prostEmpfangen(n.payload))
       .on("broadcast", {event: "quittung"}, n => prostQuittiert(n.payload))
       .subscribe(s => { if(s === "SUBSCRIBED" && k === prostKanal) prostUnterwegs.forEach(p => p.senden()); });
   }catch(_){ prostKanal = prostKanal || {send(){}}; }
@@ -105,22 +109,29 @@ function prostSenden(event, payload){
 function zuprosten(i){
   const an = tisch && tisch[i], von = (tisch || []).findIndex(l => l.ich);
   if(!an || von < 0 || document.querySelector(`.prost[data-an="${i}"]`)) return;   // Doppeltipp; Zurückprosten geht sofort
-  const id = Math.random().toString(36).slice(2), bis = Date.now() + PROST_GEDULD, senden = () => prostSenden("prost", {id, von, an: i});
-  prostVerbinden(); senden();
+  const id = Math.random().toString(36).slice(2), bis = Date.now() + PROST_GEDULD, senden = (event = "nochmal") => prostSenden(event, {id, von, an: i});
+  prostVerbinden(); senden("prost");
   const uhr = setInterval(() => { if(Date.now() > bis) fertig(); else if(document.visibilityState === "visible") senden(); }, PROST_NOCHMAL);
   const fertig = () => { clearInterval(uhr); prostUnterwegs.delete(id); };
   const karte = prostKarte(an, i, `Prost, ${esc(an.name)}!`, "Ist unterwegs …"); karte.dataset.an = i;
+  // Keine Quittung: Handy gesperrt, Seite zu oder ein alter Platz, an dem niemand mehr sitzt
+  setTimeout(() => { if(prostUnterwegs.has(id)) karte.querySelector("small").textContent = `Kommt an, sobald ${an.name} die Seite offen hat.`; }, PROST_NOCHMAL);
   prostUnterwegs.set(id, {senden, angekommen(){ fertig(); karte.querySelector("small").textContent = "Ihr habt angestoßen."; }});
 }
 const prostQuittiert = n => prostUnterwegs.get(n?.id)?.angekommen();
 async function prostEmpfangen(n){
-  if(!n || typeof n.id !== "string" || !Number.isInteger(n.von) || !Number.isInteger(n.an)) return;
+  if(!n || !Number.isInteger(n.von) || !Number.isInteger(n.an)) return;
   if(document.visibilityState !== "visible") return;         // keine Quittung, dann kommt es gleich noch einmal
   if(!tisch?.[n.von] || !tisch[n.an]) await tischLaden();    // gerade erst dazugekommen
   if(!tisch?.[n.an]?.ich || !tisch[n.von]?.name || n.von === n.an) return;
-  prostSenden("quittung", {id: n.id});
-  if(prostGesehen.has(n.id)) return;
-  prostGesehen.add(n.id);
+  if(typeof n.id === "string"){
+    prostSenden("quittung", {id: n.id});
+    if(prostGesehen.has(n.id)) return;
+    prostGesehen.add(n.id);
+  }else{                                                     // von einer Seite mit altem Code
+    if(Date.now() - (prostOhneKennung.get(n.von) ?? -PROST_RUHE) < PROST_RUHE) return;
+    prostOhneKennung.set(n.von, Date.now());
+  }
   if(!prostOffen.includes(n.von)) prostOffen.push(n.von);    // höchstens eines je Gast in der Schlange
   prostZeigen();
 }
