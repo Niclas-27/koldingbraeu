@@ -566,19 +566,18 @@ h4.sub{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(
 .zf-auto{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
 .zf-name{min-width:0}.zf-name b{display:block;overflow-wrap:anywhere}.zf-name small{color:var(--muted);font-size:.8rem}
 
-/* Hopfendolden der Gäste: Gruppenbild auf einem Brett (gruppeHtml in dolden.js, seit 29.12.2026). Jeder Platz ist
-   höchstens --platz breit und rückt enger, wenn es voll wird; die Dolden stehen auf dem Brett, nicht dahinter. */
+/* Hopfendolden der Gäste: Gruppenbild (gruppeHtml in dolden.js). Jeder Platz ist höchstens --platz breit und rückt enger,
+   wenn es voll wird. Das Brett ist die obere Kante des Namens, ohne Namen die untere der Dolde. */
 .dolden-tisch{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 button.dolden-tisch{cursor:pointer}
-.dt-gruppe{display:block;width:min(100%,max(360px,var(--n)*var(--platz) + 24px))}
-.dt-bild{display:block;position:relative}
-.dt-platz{position:absolute;left:calc(50% + var(--x)*min(var(--platz),100%/var(--n)));transform:translateX(-50%)}
-.dt-platz .dolde{height:var(--h);width:auto}
-.dt-brett{display:block;height:15px;border-top:5px solid #d9a878;border-radius:3px;background:#c08a5c}
-.dt-namen{display:flex;width:min(100%,var(--n)*var(--platz));margin:6px auto 0}
-.dt-namen span{flex:1 1 0;min-width:0;text-align:center;font-size:.8rem;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-gruppe{display:grid;gap:8px;max-width:420px}
+.dt-reihe{display:flex;justify-content:center}
+.dt-platz{flex:0 1 var(--platz);min-width:0;text-align:center}
+.dt-platz .dolde{display:block;height:var(--h);width:auto;margin:0 auto}
+.dt-name{display:block;border-top:5px solid #d9a878;padding:3px 1px 0;container-type:inline-size}
+.dt-name > span{display:block;max-height:2.5em;font-size:.72rem;font-size:clamp(.62rem,100cqw/(var(--z)*.55),.82rem);font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.dt-platz > .dolde:last-child{border-bottom:5px solid #d9a878;box-sizing:content-box}
 .dt-satz{display:block;margin-top:8px;color:var(--muted);font-size:.9rem;line-height:1.5}
-.dt-mehr{color:var(--amber-text);text-decoration:underline}
 .dt-liste{list-style:none;margin:0;padding:6px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:18px 6px}
 .dt-liste button{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .dt-liste :is(li,button){display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;font-size:.86rem;line-height:1.3}

@@ -11,27 +11,24 @@ async function tischLaden(){
 }
 const gleicherName = (a, b) => (a||"").trim().toLowerCase() === (b||"").trim().toLowerCase();
 
-/* Gruppenbild: alle stehen auf einem Brett, bei vielen in mehreren Reihen auf Lücke (seit 29.12.2026). Vorn stehen die
-   meisten, jede Reihe dahinter hat eine Dolde weniger. Die Breite rechnet CSS (--n Plätze zu höchstens --platz). */
+/* Gruppenbild: alle stehen auf einem Brett, ab sechs Leuten in Reihen zu höchstens fünf, jede auf ihrem Brett und mit
+   den Namen darunter (seit 02.01.2027; vorher standen viele auf Lücke und ohne Namen). */
 const gruppeProfil = (l, i) => l.profil || Dolden.ausName(l.name || "Gast " + i);
-function gruppeHtml(leute, {namen = false} = {}){
-  const n = leute.length, reihen = n <= 6 ? 1 : n <= 15 ? 2 : n <= 33 ? 3 : 4, hoehe = [n > 4 ? 56 : 66, 58, 47, 40][reihen - 1];
-  const vorn = Math.ceil((n + reihen * (reihen - 1) / 2) / reihen), stufe = Math.round(hoehe * .56), plaetze = [];
-  // die eigene Dolde zuerst, sie steht vorn in der Mitte
-  const rest = leute.map((l, i) => ({l, i})).sort((a, b) => !!b.l.ich - !!a.l.ich);
-  let versatz = vorn % 2 ? 0 : .5;
-  for(let r = 0; r < reihen; r++, versatz = .5 - versatz)
-    rest.splice(0, vorn - r).forEach((x, i) => plaetze.push({...x, r, x: (i % 2 ? -(i + 1) / 2 : i / 2) + versatz}));
-  const x = plaetze.map(p => p.x), links = Math.min(...x), breite = Math.max(...x) - links + 1;
-  const platz = p => `<span class="dt-platz${p.l.ich ? " ich" : ""}" data-i="${p.i}" style="--x:${p.x - links - (breite - 1) / 2};bottom:${p.r * stufe}px;z-index:${reihen - p.r}">${
-    Dolden.dolde({...gruppeProfil(p.l, p.i), krug: reihen === 1 && !!(p.l.fertig || (p.l.profil && p.l.profil.krug))})}</span>`;
-  return `<span class="dt-gruppe" style="--n:${breite};--platz:${Math.round(hoehe * 1.02)}px;--h:${hoehe}px"><span class="dt-bild" style="height:${hoehe + stufe * (reihen - 1)}px">${plaetze.map(platz).join("")}</span><span class="dt-brett"></span>${
-    namen ? `<span class="dt-namen">${plaetze.slice().sort((a, b) => a.x - b.x).map(p => `<span>${esc(p.l.ich ? "Du" : p.l.name)}</span>`).join("")}</span>` : ""}</span>`;
-}
-/* „Du, Anna, Ben und 9 weitere“ */
-function gruppeSatz(leute){
-  const namen = leute.slice().sort((a, b) => !!b.ich - !!a.ich).map(l => esc(l.ich ? "Du" : l.name)), n = namen.length;
-  return namen.slice(0, 3).join(", ") + ` und <span class="dt-mehr">${n - 3} weitere</span>`;
+function gruppeHtml(leute){
+  const n = leute.length, reihen = Math.ceil(n / 5), hoehe = reihen > 2 ? 42 : reihen > 1 ? 50 : n > 4 ? 56 : 66;
+  // die eigene Dolde zuerst, sie steht vorn in der Mitte; die vorderen Reihen sind die volleren
+  const rest = leute.map((l, i) => ({l, i})).sort((a, b) => !!b.l.ich - !!a.l.ich), zeilen = [];
+  for(let r = reihen; r > 0; r--){
+    const zeile = [];
+    rest.splice(0, Math.ceil(rest.length / r)).forEach((x, i) => i % 2 ? zeile.unshift(x) : zeile.push(x));
+    zeilen.unshift(zeile);
+  }
+  // lange Namen etwas kleiner: --z sind die Zeichen des längsten Worts
+  const name = t => `<span class="dt-name" style="--z:${Math.max(...t.split(/[\s-]+/).map(w => w.length))}"><span>${esc(t)}</span></span>`;
+  const platz = ({l, i}) => `<span class="dt-platz${l.ich ? " ich" : ""}" data-i="${i}">${
+    Dolden.dolde({...gruppeProfil(l, i), krug: reihen === 1 && !!(l.fertig || (l.profil && l.profil.krug))})}${
+    l.name || l.ich ? name(l.ich ? "Du" : l.name) : ""}</span>`;
+  return `<span class="dt-gruppe" style="--h:${hoehe}px;--platz:84px">${zeilen.map(z => `<span class="dt-reihe">${z.map(platz).join("")}</span>`).join("")}</span>`;
 }
 /* Alle einzeln mit Namen, nach dem Antippen des Gruppenbilds. antippen(i) macht aus allen anderen Leuten Knöpfe. */
 function gruppeListe(titel, leute, antippen){
@@ -41,13 +38,13 @@ function gruppeListe(titel, leute, antippen){
 }
 
 /* Alle am Tisch. Namen liefert die Datenbank nur an Teilnehmer; ohne Namen gibt es auch nichts zum Antippen.
-   Bis sechs Leute hält einen Krug, wer alle Biere bewertet hat, danach steht die Zahl darunter. */
+   Bis fünf Leute hält einen Krug, wer alle Biere bewertet hat, danach steht die Zahl darunter. */
 function tischHtml(){
   if(!tisch || !tisch.length) return "";
   const n = tisch.length, fertig = tisch.filter(l => l.fertig).length;
   if(!tisch.every(l => l.name)) return `<div class="dolden-tisch" role="img" aria-label="${n === 1 ? "Eine Person sitzt" : n + " Leute sitzen"} schon am Tisch">${gruppeHtml(tisch)}</div>`;
-  return `<button type="button" class="dolden-tisch" id="tischBtn" aria-label="Am Tisch: ${n} ${n === 1 ? "Person" : "Leute"}, ${fertig} mit allem fertig. Alle mit Namen ansehen">${gruppeHtml(tisch, {namen: n <= 6})}${
-    n > 6 ? `<span class="dt-satz">${gruppeSatz(tisch)}${fertig ? `<br>${fertig} von ${n} ${fertig === 1 ? "hat" : "haben"} schon alles bewertet` : ""}</span>` : ""}</button>`;
+  return `<button type="button" class="dolden-tisch" id="tischBtn" aria-label="Am Tisch: ${n} ${n === 1 ? "Person" : "Leute"}, ${fertig} mit allem fertig. Alle mit Namen ansehen">${gruppeHtml(tisch)}${
+    n > 5 && fertig ? `<span class="dt-satz">${fertig} von ${n} ${fertig === 1 ? "hat" : "haben"} schon alles bewertet</span>` : ""}</button>`;
 }
 /* Alle mit Namen; hier ändert man auch die eigene Dolde */
 function gastTischListe(){

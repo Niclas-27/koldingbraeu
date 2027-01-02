@@ -78,8 +78,9 @@ Jeder Gast hat eine Hopfendolde als Avatar. In allen sichtbaren Texten heißt si
 - **Willkommen:** Nach dem Beitreten kommt unten kurz eine Karte ins Bild, die eigene Dolde macht darin eine zufällige Geste
   (`willkommen`), und zwar erst, wenn feststeht, welche Dolde es ist. Antippen schließt sie.
 - **Tisch:** `vk_tisch` liefert die Dolden an alle mit Code, die Namen nur an Teilnehmer und Braumeister. Seit 29.12.2026 als
-  Gruppenbild (`gruppeHtml`): ein Brett, bei 7, 16 und 34 Leuten kommt je eine Reihe dazu, die eigene Dolde steht vorn in der
-  Mitte. Bis sechs Leute stehen die Namen darunter und wer alle Biere bewertet hat, hält einen Bierkrug; darüber ein Satz.
+  Gruppenbild (`gruppeHtml`): höchstens fünf je Reihe, jede Reihe auf ihrem Brett, die eigene Dolde steht vorn in der Mitte.
+  Seit 02.01.2027 steht immer der Name darunter (lange etwas kleiner, sehr lange mit … gekürzt, ganz stehen sie in der Liste). Bis fünf Leute
+  hält einen Bierkrug, wer alle Biere bewertet hat; bei mehr Leuten sagt es ein Satz.
   Antippen neben den Dolden oder auf die eigene zeigt alle mit Namen.
 - **Zuprosten (Easteregg, seit 01.01.2027):** Wer am Tisch oder in der Liste eine fremde Dolde antippt, stößt mit ihr an: Auf
   beiden Handys kommt unten kurz eine Karte, auf der die zwei Krüge klirren. Nirgends angekündigt, erst die Karte beim
@@ -94,7 +95,7 @@ Jeder Gast hat eine Hopfendolde als Avatar. In allen sichtbaren Texten heißt si
   höchstens alle 15 Sekunden), und Wiederholungen heißen `nochmal`, damit eine alte Seite sie nicht jedes Mal neu anzeigt.
 - **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
 - **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
-  Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
+  Dolde dabei war; die Zeile „Mit Anna, Ben …“ steht nur noch ohne Gruppenbild da. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
 - **Fotos vom Abend:** Wer geknipst hat, lehnt als Dolde unten links an der Ecke des Fotos (seit 01.01.2027), wenn der Name in der Runde eindeutig ist.
 - **Konto oben rechts (seit 31.12.2026):** Angemeldete sehen auf allen Seiten ihre Dolde statt der Initialen (`avatarSetzen` in
   `core/core.js`). Seit 01.01.2027 lässt sie sich auf der Kontoseite gestalten und gehört dann fest zum Konto

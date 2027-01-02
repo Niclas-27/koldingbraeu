@@ -98,7 +98,7 @@ async function ergebnisLaden(){
     <div class="vk-head"><div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort, proben.length+" Biere", v.blind?"blind verkostet":""].filter(Boolean).join(" · "))}</p>
       ${runde?`<button type="button" class="dolden-tisch" id="rundeBtn" aria-label="Die Runde: ${runde.length} Leute. Alle mit Namen ansehen">${gruppeHtml(runde)}</button>`:""}
-      ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div></div>
+      ${!runde && data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div></div>
     ${proben.filter(p => p.platz).length > 1?`<div class="top-actions"><button type="button" class="btn primary akt-haupt" id="ehrungStart">Siegerehrung ansehen</button></div>`:""}
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
     ${proben.length?`<section class="sec"><h3>Rangliste</h3><p class="hint">Tippe auf ein Bier: Dahinter stecken Einzelnoten, Kommentare und Geschmacksprofil.</p>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg mit-auf" id="rangliste">${proben.map(p => {
