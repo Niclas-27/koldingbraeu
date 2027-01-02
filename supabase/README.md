@@ -10,6 +10,7 @@ Hier liegt nur, was alle Bereiche gemeinsam nutzen. Die Tabellen und Funktionen 
   Trigger für neue Konten und Rollenschutz.
 - `rechte.sql` – Rechte je Braumeister: Spalte `profile.rechte_aus`, `private.darf(recht)` und einschränkende Policies „Recht nötig: …“. Darf vor dem Veröffentlichen laufen.
 - `konto_dolde.sql` – Hopfendolde fest mit dem Konto verbinden: Spalte `profile.dolde_id`, Funktionen `konto_dolde` und `konto_dolde_setzen`; Gäste finden Dolden von Konten nicht mehr über den Namen. Darf vor dem Veröffentlichen laufen.
+- `gaeste.sql` – Gäste über alle Abende: Tabellen `gaeste`, `gast_schluessel`, Spalte `teilnehmer.gast_id`, Funktionen für „Deine Seite“ und die Gästeverwaltung. Darf vor dem Veröffentlichen laufen.
 - `functions/einladen/` – Edge Function, mit der der Admin Braumeister per E-Mail einlädt.
 - `functions/galerie-hochladen/` – Edge Function, über die Gäste einer laufenden Verkostung bis zu neun Fotos in die Galerie laden (prüft Code, Schlüssel und Limit, nimmt nur JPEG).
 - `functions/galerie-loeschen/` – Edge Function, über die ein Gast sein zuletzt hochgeladenes Galerie-Foto wieder entfernt (gleiche Prüfung von Code und Schlüssel, löscht immer genau das jüngste eigene Foto).

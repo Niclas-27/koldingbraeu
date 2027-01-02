@@ -92,9 +92,9 @@ Jeder Gast hat eine Hopfendolde als Avatar. In allen sichtbaren Texten heißt si
   nach 3 Sekunden „Kommt an, sobald … die Seite offen hat.“. Das gilt auch für Plätze, an denen niemand mehr sitzt (ausgetragen).
   iPhones holen Tabs auch mit altem Code aus dem Speicher: Ein Prost ohne Kennung wird deshalb angezeigt (ohne Quittung, je Gast
   höchstens alle 15 Sekunden), und Wiederholungen heißen `nochmal`, damit eine alte Seite sie nicht jedes Mal neu anzeigt.
-- **Ohne eigene Dolde:** eine schlichte aus dem Namen (`Dolden.ausName`), für denselben Namen immer dieselbe. Nichts wird gespeichert.
-- **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), aber nur, wenn an dem Abend mindestens eine
-  Dolde dabei war. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
+- **Ohne eigene Dolde:** der Standard (`Dolden.ausName`), seit 02.01.2027 nur die Dolde ohne Haare und Extras, der Grünton
+  ergibt sich aus dem Namen. Gilt auch rückwirkend für alle Abende vor den Dolden. Nichts wird gespeichert.
+- **Ergebnisseite:** oben dasselbe Gruppenbild (`vk_runde`, `schema/22_runde.sql`), seit 02.01.2027 an jedem Abend. Die eigene Dolde steht in den Einzelnoten auf der eigenen Note, nur auf dem eigenen Gerät (`kb_dolde`).
 - **Fotos vom Abend:** Wer geknipst hat, lehnt als Dolde unten links an der Ecke des Fotos (seit 01.01.2027), wenn der Name in der Runde eindeutig ist.
 - **Konto oben rechts (seit 31.12.2026):** Angemeldete sehen auf allen Seiten ihre Dolde statt der Initialen (`avatarSetzen` in
   `core/core.js`). Seit 01.01.2027 lässt sie sich auf der Kontoseite gestalten und gehört dann fest zum Konto
@@ -105,6 +105,23 @@ Jeder Gast hat eine Hopfendolde als Avatar. In allen sichtbaren Texten heißt si
 - **Braumeister** sehen die Dolden auf der Leitungsseite unter „Am Tisch“; löschen geht, indem man den Gast antippt.
 - **Datenbank:** Tabelle `dolden`, Spalte `teilnehmer.dolde_id`, Funktionen `vk_tisch`, `vk_dolde_suchen`, `vk_dolde_setzen`
   (`schema/21_dolden.sql`), `vk_runde` (`schema/22_runde.sql`). Fehlen sie, läuft die Verkostung ohne Dolden weiter.
+
+## Deine Seite: Historie ohne Konto (seit 02.01.2027)
+
+Gäste haben eine eigene Seite mit Durchschnittsnote, Abenden, allen Noten und Kommentaren, Avatar und persönlichem Link.
+Ansicht: `core/gast.js`, Datenbank und Begründungen: `supabase/gaeste.sql`.
+
+- **Zugang:** oben rechts Avatar und Vorname, sobald das Handy den Gast kennt (`kb_gaeste`), dazu eine Zeile auf der
+  Ergebnisseite. Während der Verkostung nicht, da zählt nur das Bewerten.
+- **Zuordnung:** Nach dem Beitreten verbindet `vk_gast_merken` (`gastSeiteMerken` in `dolden.js`) den Abend mit dem Gast, den
+  das Handy zu diesem Namen kennt, sonst beginnt ein neuer. **Der Name allein öffnet nie eine Seite.** Auch der Schlüssel
+  der Dolde nicht, den bekommt über „Bist du das?“ jeder mit demselben Vornamen.
+- **Neues Handy:** persönlicher Link (`verkostung.html#gast=…`; hinter dem #, damit er nicht in Server-Protokollen landet).
+  Ist er weg, schickt ein Braumeister einen neuen, der alte gilt dann nicht mehr. Wer ohne Link neu beitritt, steht doppelt
+  in der Gästeliste; nach dem Zusammenführen sieht auch das neue Handy alles.
+- **Gäste verwalten:** Kontoseite → Gäste (`core/gaeste.js`, Recht „verkostungen“): Link schicken, zusammenführen, abtrennen.
+  Die Abende vor dem 02.01.2027 sind nach Namen zusammengelegt. **Vor dem ersten Link kurz prüfen**, ob alle stimmen.
+- **Mitspielende Braumeister** finden ihre Abende über das Konto („Deine Abende“), ohne Link.
 
 ## Datenbank in Kürze
 

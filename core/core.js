@@ -33,6 +33,10 @@ const linkInfo = (() => {
   return { type: h.get("type"), error: h.get("error_description") };
 })();
 
+// Persönlicher Link eines Gastes (…#gast=<schlüssel>): gleich aus der Adresse nehmen, damit er nicht in Verlauf und Lesezeichen bleibt
+const gastAusLink = (/^#gast=([0-9a-f-]{36})$/i.exec(location.hash) || [])[1] || null;
+if (gastAusLink) history.replaceState(null, "", location.pathname + location.search);
+
 let sb = null;
 
 /* --- Helfer --- */
@@ -231,6 +235,30 @@ function doldeFinden(daten,p){
   return (meine.find(d=>d.name.trim().toLowerCase()===ganz)||meine[0])?.profil||null;
 }
 
+/* --- Gäste ohne Konto: „Deine Seite“ (core/gast.js, supabase/gaeste.sql) --- */
+/* Dieses Handy merkt sich [{schluessel, name, profil}], der zuletzt benutzte Gast steht vorn und oben rechts. Mehrere, weil
+   Handys am Tisch herumgereicht werden. Der Schlüssel ist geheim: Er öffnet alle Noten und Kommentare dieses Gastes. */
+function gaesteGemerkt(){try{const l=JSON.parse(lsGet("kb_gaeste"));return Array.isArray(l)?l.filter(g=>g&&g.schluessel&&g.name):[];}catch(_){return [];}}
+const gaesteSetzen=l=>lsSet("kb_gaeste",l.length?JSON.stringify(l.slice(0,8)):null);
+function gastMerken(g){
+  const alt=gaesteGemerkt().find(x=>x.schluessel===g.schluessel);
+  gaesteSetzen([{schluessel:g.schluessel,name:g.name,profil:g.profil||(alt&&alt.profil)||null},...gaesteGemerkt().filter(x=>x.schluessel!==g.schluessel)]);
+}
+function gastVergessen(schluessel){gaesteSetzen(gaesteGemerkt().filter(g=>g.schluessel!==schluessel));}
+const gastLink=schluessel=>siteUrl()+"verkostung.html#gast="+schluessel;
+/* Am Abend selbst (Gästeansicht) gibt es den Zugang nicht, da zählt nur das Bewerten */
+const gastHier=()=>!state.session&&!document.body.classList.contains("gast-ansicht")?gaesteGemerkt()[0]||null:null;
+async function gastZeichnen(g){
+  const av=$("#accToggleAvatar");if(!av)return;
+  try{await doldenLaden();}catch(_){return;}
+  const jetzt=gastHier();if(!jetzt||jetzt.schluessel!==g.schluessel)return;
+  av.innerHTML=Dolden.dolde({...(jetzt.profil||Dolden.ausName(jetzt.name)),krug:false});
+}
+async function openGast(schluessel){
+  try{await nachladen("core/konto.js");await nachladen("core/gast.js");await KB.gast.oeffnen(schluessel);}catch(e){toast(fehlertext(e));}
+}
+function openLogin(){backToMain();openPanel();setTimeout(()=>$("#l_email")?.focus(),50);}
+
 /* --- Kopfzeile je nach Rolle --- */
 function renderChrome(){
   const inn=!!state.session, bm=isBM();
@@ -242,6 +270,12 @@ function renderChrome(){
     if(toggle)toggle.setAttribute("aria-label",`Dein Konto öffnen${vorname?`, angemeldet als ${vorname}`:""}`);
     if(toggle){toggle.classList.add("is-avatar");toggle.classList.remove("ist-gast");toggle.removeAttribute("title");}
     avatarSetzen(state.profile);
+  }else if(gastHier()){
+    const g=gastHier(),vorname=g.name.trim().split(/\s+/)[0];
+    if(label){label.hidden=false;label.textContent=vorname;}
+    if(toggle){toggle.classList.add("is-avatar");toggle.classList.remove("ist-gast");toggle.removeAttribute("title");toggle.setAttribute("aria-label",`Deine Seite öffnen, ${vorname}`);}
+    if(av)av.classList.add("mit-dolde");
+    gastZeichnen(g);
   }else{
     // Statt „Login“ steht dort eine graue Dolde (Bild in base.css), die nach dem Anmelden zur eigenen wird
     if(label){label.hidden=true;label.textContent="";}
@@ -278,9 +312,7 @@ function wireAccountPanel(){
   toggle.onclick=()=>{
     if(state.session&&panel.hidden){openKonto();return;}
     if(panel.hidden){
-      backToMain();
-      openPanel();
-      setTimeout(()=>$("#l_email")?.focus(),50);
+      const g=gastHier();if(g)openGast(g.schluessel);else openLogin();
     }else{
       closePanel();
     }
@@ -396,6 +428,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   state.session=session;
   await refresh();
+  if(gastAusLink)openGast(gastAusLink);
   if(linkInfo.error){
     history.replaceState(null,"",location.pathname+location.search);
     notice("Der Link aus der E-Mail ist abgelaufen oder wurde schon benutzt. Fordere über „Login → Passwort vergessen?“ einen neuen an.");
@@ -423,7 +456,7 @@ const KB = window.KB = {
   CONFIG, ROLLEN, RECHTE, $, esc, state, isBM, isAdmin, darf, siteUrl, sb: null, seite: null,
   fmtDate, fmtDateLong, fmtDateTime, fmtZahl, gradeCls, probeKz, personName, todayIso, toast, notice, lsGet, lsSet,
   ladeHtml, ladeFuellen,
-  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, aktionenZeile, aktionZeichen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, nachladen, leisteZeichen,
+  sheet, openSheet, closeSheet, sheetSchutz, bestaetigen, aktionenZeile, aktionZeichen, kv, sec, fehlertext, refresh, renderChrome, loadPeople, doldenLaden, doldeFinden, rufname, avatarSetzen, avatarNeu, gaesteGemerkt, gastMerken, gastVergessen, gastHier, gastLink, openGast, openLogin, nachladen, leisteZeichen,
 };
 document.addEventListener("DOMContentLoaded", boot);
 

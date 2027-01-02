@@ -120,7 +120,7 @@ function gastZeigen(){
       const {data, error} = await sb.rpc("vk_beitreten", {p_code: code, p_name: name});
       if(error){ $("#joinBtn").disabled = false; $("#joinErr").textContent = fehlertext(error); return; }
       lsSet(gastKey(), JSON.stringify({token: data.token, name: data.name})); lsSet("kb_gastname", data.name);
-      await doldeMitbringen(data.name); gastLaden();
+      await gastSeiteMerken(data.name); await doldeMitbringen(data.name); gastLaden();
     };
   }
   // Seit 19.11.2026 mit Rückfrage: Austragen nimmt dem Handy den Schlüssel – die eigenen Bewertungen sind hier danach

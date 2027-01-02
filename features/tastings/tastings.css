@@ -609,7 +609,7 @@ body:has(.fotos-knopf) .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px)
 .willkommen .prost-bild .dolde{height:76px;width:78px;margin:0}
 .prost-bild .dolde + .dolde{transform:scaleX(-1);margin-left:-4px}
 .willkommen.geht{opacity:0;transition:opacity .25s}
-body:has(#sheet:not([hidden])) .willkommen{display:none}
+body:has(#sheet:not([hidden])) .willkommen:not(.ueber){display:none}
 @media (prefers-reduced-motion:no-preference){
   .willkommen{animation:wk-rein .55s cubic-bezier(.3,1.35,.5,1)}
   .willkommen.geht{transform:translate(-50%,120%);transition:transform .28s ease-in,opacity .28s}

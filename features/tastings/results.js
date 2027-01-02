@@ -94,12 +94,15 @@ async function ergebnisLaden(){
       <dl class="alle-liste">${mit.map(({p, ds}) => `<dt><span class="probe-nr">${probeKz(p.nummer)}</span></dt><dd><b>${esc(p.name)}</b> · ${esc(kWorte(ds).toLowerCase())}${p.platz?` · Platz ${p.platz}`:""}</dd>`).join("")}</dl></section>`;
   };
   // Seit 10.11.2026 kein Podest mehr: alle Biere in einer einheitlichen Rangliste von Platz 1 bis zum letzten.
+  // Der Weg zu „Deine Seite“ steht hier noch einmal groß: Oben rechts sucht ihn nach dem ersten Abend niemand
+  const ich = KB.gastHier();
   let h = `${KB.aktionenZeile(["verkostung.html", "Alle Verkostungen"], v.titel, KB.darf("verkostungen") ? ergebnisAktionen(ergebnisId) : [])}
     <div class="vk-head"><div><p class="kicker">Verkostung</p><h2>${esc(v.titel)}</h2>
       <p class="hint">${esc([fmtDateLong(v.datum), v.ort, proben.length+" Biere", v.blind?"blind verkostet":""].filter(Boolean).join(" · "))}</p>
       ${runde?`<button type="button" class="dolden-tisch" id="rundeBtn" aria-label="Die Runde: ${runde.length} Leute. Alle mit Namen ansehen">${gruppeHtml(runde)}</button>`:""}
       ${data.teilnehmer.length?`<p class="hint">Mit ${esc(data.teilnehmer.join(", "))}</p>`:""}</div></div>
     ${proben.filter(p => p.platz).length > 1?`<div class="top-actions"><button type="button" class="btn primary akt-haupt" id="ehrungStart">Siegerehrung ansehen</button></div>`:""}
+    ${ich?`<ul class="vw-liste gs-zugang"><li><button type="button" id="deineSeite">${Dolden.dolde({...(ich.profil || Dolden.ausName(ich.name)), krug: false})}<span class="name">Deine Seite<small>Alle deine Abende, Noten und Kommentare</small></span></button></li></ul>`:""}
     ${v.bild_titel?`<img class="titelbild" id="titelbild" src="${esc(Bilder.url(v.bild_titel))}" alt="Titelbild der Verkostung">`:""}
     ${proben.length?`<section class="sec"><h3>Rangliste</h3><p class="hint">Tippe auf ein Bier: Dahinter stecken Einzelnoten, Kommentare und Geschmacksprofil.</p>${v.blind?`<p class="hint">Der Buchstabe am Kronkorken ist die Probe vom Abend.</p>`:""}<ol class="rank erg mit-auf" id="rangliste">${proben.map(p => {
       const offen = kurz(p) || p.kommentare.length || Object.keys(p.merkmale).length || Object.keys(p.geruch).length || Object.keys(p.fehler).length || p.noten.length || p.bild_kronkorken || p.bild_flasche;
@@ -124,6 +127,7 @@ async function ergebnisLaden(){
   const tb = $("#titelbild"); if(tb) tb.onclick = () => Bilder.zeigen(v.bild_titel);
   // Siegerehrung: direkt nach dem Aufdecken von selbst (Gästeseite und Verwaltung hängen „&ehrung=1“ an), sonst über
   // den Knopf. Der Zusatz verschwindet gleich wieder aus der Adresse, damit ein Neuladen sie nicht wiederholt.
+  if($("#deineSeite")) $("#deineSeite").onclick = () => KB.openGast(ich.schluessel);
   const ehrung = () => siegerehrung({v, proben, titelVon, meine});
   const es = $("#ehrungStart"); if(es) es.onclick = ehrung;
   if(params.get("ehrung") === "1"){

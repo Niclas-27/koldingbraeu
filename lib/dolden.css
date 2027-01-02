@@ -187,7 +187,7 @@
 .wk-blatt .btn{min-height:50px;justify-content:center;gap:8px;padding-inline:6px;font-size:1rem;white-space:nowrap}
 .wk-blatt .btn svg{flex:none}
 .willkommen.wk-neu.geht{opacity:0;transition:opacity .25s}
-body:has(#sheet:not([hidden])) .wk-neu{display:none}
+body:has(#sheet:not([hidden])) .wk-neu:not(.ueber){display:none}
 @media (max-width:359px){.wk-blatt .btn{gap:6px;font-size:.92rem}}
 @media (min-width:640px){.willkommen.wk-neu{justify-content:center}.wk-blatt{margin-block:auto;border:1.5px solid var(--amber);border-radius:24px;padding-bottom:20px}}
 @media (prefers-reduced-motion:no-preference){.wk-blatt{animation:wk-blatt .4s cubic-bezier(.3,1.1,.5,1)}.willkommen.wk-neu.geht{transform:none}}

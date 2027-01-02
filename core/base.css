@@ -315,8 +315,36 @@ a{color:var(--amber-text)}
 .kt-ab{align-self:center;min-height:44px}
 #ktAdmin:empty{display:none}
 .sheet-foot:empty{display:none}
+/* Deine Seite (core/gast.js) und Gäste (core/gaeste.js) */
+.gs-zahlen{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:12px 0;background:var(--surface);border:1px solid var(--karten-rand);border-radius:var(--radius);box-shadow:var(--karten-schatten);text-align:center}
+.gs-zahlen div+div{border-left:1px solid var(--line)}
+.gs-zahlen dd{margin:0;font-family:var(--font-data);font-weight:600;font-size:1.5rem;line-height:1.25}
+.gs-zahlen dt{color:var(--muted);font-size:.85rem}
+.gs-abend{background:var(--surface);border:1px solid var(--karten-rand);border-radius:var(--radius);box-shadow:var(--karten-schatten)}
+.gs-abend+.gs-abend{margin-top:10px}
+.gs-abend summary{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px;cursor:pointer;list-style:none}
+.gs-abend summary::-webkit-details-marker{display:none}
+.gs-abend .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.gs-abend small{color:var(--muted);font-size:.85rem;font-weight:400}
+.gs-abend .name small{display:block}
+.gs-abend summary>.vw-z{width:20px;height:20px;color:var(--muted)}
+.gs-abend[open] summary>.vw-z{transform:rotate(180deg)}
+.gs-abend ul{list-style:none;margin:0;padding:0 14px}
+.gs-abend li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.gs-abend li>:first-child{width:40px;height:40px}
+.gs-abend li b{font-weight:600;overflow-wrap:anywhere}
+.gs-abend li p{grid-column:2/-1;margin:0;color:var(--muted);font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+.gs-abend>.hint{margin:0;padding:0 14px 6px}
+.gs-abend>a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-top:1px solid var(--line);color:var(--amber-text);font-weight:600;font-size:.92rem;text-decoration:none}
+.gs-unten{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px;margin:0}
+.gs-unten .linkbtn{min-height:44px;align-self:auto}
+.gs-text{margin:0}
+.gs-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.gs-knoepfe .btn{flex:1 1 200px;justify-content:center;min-height:50px;font-size:1rem}
+.gs-zugang button>svg.dolde{width:auto;height:44px;flex:none}
+.ga-abend{display:flex;align-items:center;min-height:60px;padding:10px 14px}
 .vw{display:flex;flex-direction:column;gap:22px}
-.vw-liste :is(a,button)>svg{width:22px;height:22px;flex:none;color:var(--amber-text)}
+.vw-liste :is(a,button)>svg:not(.dolde){width:22px;height:22px;flex:none;color:var(--amber-text)}
 .vw-z{width:22px;height:22px;flex:none;color:var(--amber-text)}
 .vw-liste{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--karten-rand);box-shadow:var(--karten-schatten);border-radius:var(--radius);overflow:hidden}
 .vw-liste li+li{border-top:1px solid var(--line)}
