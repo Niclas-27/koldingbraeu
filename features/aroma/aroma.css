@@ -1,13 +1,13 @@
 /* Koldingbräu – Nasenspiel. Farben kommen aus core/base.css; feste Werte nur in den gezeichneten Gegenständen
-   (Kronkorken, Nasen, Fläschchen) und auf der Würze-Fläche des Flunker-Finales. */
+   (Kronkorken, Fläschchen, Ranke) und auf der Würze-Fläche des Flunker-Finales. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ns-kopf h2,.ns-fkopf h2,.ns-loesung h2{font-size:clamp(1.8rem,7vw,2.4rem);font-weight:800;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
+.ns-kopf h2,.ns-fkopf h2,.ns-loesung h2{font-size:clamp(1.6rem,6.6vw,2.2rem);font-weight:800;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
 .ns-kopf .hint{margin-top:6px;font-size:.95rem}
 .ns-kopf p{margin:0}
 .ns-kopf .kicker{margin-bottom:4px}
 .ns-kopf .riesig{font-size:clamp(2.6rem,13vw,4rem)}
 main.vk p{margin:0}
-body:has(.ns-leiste:not([hidden])) .wrap{padding-bottom:130px}
+body:has(.ns-leiste:not([hidden])) .wrap.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body.ns-gast .wrap{max-width:560px}
 
 /* Spieler ohne Konto: kein Login und kein Menü, damit am Abend niemand versehentlich woanders landet (wie bei Verkostungen) */
@@ -15,8 +15,15 @@ body.ns-gast .account-toggle:not(.is-avatar){display:none}
 body.ns-gast:has(.account-toggle:not(.is-avatar)) .site-header .menu{display:none!important}
 body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:none}
 
+/* Mitten im Spiel (gesetzt in spiel.js): kein Logo, die Fußzeile schrumpft auf die Pflichtlinks. Oben bleibt der Streifen frei,
+   den iOS weichzeichnet (wie body.verkostet bei Verkostungen) */
+body.ns-spielt .site-header,body.ns-spielt .foot span{display:none}
+body.ns-spielt .wrap{gap:18px;padding-block:18px calc(28px + env(safe-area-inset-bottom,0px))}
+body.ns-spielt .vk{gap:16px}
+body.ns-spielt .foot{border:0;padding:0;font-size:.8rem}
+@media (max-width:980px),(any-pointer:coarse){body.ns-spielt .wrap{padding-top:calc(42px + env(safe-area-inset-top,0px))}}
+
 /* Gegenstände */
-.nase{display:block;height:46px;width:auto;max-width:100%;overflow:visible}
 .duftflasche{display:block;width:52px;height:78px;flex:none}
 .duftflasche text,.korken text{font-family:var(--font-display);font-weight:800;font-size:17px}
 .df-kappe{fill:var(--ink)}
@@ -30,16 +37,20 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 .ns-kachel small{font-weight:400;color:var(--muted)}
 .ns-liste small{white-space:nowrap}
 .ns-kachel .em{font-size:1.5rem;line-height:1.2}
-.ns-nasen,.ns-regal,.ns-richtungen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ns-regal,.ns-richtungen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ns-regal{gap:10px}
 .ns-regal .ns-kachel{position:relative;padding:14px 6px 10px;gap:8px;font-weight:400;font-size:.88rem;justify-content:flex-start}
 .ns-joker-marke{position:absolute;top:4px;right:4px}
 .ns-joker-marke .korken{width:30px;height:30px}
-.ns-richtungen .ns-kachel{min-height:72px}
-.ns-richtungen .quer{grid-column:1/-1;min-height:48px;flex-direction:row;gap:8px}
+.ns-richtungen .ns-kachel{min-height:62px;gap:0;padding-block:4px}
+.ns-richtungen .quer{grid-column:1/-1;min-height:44px;flex-direction:row;gap:8px}
 .ns-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ns-liste .ns-kachel{border-radius:999px;flex-direction:row}
-.ns-joker{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;text-align:left}
+.ns-abgeben{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+.ns-abgeben .btn{min-height:54px;justify-content:center;font-size:1rem}
+.ns-joker{flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 8px;text-align:left}
+.ns-joker .korken{width:34px;height:34px}
+.ns-felder{display:grid;gap:10px}
 .ns-joker small{display:block}
 .ns-fkopf,.ns-loesung{display:flex;align-items:center;gap:14px}
 .ns-fkopf .duftflasche{width:38px;height:57px}
@@ -54,27 +65,40 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 
 /* Anmeldung */
 .ns-anmeldung{gap:18px}
-.ns-vorschau{display:flex;justify-content:center;padding-left:24px}
-.ns-vorschau .nase{height:116px}
-.ns-legende{font-size:.88rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.ns-moin .dolde{height:96px;width:auto}
 
 /* Listen */
-.ns-leute,.ns-punkte,.ns-titel,.ns-rang,.ns-entlarvt{list-style:none;margin:0;padding:0}
-.ns-leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px}
-.ns-leute li{display:flex;align-items:center;gap:4px;min-width:0}
-.ns-leute b{overflow-wrap:anywhere;min-width:0}
-.ns-leute .nase{flex:none}
+.ns-leute,.ns-punkte,.ns-titel,.ns-ranke ol,.ns-entlarvt{list-style:none;margin:0;padding:0}
+.ns-leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:14px 6px;margin-bottom:10px}
+.ns-leute li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;font-size:.86rem;line-height:1.25}
+.ns-leute b{max-width:100%;overflow-wrap:anywhere}
+.ns-leute .dolde{height:54px;width:auto}
+.ich>b,.ns-ranke .ich b{color:var(--amber-text)}
 .ns-punkte{border-top:2px solid var(--ink);margin-bottom:12px}
-.ns-punkte li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ns-punkte li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 .ns-warten{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--ink);padding-top:14px}
-.ns-koepfe{display:flex;flex-wrap:wrap;gap:4px 0}
+.ns-koepfe{display:flex;flex-wrap:wrap;gap:6px 4px}
+.ns-koepfe .dolde{height:38px;width:auto}
 .ns-koepfe>span:not(.an){opacity:.35;filter:grayscale(1)}
-.ns-rang{border-top:2px solid var(--ink)}
-.ns-rang li{padding:8px 0;border-bottom:1px solid var(--line)}
-.ns-rang .nase{height:auto;width:100%;max-width:440px}
-.nr-z{display:flex;justify-content:space-between;gap:12px}
-.nr-z b{overflow-wrap:anywhere}
-.nr-z small{color:var(--amber-text)}
+
+/* Hopfenranke: --y ist die Höhe über dem Boden, das Abrutschen läuft getrennt davon über „translate“ */
+.ns-ranke{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--surface);box-shadow:var(--karten-schatten)}
+.rk-stiel{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+.ns-ranke li{position:absolute;bottom:0;display:flex;align-items:center;gap:8px;height:var(--gross);transform:translateY(calc(-1*var(--y)));transition:transform 1.3s cubic-bezier(.3,1.25,.5,1)}
+.ns-ranke.fest li{transition:none}
+.ns-ranke .rechts{left:calc(50% + 10px);right:8px}
+.ns-ranke .links{right:calc(50% + 10px);left:8px;flex-direction:row-reverse;text-align:right}
+.rk-bild{flex:none}
+.rk-bild .dolde{height:var(--gross);width:auto}
+.rk-text{min-width:0;line-height:1.2}
+.rk-text b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.94rem}
+.rk-text small{color:var(--amber-text)}
+.ns-ranke .faellt{z-index:1;animation:rkRutsch 1.7s ease-in-out}
+@keyframes rkRutsch{0%{translate:0 0;rotate:0deg}12%{translate:0 -5px;rotate:-7deg}45%{translate:0 min(46px,var(--y));rotate:9deg}60%{translate:0 min(38px,var(--y));rotate:-5deg}72%{translate:0 min(42px,var(--y));rotate:3deg}100%{translate:0 0;rotate:0deg}}
+.ns-rutsch{margin-bottom:10px!important}
+@media (prefers-reduced-motion:reduce){.ns-ranke li{transition:none}}
+.ns-laeuft{display:grid;gap:20px;justify-items:start;max-width:560px}
+.ns-laeuft>*{width:100%}
 .ns-urteil{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--radius)}
 .ns-urteil.gut{background:var(--amber-soft)}
 .ns-urteil.daneben{background:var(--warn-soft)}
@@ -83,7 +107,9 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 .ns-saetze .ns-kachel{flex-direction:row;justify-content:space-between;gap:12px;padding:10px 14px;text-align:left;font-weight:400;font-size:1rem;min-height:56px}
 .ns-saetze .num{font-size:.88rem;white-space:nowrap}
 .ns-titel{border-top:2px solid var(--ink)}
-.ns-titel li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ns-titel li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.ns-kopf2{display:flex;justify-content:center;gap:2px}
+.ns-kopf2 .dolde{height:54px;width:auto}
 .ns-titel h3{font-size:1.45rem;font-weight:800;font-stretch:80%;line-height:1.1}
 .ns-titel small{display:block;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
 
@@ -91,14 +117,12 @@ body.ns-gast:has(.account-toggle:not(.is-avatar)) .brand-mini{pointer-events:non
 body.ns-flunkern{--bg:#e59a3a;--surface:#fbfbf8;--surface-a:rgba(251,251,248,.9);--ink:#1f1a14;--muted:#4a3413;--line:#dcdcd2;--amber:#1f1a14;--amber-soft:#f4e3c7;--amber-text:#1f1a14;--gut:#2f4f1d;--blau:#234a66;--warn:#8f2f1c;--karten-schatten:0 6px 18px rgba(74,40,5,.28),0 1px 3px rgba(74,40,5,.25);color-scheme:light}
 body.ns-flunkern::before{background:var(--bg)}
 body.ns-flunkern .btn.primary{color:var(--surface)}
-/* Bernsteinfarbene Kronkorken und Fläschchen gingen auf der Würze sonst unter */
-body.ns-flunkern .nase polygon{stroke:#fbfbf8;stroke-width:2;stroke-linejoin:round}
+/* Bernsteinfarbene Fläschchen gingen auf der Würze sonst unter */
 body.ns-flunkern .duftflasche path{stroke:var(--ink);stroke-width:1.5}
-.ns-buehne{display:flex;align-items:center;gap:24px}
-.ns-buehne .duftflasche{width:80px;height:120px}
-.ns-buehne .nase{height:92px}
-.ns-deckel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
-.ns-deckel button{min-height:112px;padding:12px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:700;font-size:1.05rem;line-height:1.2;cursor:pointer;overflow-wrap:anywhere;transform:rotate(-1.6deg)}
+.ns-buehne{display:flex;align-items:center;gap:18px}
+.ns-buehne .duftflasche{width:60px;height:90px}
+.ns-deckel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.ns-deckel button{min-height:84px;padding:12px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:700;font-size:1.05rem;line-height:1.2;cursor:pointer;overflow-wrap:anywhere;transform:rotate(-1.6deg)}
 .ns-deckel button:nth-child(3n+2){transform:rotate(1.8deg)}
 .ns-deckel button:nth-child(4n+3){transform:rotate(1.1deg)}
 .ns-deckel button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -113,14 +137,20 @@ body.ns-flunkern .duftflasche path{stroke:var(--ink);stroke-width:1.5}
 /* Spielleitung */
 .ns-leiste{position:fixed;left:0;right:0;bottom:0;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-top:1px solid var(--line);padding:12px max(16px,calc((100vw - 1040px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
 .ns-leiste small{display:block;color:var(--muted);font-size:.85rem}
+.ns-stand{padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ns-stand b{display:block;line-height:1.25}
+.ns-stand small{text-decoration:underline}
 .ns-leiste .btn{min-height:44px;white-space:normal;text-align:center}
 body:has(.ns-leiste:not([hidden])) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.ns-knoepfe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.ns-knoepfe{display:flex;justify-content:flex-end;gap:8px}
+.ns-knoepfe:only-child{flex:1}
+.ns-knoepfe:only-child .btn{flex:1;justify-content:center;min-height:50px}
 .ns-spiele{border-top:2px solid var(--ink)}
 .ns-spiele a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .ns-spiele a:hover{background:var(--surface)}
 .ns-spiele small{display:block;color:var(--muted)}
-.ns-qr .qr{max-width:260px;width:100%;align-self:center}
+.ns-qr{display:grid;justify-items:center;gap:10px;text-align:center}
+.ns-qr .qr{max-width:240px;width:100%}
 .ns-qr svg{display:block;width:100%;border-radius:8px}
 .ns-kleben{align-items:stretch}
 .vk-card.ns-kleben h3{font-size:1.6rem;font-weight:800;font-stretch:80%;line-height:1.1}

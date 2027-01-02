@@ -592,19 +592,6 @@ button.dolden-tisch{cursor:pointer}
 .fotos-knopf{position:fixed;z-index:12;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 17px;border:0;border-radius:27px;background:var(--amber);color:#1b140c;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
 body:has(.fotos-knopf) .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .probe .pg.dran{padding:8px 13px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
-/* Willkommenskarte mit frisch gewürfeltem Avatar: kommt von unten über die abgedunkelte Seite, auf breiten Schirmen mittig */
-.willkommen.wk-neu{inset:0;width:auto;transform:none;padding:80px 0 0;border:0;border-radius:0;background:rgba(10,8,5,.62);box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0;cursor:default;overflow-y:auto;overscroll-behavior:contain;animation:none}
-.wk-blatt{display:grid;gap:14px;width:100%;max-width:460px;box-sizing:border-box;margin-top:auto;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--amber);border-radius:24px 24px 0 0;background:var(--surface);text-align:center}
-.wk-neu .wk-blatt .dolde{--w:.5s;height:150px;width:auto;margin:-58px auto 0}
-.wk-blatt h3{font-family:var(--font-display);font-size:1.7rem;font-weight:800;font-stretch:80%;line-height:1.1;overflow-wrap:anywhere}
-.wk-blatt p{margin:-6px 0 0;color:var(--muted);line-height:1.45;text-wrap:balance}
-.wk-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wk-blatt .btn{min-height:50px;justify-content:center;gap:8px;padding-inline:6px;font-size:1rem;white-space:nowrap}
-.wk-blatt .btn svg{flex:none}
-@media (max-width:359px){.wk-blatt .btn{gap:6px;font-size:.92rem}}
-@media (min-width:640px){.willkommen.wk-neu{justify-content:center}.wk-blatt{margin-block:auto;border:1.5px solid var(--amber);border-radius:24px;padding-bottom:20px}}
-@media (prefers-reduced-motion:no-preference){.wk-blatt{animation:wk-blatt .4s cubic-bezier(.3,1.1,.5,1)}.willkommen.wk-neu.geht{transform:none}}
-@keyframes wk-blatt{from{transform:translateY(60%);opacity:0}}
 .gast-ende{font-size:.85rem}
 .vk-head > div:has(.dolden-tisch){flex:1 1 320px;min-width:0}
 .vk-head .dolden-tisch{margin-block:14px 8px}

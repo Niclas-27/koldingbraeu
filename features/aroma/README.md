@@ -1,7 +1,7 @@
 # Nasenspiel („Nase des Abends“)
 
-Duftfläschchen gehen herum, alle raten am eigenen Handy. Die Nase im Kronkorken-Gesicht ist der Punktestand: Sie wächst mit
-jedem Treffer. Wer mag, hängt das Flunker-Finale an, in dem alle Düfte erfinden und die anderen damit hereinlegen.
+Duftfläschchen gehen herum, alle raten am eigenen Handy. Der Punktestand ist eine gemeinsame Hopfenranke, an der
+alle mit ihrem eigenen Avatar hochklettern (seit 02.01.2027, vorher wuchs eine gezeichnete Nase). Wer mag, hängt das Flunker-Finale an, in dem alle Düfte erfinden und die anderen damit hereinlegen.
 
 | Adresse | Ansicht |
 |---|---|
@@ -13,7 +13,8 @@ jedem Treffer. Wer mag, hängt das Flunker-Finale an, in dem alle Düfte erfinde
 
 1. **Bekleben:** Die Datenbank lost aus, welcher Duft welchen Buchstaben bekommt. Die Klebe-Hilfe zeigt die Flaschennummer nur,
    solange man den Knopf hält. Wer selbst mitraten will, lässt jemand anderen kleben.
-2. **Anmelden** per QR-Code: Name und Nase aussuchen. Nachzügler kommen bis zum Schluss dazu.
+2. **Anmelden** per QR-Code: nur der Name. Den Avatar bringt Konto oder Handy mit, sonst „Bist du das?“, sonst ist er gewürfelt
+   (`Dolden.mitbringen` in `lib/dolden.js`, wie bei Verkostungen). Nachzügler kommen bis zum Schluss dazu, den QR-Code zeigt die Leiste.
 3. **Je Runde:** blind raten (Richtung, genauer Duft, „Erinnert mich an …“, ein Nasenjoker) → dieselben Fläschchen mit
    Aromaliste → Auflösung Fläschchen für Fläschchen, dabei Prosts für den lustigsten Satz → Rangliste.
 4. **Flunker-Finale** (freiwillig) mit zwei Fläschchen: Die Spielleitung entscheidet nach der letzten Rangliste, ob es gespielt wird
@@ -34,12 +35,20 @@ Kurz: 6 Fläschchen + 2 im Finale. Lang: zweimal 5 + 2, also das ganze Set.
 
 ## Aufbau
 
-- `nasen.js` – gezeichnete Gesichter, Nasen in beliebiger Länge, Fläschchen
-- `common.js` – Aroma-Kacheln, Rangliste, Titel, Helfer
+- `nasen.js` – gezeichnete Fläschchen und Kronkorken
+- `common.js` – Aroma-Kacheln, Hopfenranke (`rankeHtml`, `rankeKlettern`), Titel, Helfer
 - `spiel.js` – Ansicht der Spieler, fragt alle drei Sekunden `nase_laden` ab; Eingaben liegen im Speicher, damit das
   Nachladen nichts überschreibt
 - `leitung.js` – Übersicht, Bekleben, QR-Code, Leiste zum Weiterschalten (auch in der Spieleransicht, wenn ein Braumeister mitspielt)
-- `schema/01_nasenspiel.sql` – Tabellen, Rechte und `nase_*`-Funktionen; `02_finale_freiwillig.sql` – Abkürzung zur Siegerehrung
+- `schema/01_nasenspiel.sql` – Tabellen, Rechte und `nase_*`-Funktionen; `02_finale_freiwillig.sql` – Abkürzung zur Siegerehrung;
+  `03_avatare.sql` – Avatare aus der Tabelle `dolden` (ersetzt `nase_laden`)
+
+## Oberfläche (vereinfacht am 02.01.2027, analog zur Verkostung)
+
+- Wer mitspielt, sieht nur das Spiel: kein Logo, unten nur Impressum und Datenschutz (`body.ns-spielt`).
+- Auf der Aromaliste genügt ein Tipp auf den Duft, ohne „Festlegen“. Ändern geht über das Fläschchen.
+- Leiten (`?id=`): je Phase nur, was gerade dran ist; Link verschicken und Löschen liegen hinter den drei Punkten.
+- Wer im Finale auf eine Lüge hereinfällt, rutscht an der Ranke kurz ab. Das kostet keine Punkte.
 
 ## Regeln
 
