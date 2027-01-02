@@ -68,7 +68,7 @@ function gastZeigen(){
         <label class="f" for="j_name">Wie heißt du?<input id="j_name" maxlength="40" autocomplete="given-name" placeholder="Vorname oder Spitzname" required></label>
         <span class="err" id="joinErr"></span>
         <button class="btn primary" type="submit" id="joinBtn">Mitmachen</button>
-        <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss${tisch ? " mit deiner Dolde" : ""} auf der Ergebnisseite; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deine Dolde wieder." : ""}</p>
+        <p class="hint mm-klein">Kein Konto nötig. Dein Name steht nach dem Abschluss${tisch ? " mit deinem Avatar" : ""} auf der Ergebnisseite; deine Kommentare erscheinen dort ohne Namen.${tisch ? " Über den Namen findest du beim nächsten Mal deinen Avatar wieder." : ""}</p>
       </form>${tischHtml()}`;
   }
 
@@ -189,7 +189,6 @@ document.addEventListener("click", e => { const z = e.target.closest(".ende-note
 
 function bogen(probeId){
   const d = gData, p = d.proben.find(x=>x.id===probeId); if(!p) return;
-  document.querySelector(".wk-neu")?.remove();
   const offen = !d.verkostung.blind || d.verkostung.status === "abgeschlossen";
   const pre = entwurfPrefix();
   // Nur eine schon gegebene Note geändert (seit 20.11.2026): knapp „Note geändert · 6 → 7“ statt Zwischenstand bzw.

@@ -58,9 +58,9 @@ function brauerei() {
 function start() {
   const p = state.profile;
   if (!state.session || !p) return;
-  seite("Dein Konto", `${kopf(isBM() ? `<button type="button" class="kt-dolde" data-ziel="dolde" aria-label="Dolde gestalten">${BILD}</button>` : BILD)}
+  seite("Dein Konto", `${kopf(isBM() ? `<button type="button" class="kt-dolde" data-ziel="dolde" aria-label="Avatar gestalten">${BILD}</button>` : BILD)}
     ${brauerei()}
-    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Dolde gestalten", "Farbe, Gesicht, Haare, Bart, Extras") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
+    ${abschnitt("Für dich", `<ul class="vw-liste">${isBM() ? zeile("dolde", STIFT, "Avatar gestalten", "Farbe, Gesicht, Haare, Bart, Extras") : ""}${zeile("passwort", SCHLOSS, "Passwort ändern", "")}</ul>`)}
     <div id="ktAdmin"></div>
     <button type="button" class="btn ghost danger kt-ab" id="ktAbmelden">Abmelden</button>`);
   KB.avatarSetzen(p); name();
@@ -138,7 +138,7 @@ function sichern() {
     while (wartet) {
       const p = wartet; wartet = null;
       const {fehler} = await setzen({p_profil: p}).catch(() => ({fehler: fehlertext({message: "network"})}));
-      if (fehler && !wartet) { toast(`Deine Dolde ist nicht gespeichert. ${fehler}`); KB.avatarNeu(); }
+      if (fehler && !wartet) { toast(`Dein Avatar ist nicht gespeichert. ${fehler}`); KB.avatarNeu(); }
     }
     laeuft = null; if (KB.verwaltung) KB.verwaltung.laden();
   })();
@@ -153,14 +153,14 @@ async function dolde() {
 }
 const neu = () => gestalten(Dolden.ausName(KB.rufname(state.profile.name)));
 function gestalten(profil) {
-  seite("Dolde gestalten", `${kopf(BILD)}<div class="db"><div class="db-reiter" id="dbReiter"></div><div id="dbMitte"></div></div>`, zurueck(), {onClose: sichern});
+  seite("Avatar gestalten", `${kopf(BILD)}<div class="db"><div class="db-reiter" id="dbReiter"></div><div id="dbMitte"></div></div>`, zurueck(), {onClose: sichern});
   name(); $("#ktDolde").classList.add("mit-dolde");
   Dolden.auswahl({bild: $("#ktDolde"), reiter: $("#dbReiter"), mitte: $("#dbMitte")}, profil, {aendern: merken, punkte: true});
 }
 function auswahl(liste) {
-  seite("Ist das deine?", `<p class="hint">Tippe deine Dolde an, dann gehört sie fest zu deinem Konto. Danach kannst du sie umbauen.</p>
+  seite("Ist das deiner?", `<p class="hint">Tippe deinen Avatar an, dann gehört er fest zu deinem Konto. Danach kannst du ihn umbauen.</p>
     <div class="dolden-wahl">${liste.map(d => `<button type="button" data-dolde="${esc(d.id)}">${Dolden.dolde({...d.profil, krug: false})}<b>${esc(d.name)}</b></button>`).join("")}</div>
-    <span class="err" id="dwErr" role="alert"></span><button type="button" class="btn" id="dwNeu" style="align-self:flex-start">Nein, eine neue</button>`, zurueck());
+    <span class="err" id="dwErr" role="alert"></span><button type="button" class="btn" id="dwNeu" style="align-self:flex-start">Nein, ein neuer</button>`, zurueck());
   $("#dwNeu").onclick = neu;
   klicks("dolde", async (id, b) => {
     b.disabled = true;
